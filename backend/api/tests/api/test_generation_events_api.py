@@ -142,6 +142,53 @@ def test_events_endpoint_subscribes_before_refreshed_snapshot(
     asyncio.run(scenario())
 
 
+def test_events_endpoint_closes_stream_after_live_pause(
+    monkeypatch,
+):
+    async def scenario():
+        broker = GenerationEventBroker()
+        configure_events_endpoint(
+            monkeypatch,
+            lambda **kwargs: make_job("RUNNING"),
+            broker,
+        )
+
+        response = await generation_api.stream_generation_events(
+            DATA_MODEL_ID,
+            JOB_ID,
+            USER,
+        )
+
+        iterator = response.body_iterator
+
+        snapshot = await anext(iterator)
+        assert "event: JOB_SNAPSHOT" in snapshot
+        assert "RUNNING" in snapshot
+
+        broker.publish(
+            data_model_id=DATA_MODEL_ID,
+            job_id=JOB_ID,
+            event_type="GENERATION_PAUSED",
+            data={"status": "PAUSED"},
+        )
+
+        pause_event = await asyncio.wait_for(
+            anext(iterator),
+            timeout=2.0,
+        )
+        assert "event: GENERATION_PAUSED" in pause_event
+        assert "PAUSED" in pause_event
+
+        with pytest.raises(StopAsyncIteration):
+            await asyncio.wait_for(
+                anext(iterator),
+                timeout=2.0,
+            )
+
+        assert (DATA_MODEL_ID, JOB_ID) not in broker._subscribers
+
+    asyncio.run(scenario())
+
 def test_events_endpoint_unsubscribes_for_terminal_snapshot(
     monkeypatch,
 ):

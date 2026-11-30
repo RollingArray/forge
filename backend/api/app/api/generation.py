@@ -858,6 +858,7 @@ async def stream_generation_events(
                     "GENERATION_COMPLETED",
                     "GENERATION_FAILED",
                     "GENERATION_CANCELLED",
+                    "GENERATION_PAUSED",
                 }:
                     return
         finally:
