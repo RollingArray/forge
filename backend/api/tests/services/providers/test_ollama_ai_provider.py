@@ -53,6 +53,55 @@ def _provider(monkeypatch, responses):
     ), calls
 
 
+def test_get_status_uses_configured_capability_timeout(monkeypatch):
+    class FakeResponse:
+        def __init__(self, content):
+            self.content = content.encode()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def read(self):
+            return self.content
+
+    calls = []
+
+    def fake_urlopen(request, timeout):
+        calls.append((request.full_url, timeout))
+        return FakeResponse(
+            json.dumps(
+                {"models": [{"name": "gpt-oss:20b"}]}
+            )
+        )
+
+    monkeypatch.setattr(
+        "app.services.ollama_ai_provider.urlopen",
+        fake_urlopen,
+    )
+
+    from app.services.ollama_ai_provider import AIConfiguration
+
+    provider = OllamaAIProvider(
+        AIConfiguration(
+            provider="ollama",
+            base_url="http://localhost:11434",
+            model="gpt-oss:20b",
+            capability_timeout_seconds=10.0,
+            generation_timeout_seconds=300.0,
+        )
+    )
+
+    status = provider.get_status()
+
+    assert status.available is True
+    assert calls == [
+        ("http://localhost:11434/api/tags", 10.0)
+    ]
+
+
 def test_semantic_generation_trims_excess_values(monkeypatch):
     values = [f"Product {i}" for i in range(53)]
 
