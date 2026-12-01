@@ -895,24 +895,6 @@ test.describe('MS21 - Specification Wizard navigation and state', () => {
 
     const preview = await response.json();
 
-    const submittedCsv = response.request().postDataJSON() as {
-      csv: Record<string, string>;
-    };
-
-    console.log(
-      '[MS22-05] Submitted entities CSV:',
-      JSON.stringify(submittedCsv.csv.entities),
-    );
-
-    console.log(
-      '[MS22-05] Preview response:',
-      JSON.stringify({
-        can_apply: preview.can_apply,
-        candidate_is_null: preview.candidate === null,
-        issues: preview.issues,
-      }),
-    );
-
     expect(preview.can_apply).toBe(false);
     expect(preview.candidate).toBeNull();
     expect(preview.issues).toEqual([
@@ -1017,24 +999,6 @@ test.describe('MS21 - Specification Wizard navigation and state', () => {
 
     const preview = await response.json();
 
-    const submittedCsv = response.request().postDataJSON() as {
-      csv: Record<string, string>;
-    };
-
-    console.log(
-      '[MS22-07] Submitted entities CSV:',
-      JSON.stringify(submittedCsv.csv.entities),
-    );
-
-    console.log(
-      '[MS22-07] Preview response:',
-      JSON.stringify({
-        can_apply: preview.can_apply,
-        candidate_is_null: preview.candidate === null,
-        issues: preview.issues,
-      }),
-    );
-
     expect(preview.can_apply).toBe(false);
     expect(preview.candidate).toBeNull();
     expect(preview.issues).toEqual(
@@ -1103,24 +1067,6 @@ test.describe('MS21 - Specification Wizard navigation and state', () => {
     expect(firstResponse.status()).toBe(200);
 
     const firstPreview = await firstResponse.json();
-
-    const submittedCsv = firstResponse.request().postDataJSON() as {
-      csv: Record<string, string>;
-    };
-
-    console.log(
-      '[MS22-08] Submitted entities CSV:',
-      JSON.stringify(submittedCsv.csv.entities),
-    );
-
-    console.log(
-      '[MS22-08] First preview response:',
-      JSON.stringify({
-        can_apply: firstPreview.can_apply,
-        candidate_is_null: firstPreview.candidate === null,
-        issues: firstPreview.issues,
-      }),
-    );
 
     expect(firstPreview.can_apply).toBe(false);
     expect(firstPreview.candidate).toBeNull();
