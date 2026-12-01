@@ -701,15 +701,35 @@ Objective: Verify that generation can be started, retried and recovered safely, 
 - [pending] **MS30-06**: Verify terminal job behavior. Expected result: Completed and partially completed jobs expose only the actions appropriate to their persisted execution state, and the UI does not offer invalid lifecycle transitions.
 
 ##### MS31: Generation event stream and recovery
-Status: [pending]
+Status: [done]
 Objective: Verify that the generation UI receives and presents the correct execution events and recovers from connection interruptions.
-- [pending] **MS31-01**: Connect to a running job. Expected result: Current job state is displayed.
-- [pending] **MS31-02**: Receive generation events. Expected result: Events update the correct job's UI state.
-- [pending] **MS31-03**: Disconnect from the event stream. Expected result: Backend execution continues.
-- [pending] **MS31-04**: Reconnect to a running job. Expected result: Current persisted state is recovered and subsequent events are received.
-- [pending] **MS31-05**: Recover checkpoint information after reconnection. Expected result: UI checkpoint state agrees with persisted execution state.
-- [pending] **MS31-06**: Switch between jobs during event-stream activity. Expected result: Events from one job never update another job's state.
 
+Implementation:
+- Frontend generation execution store reconnects after retryable SSE failures and unexpected stream completion.
+- Reconnection uses progressive delays of 1, 2, 4, 8, 16 and 30 seconds, with the retry counter reset after a stable connection.
+- Reconnection is limited to active job states: PREPARING, QUEUED and RUNNING.
+- A recovered JOB_SNAPSHOT triggers a refresh of the persisted generation checkpoint.
+- Backend provides an opt-in chunk-boundary synchronization gate for deterministic E2E interruption and recovery testing. It is enabled only when FORGE_E2E_GENERATION_GATE_DIR is configured and has a bounded 60-second wait.
+
+Suite and test-case tracking:
+- [done] **MS31-01**: Connect to a running job. Expected result: Current job state is displayed through the received job snapshot.
+- [done] **MS31-02**: Receive generation events. Expected result: CHUNK_COMMITTED events update UI progress and saved checkpoint information.
+- [done] **MS31-03**: Disconnect from the event stream. Expected result: Backend execution continues independently; a pause request at a committed chunk boundary leaves a persisted, recoverable checkpoint.
+- [done] **MS31-04**: Reconnect to a paused job. Expected result: Persisted execution state and checkpoint are recovered, and the existing job can be resumed.
+- [done] **MS31-05**: Verify checkpoint recovery. Expected result: Resumed checkpoint rows and chunks agree with persisted generation state, with chunk artifact integrity metadata present.
+- [done] **MS31-06**: Switch between jobs during event-stream activity. Expected result: Events from one job never update another job's state.
+
+Completion evidence:
+- All six MS31 Playwright scenarios passed sequentially; the run reported 7/7 including local authentication.
+- Focused MS31-06 run passed 2/2, including local authentication.
+- Backend generation regression suite: 636 passed.
+- Backend generation control tests: 15 passed.
+- Frontend production build: passed. Existing bundle-budget, CSS-budget and unused-import warnings remain.
+- The MS31 scenarios attach JSON evidence for connection snapshots, committed events, disconnect behavior, pause state, reconnect, checkpoint consistency and job event-stream isolation.
+- Latest isolated deployment release candidate `20261201T084419Z-509adffa-efa66d` passed candidate archive validation and release eligibility checks.
+- Backend regression suite: 1051/1051 passed.
+- Isolated deployment Playwright E2E: 150/150 automated tests passed; real-email E2E: 1/1 passed.
+- Overall release validation: 1202/1202 tests passed.
 
 Execution order and restart plan:
 - [pending] Complete review and validation of the current generation navigation and retry changes before E2E implementation.
@@ -722,7 +742,7 @@ Execution order and restart plan:
   - Replace obsolete additive-import selectors and assertions with candidate preparation, Model Validation and replacement confirmation.
   - Verify dependent Model Studio and generation E2E suites continue to pass.
 - [pending] Continue MS10-MS27 in the established order, subject to investigation findings and agreed priorities.
-- [done] Implement MS29 generation navigation and job context isolation coverage; MS30-MS31 generation lifecycle coverage remains pending.
+- [done] Implement MS29 generation navigation and job context isolation coverage. MS31-01 through MS31-06 generation event-stream and recovery coverage is implemented and verified. MS30 retains its outstanding cases.
 - [pending] Complete MS28 integrated Aerospace Enterprise Model v2 acceptance after its prerequisite capabilities and lifecycle coverage are validated.
 
 Additional suite-specific acceptance checks and implementation notes:
