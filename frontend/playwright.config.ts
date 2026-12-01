@@ -1,12 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
-import path from 'node:path';
+import { getE2EEnvironment } from './e2e/support/e2e-environment';
 
-const authFile = path.join(
-  __dirname,
-  'playwright',
-  '.auth',
-  'local-owner.json',
-);
+const configuredEnvironment = 'development' as const;
+
+if (
+  process.env.FORGE_E2E_ENV &&
+  process.env.FORGE_E2E_ENV !== configuredEnvironment
+) {
+  throw new Error(
+    `Playwright development config cannot run with FORGE_E2E_ENV="${process.env.FORGE_E2E_ENV}".`,
+  );
+}
+
+process.env.FORGE_E2E_ENV = configuredEnvironment;
+
+const environment = getE2EEnvironment(configuredEnvironment);
 
 // Visual slowdown is enabled only for explicitly headed test runs.
 const isHeadedRun = process.argv.includes('--headed');
@@ -33,7 +41,7 @@ export default defineConfig({
   },
 
   use: {
-    baseURL: process.env.FORGE_E2E_BASE_URL ?? 'http://localhost:4200',
+    baseURL: environment.frontendBaseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -44,6 +52,13 @@ export default defineConfig({
       name: 'local-auth',
       testMatch: '**/local-auth.setup.ts',
       testIgnore: '**/isolated/**',
+    },
+    {
+      name: 'multi-user',
+      testMatch: '**/multi-user/**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
     },
     {
       name: 'chromium',
@@ -57,7 +72,7 @@ export default defineConfig({
       dependencies: ['local-auth'],
       use: {
         ...devices['Desktop Chrome'],
-        storageState: authFile,
+        storageState: environment.authStatePath,
         ...(slowMoMs > 0
           ? { launchOptions: { slowMo: slowMoMs } }
           : {}),

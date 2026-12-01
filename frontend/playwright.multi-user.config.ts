@@ -1,4 +1,19 @@
 import { defineConfig, devices } from '@playwright/test';
+import { getE2EEnvironment } from './e2e/support/e2e-environment';
+
+const configuredEnvironment = 'isolated' as const;
+
+if (
+  process.env.FORGE_E2E_ENV &&
+  process.env.FORGE_E2E_ENV !== configuredEnvironment
+) {
+  throw new Error(
+    `Playwright isolated config cannot run with FORGE_E2E_ENV="${process.env.FORGE_E2E_ENV}".`,
+  );
+}
+
+process.env.FORGE_E2E_ENV = configuredEnvironment;
+const environment = getE2EEnvironment(configuredEnvironment);
 
 export default defineConfig({
   testDir: './e2e/multi-user',
@@ -12,7 +27,7 @@ export default defineConfig({
   reporter: [['list']],
   outputDir: 'test-results/multi-user',
   use: {
-    baseURL: 'http://127.0.0.1:18866',
+    baseURL: environment.frontendBaseURL,
     ...devices['Desktop Chrome'],
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
+import { getE2EEnvironment } from './e2e/support/e2e-environment';
 
 const authFile = path.join(
   __dirname,
@@ -10,6 +11,19 @@ const authFile = path.join(
 );
 
 const hasAuthState = existsSync(authFile);
+const configuredEnvironment = 'development' as const;
+
+if (
+  process.env.FORGE_E2E_ENV &&
+  process.env.FORGE_E2E_ENV !== configuredEnvironment
+) {
+  throw new Error(
+    `Playwright development config cannot run with FORGE_E2E_ENV="${process.env.FORGE_E2E_ENV}".`,
+  );
+}
+
+process.env.FORGE_E2E_ENV = configuredEnvironment;
+const environment = getE2EEnvironment(configuredEnvironment);
 
 export default defineConfig({
   testDir: './e2e',
@@ -36,7 +50,7 @@ export default defineConfig({
 
   use: {
 
-    baseURL: 'http://localhost:4200',
+    baseURL: environment.frontendBaseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

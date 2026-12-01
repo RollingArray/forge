@@ -1,18 +1,12 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
+import { getE2EEnvironment } from './support/e2e-environment';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
-const sessionsFile = path.resolve(
-  __dirname,
-  '../playwright/.auth/local-sessions.json',
-);
-
-const authFile = path.resolve(
-  __dirname,
-  '../playwright/.auth/local-owner.json',
-);
-
-const baseURL = process.env.FORGE_E2E_BASE_URL ?? 'http://localhost:4200';
+const environment = getE2EEnvironment('development');
+const sessionsFile = environment.sessionsFilePath;
+const authFile = environment.authStatePath;
+const baseURL = environment.frontendBaseURL;
 
 test('authenticate as local FORGE E2E Owner', async () => {
   const sessions = JSON.parse(await readFile(sessionsFile, 'utf8'));

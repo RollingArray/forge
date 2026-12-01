@@ -1,19 +1,12 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
+import { getE2EEnvironment } from '../support/e2e-environment';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
-const baseURL =
-  process.env.FORGE_E2E_BASE_URL ?? 'http://127.0.0.1:18876';
-
-const sessionsFile = path.resolve(
-  process.env.FORGE_E2E_SESSIONS_FILE ??
-    path.resolve(__dirname, '../../../dist/test-runs/sessions.json'),
-);
-
-const authFile = path.resolve(
-  __dirname,
-  '../../playwright/.auth/isolated-owner.json',
-);
+const environment = getE2EEnvironment('isolated');
+const baseURL = environment.frontendBaseURL;
+const sessionsFile = environment.sessionsFilePath;
+const authFile = environment.authStatePath;
 
 test('authenticate as isolated FORGE E2E Owner', async () => {
   const sessions = JSON.parse(await readFile(sessionsFile, 'utf8'));
@@ -32,7 +25,7 @@ test('authenticate as isolated FORGE E2E Owner', async () => {
   const storageState = {
     cookies: [],
     origins: [{
-      origin: baseURL,
+      origin: new URL(baseURL).origin,
       localStorage: [{
         name: 'forge.auth.session',
         value: JSON.stringify(session),

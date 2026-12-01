@@ -1,12 +1,11 @@
 import { test, expect, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { getE2EEnvironment } from '../support/e2e-environment';
 
-const BASE_URL = process.env.FORGE_E2E_BASE_URL ?? 'http://127.0.0.1:18876';
-const SESSIONS_FILE = path.resolve(
-  process.env.FORGE_E2E_SESSIONS_FILE ??
-    path.resolve(__dirname, '../../../dist/test-runs/sessions.json'),
-);
+const environment = getE2EEnvironment('development');
+const BASE_URL = environment.frontendBaseURL;
+const SESSIONS_FILE = environment.sessionsFilePath;
 
 function loadE2eSessions(): Record<string, any> {
   return JSON.parse(readFileSync(SESSIONS_FILE, 'utf8')) as Record<string, any>;
@@ -94,7 +93,7 @@ test.describe('MU01 - Workspace Access', () => {
           });
 
           await test.step(`${identity.identity}: authenticate and load Workspace`, async () => {
-            context = await browser.newContext();
+            context = await browser.newContext({ baseURL: environment.frontendBaseURL });
 
             await context.addInitScript((storedSession) => {
               window.localStorage.setItem('forge.auth.session', JSON.stringify(storedSession));
@@ -138,7 +137,7 @@ test.describe('MU01 - Workspace Access', () => {
 
       // Create independent browser contexts.
       for (const identity of identities) {
-        const context = await browser.newContext();
+        const context = await browser.newContext({ baseURL: environment.frontendBaseURL });
         contexts.push(context);
 
         await context.addInitScript((session) => {
@@ -372,7 +371,7 @@ test.describe('MU01 - Workspace Access', () => {
 
       // Create one browser context per identity.
       for (const identity of identities) {
-        const context = await browser.newContext();
+        const context = await browser.newContext({ baseURL: environment.frontendBaseURL });
         contexts.push(context);
 
         await context.addInitScript((session) => {

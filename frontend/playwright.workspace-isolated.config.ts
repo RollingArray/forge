@@ -1,12 +1,19 @@
 import { defineConfig, devices } from '@playwright/test';
-import path from 'node:path';
+import { getE2EEnvironment } from './e2e/support/e2e-environment';
 
-const authFile = path.join(
-  __dirname,
-  'playwright',
-  '.auth',
-  'isolated-owner.json',
-);
+const configuredEnvironment = 'isolated' as const;
+
+if (
+  process.env.FORGE_E2E_ENV &&
+  process.env.FORGE_E2E_ENV !== configuredEnvironment
+) {
+  throw new Error(
+    `Playwright isolated config cannot run with FORGE_E2E_ENV="${process.env.FORGE_E2E_ENV}".`,
+  );
+}
+
+process.env.FORGE_E2E_ENV = configuredEnvironment;
+const environment = getE2EEnvironment(configuredEnvironment);
 
 export default defineConfig({
   testDir: './e2e',
@@ -32,7 +39,7 @@ export default defineConfig({
   },
 
   use: {
-    baseURL: 'http://127.0.0.1:18866',
+    baseURL: environment.frontendBaseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -49,7 +56,7 @@ export default defineConfig({
       dependencies: ['archived-owner-setup'],
       use: {
         ...devices['Desktop Chrome'],
-        storageState: authFile,
+        storageState: environment.authStatePath,
       },
     },
   ],

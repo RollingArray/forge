@@ -1,14 +1,10 @@
 import { test, expect, BrowserContext, Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import path from 'node:path';
+import { getE2EEnvironment } from '../support/e2e-environment';
 
 const ENTITY = 'TestRecord';
 const TARGET_ROWS = 12;
-const BASE_URL = process.env.FORGE_E2E_BASE_URL ?? 'http://127.0.0.1:18876';
-const AUTH_FILE = path.resolve(
-  __dirname,
-  '../../playwright/.auth/isolated-owner.json',
-);
+const environment = getE2EEnvironment('development');
 
 interface Scenario {
   modelId: string;
@@ -293,8 +289,8 @@ async function prepareScenario(
   browser: import('@playwright/test').Browser,
 ): Promise<void> {
   setupContext = await browser.newContext({
-    baseURL: BASE_URL,
-    storageState: AUTH_FILE,
+    baseURL: environment.frontendBaseURL,
+    storageState: environment.authStatePath,
   });
 
   const page = await setupContext.newPage();
