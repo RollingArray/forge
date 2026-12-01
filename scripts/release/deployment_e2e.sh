@@ -126,7 +126,14 @@ PY_CANDIDATE_VALIDATION
 
   local status
   status="$("$PYTHON" -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status",""))' "$ACTIVE_RUN")"
-  [[ "$status" == "PREPARED" ]] || fail "Candidate test status is '$status', not PREPARED. Build a fresh candidate for another test run."
+  [[ "$status" == "PREPARED" ]] || fail "Active candidate status is '$status', not PREPARED. Build a fresh candidate for another test run."
+
+  "$PYTHON" "$ROOT/scripts/release/evidence.py" e2e-validate \
+    --active "$ACTIVE_RUN" \
+    --run-dir "$run_dir" \
+    --candidate-id "$candidate_id" \
+    --sha "$candidate_sha" \
+    || fail "Candidate release gate validation failed. Build a fresh candidate."
 
   kill -0 "$api_pid" 2>/dev/null || fail "Candidate API process is not running. Restart by building a fresh candidate."
   kill -0 "$nginx_pid" 2>/dev/null || fail "Candidate Nginx process is not running. Restart by building a fresh candidate."
@@ -144,6 +151,8 @@ PY_CANDIDATE_VALIDATION
   export FORGE_E2E_EVIDENCE_DIR="$run_dir/evidence"
   export FORGE_E2E_CANDIDATE_ID="$candidate_id"
   export FORGE_E2E_DATA_MODEL_ROOT="$runtime/backend/api/data/data_model"
+  export FORGE_E2E_GENERATION_GATE_DIR="$run_dir/e2e-generation-gates"
+  mkdir -p "$FORGE_E2E_GENERATION_GATE_DIR"
 
   printf '\nCandidate: %s\n' "$candidate_id"
   printf 'SHA-256: %s\n' "$candidate_sha"

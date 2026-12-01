@@ -125,6 +125,8 @@ create_candidate_and_start() {
     cd "$runtime/backend/api"
     export FORGE_JWT_SECRET
     export FORGE_FRONTEND_BASE_URL="http://127.0.0.1:18876"
+    export FORGE_E2E_GENERATION_GATE_DIR="$run_dir/e2e-generation-gates"
+    mkdir -p "$FORGE_E2E_GENERATION_GATE_DIR"
     exec "$runtime/.venv/bin/python" -m uvicorn app.main:app \
       --host 127.0.0.1 --port 18875
   ) > "$run_dir/logs/api.log" 2>&1 &
@@ -235,6 +237,12 @@ NGINX
     --nginx-pid "$nginx_pid"
 
   chmod 0600 "$ACTIVE_RUN"
+
+  "$PYTHON" "$ROOT/scripts/release/evidence.py" e2e-prepare \
+    --active "$ACTIVE_RUN" \
+    --run-dir "$run_dir" \
+    --candidate-id "$candidate_id" \
+    --sha "$candidate_sha"
 
   if [[ "$PREPARE_ONLY" -eq 1 ]]; then
     printf '\n%s\n' '============================================================'

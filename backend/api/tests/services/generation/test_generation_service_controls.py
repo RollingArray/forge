@@ -23,7 +23,6 @@ from app.services.generation_job_control_store import (
 from app.services.generation_job_store import GenerationJobStore
 from app.services.generation_service import GenerationService
 
-
 DATA_MODEL_ID = "MODEL-CONTROL-TEST"
 JOB_ID = "JOB-CONTROL-TEST"
 ATTEMPT_ID = "control-attempt-001"
@@ -92,9 +91,7 @@ def make_running_job():
         ],
     )
 
-    data = response.model_dump(
-        exclude={"throughput_rows_per_second"}
-    )
+    data = response.model_dump(exclude={"throughput_rows_per_second"})
     data["attempt_id"] = ATTEMPT_ID
 
     job = GenerationJobRecord.model_validate(data)
@@ -219,8 +216,7 @@ def test_control_request_stops_after_committed_chunk_and_persists_state(
     assert control_store.get_request(DATA_MODEL_ID, JOB_ID) is None
 
     event_types = [
-        call.kwargs["event_type"]
-        for call in event_broker.publish.call_args_list
+        call.kwargs["event_type"] for call in event_broker.publish.call_args_list
     ]
     assert "CHUNK_COMMITTED" in event_types
     assert (
@@ -315,10 +311,13 @@ def test_control_request_is_retained_when_status_persistence_fails(
 
     # The durable request must survive because the requested state
     # was not successfully persisted.
-    assert control_store.get_request(
-        DATA_MODEL_ID,
-        JOB_ID,
-    ) == control_request
+    assert (
+        control_store.get_request(
+            DATA_MODEL_ID,
+            JOB_ID,
+        )
+        == control_request
+    )
 
 
 @pytest.mark.parametrize(
@@ -353,10 +352,13 @@ def test_control_service_methods_persist_requests(
     )
 
     assert result.status == GenerationJobStatus.RUNNING
-    assert control_store.get_request(
-        DATA_MODEL_ID,
-        JOB_ID,
-    ) == control_request
+    assert (
+        control_store.get_request(
+            DATA_MODEL_ID,
+            JOB_ID,
+        )
+        == control_request
+    )
 
 
 @pytest.mark.parametrize(
@@ -398,10 +400,13 @@ def test_control_service_methods_reject_non_running_jobs(
             job_id=JOB_ID,
         )
 
-    assert control_store.get_request(
-        DATA_MODEL_ID,
-        JOB_ID,
-    ) is None
+    assert (
+        control_store.get_request(
+            DATA_MODEL_ID,
+            JOB_ID,
+        )
+        is None
+    )
 
 
 def test_control_service_methods_reject_missing_job(tmp_path):
@@ -426,7 +431,213 @@ def test_control_service_methods_reject_missing_job(tmp_path):
             job_id=JOB_ID,
         )
 
-    assert control_store.get_request(
+    assert (
+        control_store.get_request(
+            DATA_MODEL_ID,
+            JOB_ID,
+        )
+        is None
+    )
+
+
+def test_generation_e2e_gate_is_noop_without_matching_wait_marker(
+    tmp_path,
+    monkeypatch,
+):
+    monkeypatch.delenv(
+        "FORGE_E2E_GENERATION_GATE_DIR",
+        raising=False,
+    )
+
+    generation_service_module._wait_for_generation_e2e_gate(
         DATA_MODEL_ID,
         JOB_ID,
-    ) is None
+        1,
+    )
+
+    monkeypatch.setenv(
+        "FORGE_E2E_GENERATION_GATE_DIR",
+        str(tmp_path),
+    )
+
+    generation_service_module._wait_for_generation_e2e_gate(
+        DATA_MODEL_ID,
+        JOB_ID,
+        1,
+    )
+
+    assert not (tmp_path / DATA_MODEL_ID / JOB_ID / "chunk-1.reached").exists()
+
+
+def test_generation_e2e_gate_waits_for_release(
+    tmp_path,
+    monkeypatch,
+):
+    monkeypatch.setenv(
+        "FORGE_E2E_GENERATION_GATE_DIR",
+        str(tmp_path),
+    )
+
+    gate_directory = tmp_path / DATA_MODEL_ID / JOB_ID
+    gate_directory.mkdir(parents=True)
+
+    (gate_directory / "chunk-1.wait").touch()
+    release_marker = gate_directory / "chunk-1.release"
+
+    def release_gate(_seconds):
+        release_marker.touch()
+
+    monkeypatch.setattr(
+        generation_service_module.time,
+        "sleep",
+        release_gate,
+    )
+
+    generation_service_module._wait_for_generation_e2e_gate(
+        DATA_MODEL_ID,
+        JOB_ID,
+        1,
+    )
+
+    assert (gate_directory / "chunk-1.reached").is_file()
+    assert release_marker.is_file()
+
+
+def test_generation_e2e_gate_times_out_without_release(
+    tmp_path,
+    monkeypatch,
+):
+    monkeypatch.setenv(
+        "FORGE_E2E_GENERATION_GATE_DIR",
+        str(tmp_path),
+    )
+
+    gate_directory = tmp_path / DATA_MODEL_ID / JOB_ID
+    gate_directory.mkdir(parents=True)
+    (gate_directory / "chunk-1.wait").touch()
+
+    monotonic_values = iter([100.0, 161.0])
+    monkeypatch.setattr(
+        generation_service_module.time,
+        "monotonic",
+        lambda: next(monotonic_values),
+    )
+
+    with pytest.raises(TimeoutError, match="Timed out waiting"):
+        generation_service_module._wait_for_generation_e2e_gate(
+            DATA_MODEL_ID,
+            JOB_ID,
+            1,
+        )
+
+    assert (gate_directory / "chunk-1.reached").is_file()
+
+
+def test_generation_chunk_callback_waits_at_e2e_gate_before_publishing(
+    tmp_path,
+    monkeypatch,
+):
+    gate_root = tmp_path / "generation-e2e-gates"
+    gate_directory = gate_root / DATA_MODEL_ID / JOB_ID
+    gate_directory.mkdir(parents=True)
+
+    wait_marker = gate_directory / "chunk-1.wait"
+    reached_marker = gate_directory / "chunk-1.reached"
+    release_marker = gate_directory / "chunk-1.release"
+    wait_marker.touch()
+
+    monkeypatch.setenv(
+        "FORGE_E2E_GENERATION_GATE_DIR",
+        str(gate_root),
+    )
+
+    job_store = GenerationJobStore()
+    job_store._root = tmp_path / "jobs"
+
+    control_store = GenerationJobControlStore()
+    control_store._root = tmp_path / "controls"
+
+    checkpoint_store = MagicMock()
+    checkpoint_store.get.return_value = make_checkpoint()
+
+    event_broker = MagicMock()
+    event_broker.diagnostics_enabled = False
+
+    service = GenerationService(
+        specification_service=FakeSpecificationService(),
+        generation_planner=FakePlanner(),
+        checkpoint_store=checkpoint_store,
+        event_broker=event_broker,
+        generation_log_store=MagicMock(),
+    )
+    service._job_store = job_store
+    service._control_store = control_store
+
+    job = make_running_job()
+    job_store.save(job)
+
+    control_store.request(
+        DATA_MODEL_ID,
+        JOB_ID,
+        GenerationJobControlRequest.PAUSE,
+    )
+
+    monkeypatch.setattr(
+        generation_service_module,
+        "GenerationRunService",
+        FakeRunService,
+    )
+
+    gate_observed = False
+
+    def release_gate(_seconds):
+        nonlocal gate_observed
+        gate_observed = True
+
+        assert reached_marker.is_file()
+
+        persisted_job = job_store.get(
+            data_model_id=DATA_MODEL_ID,
+            job_id=JOB_ID,
+        )
+        assert persisted_job is not None
+        assert persisted_job.total_generated_rows == 5
+        assert persisted_job.status == GenerationJobStatus.RUNNING
+
+        published_events = [
+            call.kwargs["event_type"]
+            for call in event_broker.publish.call_args_list
+        ]
+        assert "CHUNK_COMMITTED" not in published_events
+
+        release_marker.touch()
+
+    monkeypatch.setattr(
+        generation_service_module.time,
+        "sleep",
+        release_gate,
+    )
+
+    service._execute_job_reserved(
+        data_model_id=DATA_MODEL_ID,
+        job_id=JOB_ID,
+    )
+
+    assert gate_observed
+    assert reached_marker.is_file()
+    assert release_marker.is_file()
+
+    persisted_job = job_store.get(
+        data_model_id=DATA_MODEL_ID,
+        job_id=JOB_ID,
+    )
+    assert persisted_job is not None
+    assert persisted_job.status == GenerationJobStatus.PAUSED
+    assert persisted_job.total_generated_rows == 5
+
+    published_events = [
+        call.kwargs["event_type"]
+        for call in event_broker.publish.call_args_list
+    ]
+    assert "CHUNK_COMMITTED" in published_events
+    assert "GENERATION_PAUSED" in published_events

@@ -3,6 +3,7 @@ import {
   GenerationActivityEvent,
   GenerationEntityCompletedEvent,
   GenerationJobResponse,
+  GenerationJobStatus,
   GenerationSseEvent,
 } from '../models/generation.models';
 import { GenerationService } from './generation.service';
@@ -23,6 +24,21 @@ export class GenerationExecutionStore {
   private readonly generationService = inject(GenerationService);
 
   private executionSubscription: Subscription | null = null;
+  private checkpointRefreshSubscription: Subscription | null = null;
+
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private connectionStabilityTimer: ReturnType<typeof setTimeout> | null = null;
+  private reconnectAttempt = 0;
+  private streamEnabled = false;
+
+  private readonly reconnectDelaysMs = [
+    1_000,
+    2_000,
+    4_000,
+    8_000,
+    16_000,
+    30_000,
+  ];
 
   private activeDataModelId: string | null = null;
   private activeJobId: string | null = null;
@@ -72,8 +88,45 @@ export class GenerationExecutionStore {
    * Disconnect live UI updates without affecting backend execution.
    */
   disconnect(): void {
+    this.streamEnabled = false;
+    this.clearConnectionStabilityTimer();
+
+    if (this.reconnectTimer !== null) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+
+    this.checkpointRefreshSubscription?.unsubscribe();
+    this.checkpointRefreshSubscription = null;
+
     this.executionSubscription?.unsubscribe();
     this.executionSubscription = null;
+  }
+
+  private clearConnectionStabilityTimer(): void {
+    if (this.connectionStabilityTimer !== null) {
+      clearTimeout(this.connectionStabilityTimer);
+      this.connectionStabilityTimer = null;
+    }
+  }
+
+  private startConnectionStabilityTimer(
+    dataModelId: string,
+    jobId: string,
+    expectedRevision: number,
+  ): void {
+    this.clearConnectionStabilityTimer();
+
+    this.connectionStabilityTimer = setTimeout(() => {
+      this.connectionStabilityTimer = null;
+
+      if (
+        this.streamEnabled &&
+        this.isCurrentContext(dataModelId, jobId, expectedRevision)
+      ) {
+        this.reconnectAttempt = 0;
+      }
+    }, 30_000);
   }
 
   private activateContext(
@@ -295,34 +348,206 @@ export class GenerationExecutionStore {
     }
 
     this.disconnect();
-    const subscriptionRevision = this.contextRevision;
+    this.streamEnabled = true;
+    this.reconnectAttempt = 0;
     this.sseConnectionError.set(null);
 
+    this.openEventStream(
+      dataModelId,
+      jobId,
+      this.contextRevision,
+      false,
+    );
+  }
+
+  private openEventStream(
+    dataModelId: string,
+    jobId: string,
+    expectedRevision: number,
+    refreshCheckpointOnSnapshot: boolean,
+  ): void {
+    if (
+      !this.streamEnabled ||
+      !this.isCurrentContext(dataModelId, jobId, expectedRevision)
+    ) {
+      return;
+    }
+
     this.executionSubscription = this.generationService
-      .connectToGenerationEvents(
-        dataModelId,
-        jobId,
-      )
+      .connectToGenerationEvents(dataModelId, jobId)
       .subscribe({
         next: (event) => {
-          if (subscriptionRevision !== this.contextRevision) {
+          if (
+            !this.streamEnabled ||
+            !this.isCurrentContext(dataModelId, jobId, expectedRevision)
+          ) {
             return;
           }
 
           this.sseConnectionError.set(null);
-          this.handleEvent(event, subscriptionRevision);
+
+          if (event.type === 'JOB_SNAPSHOT') {
+            if (refreshCheckpointOnSnapshot) {
+              this.refreshCheckpoint(
+                dataModelId,
+                jobId,
+                expectedRevision,
+              );
+            }
+
+            this.startConnectionStabilityTimer(
+              dataModelId,
+              jobId,
+              expectedRevision,
+            );
+          }
+
+          this.handleEvent(event, expectedRevision);
         },
         error: (error: unknown) => {
-          if (subscriptionRevision !== this.contextRevision) {
+          if (
+            !this.streamEnabled ||
+            !this.isCurrentContext(dataModelId, jobId, expectedRevision)
+          ) {
             return;
           }
 
+          this.clearConnectionStabilityTimer();
           this.executionSubscription = null;
           this.sseConnectionError.set(
             error instanceof Error
               ? error.message
               : 'Live generation updates could not be received. The job may still be running.',
           );
+
+          if (this.isRetryableConnectionError(error)) {
+            this.scheduleReconnect(
+              dataModelId,
+              jobId,
+              expectedRevision,
+            );
+          }
+        },
+        complete: () => {
+          if (
+            !this.streamEnabled ||
+            !this.isCurrentContext(dataModelId, jobId, expectedRevision)
+          ) {
+            return;
+          }
+
+          this.clearConnectionStabilityTimer();
+          this.executionSubscription = null;
+          this.scheduleReconnect(
+            dataModelId,
+            jobId,
+            expectedRevision,
+          );
+        },
+      });
+  }
+
+  private scheduleReconnect(
+    dataModelId: string,
+    jobId: string,
+    expectedRevision: number,
+  ): void {
+    if (
+      !this.streamEnabled ||
+      !this.isCurrentContext(dataModelId, jobId, expectedRevision) ||
+      !this.isReconnectableStatus(this.generationJob()?.status)
+    ) {
+      return;
+    }
+
+    if (this.reconnectTimer !== null) {
+      return;
+    }
+
+    const delay = this.reconnectDelaysMs[
+      Math.min(
+        this.reconnectAttempt,
+        this.reconnectDelaysMs.length - 1,
+      )
+    ];
+
+    this.reconnectAttempt += 1;
+
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+
+      if (
+        !this.streamEnabled ||
+        !this.isCurrentContext(dataModelId, jobId, expectedRevision) ||
+        !this.isReconnectableStatus(this.generationJob()?.status)
+      ) {
+        return;
+      }
+
+      this.openEventStream(
+        dataModelId,
+        jobId,
+        expectedRevision,
+        true,
+      );
+    }, delay);
+  }
+
+  private isRetryableConnectionError(error: unknown): boolean {
+    if (!(error instanceof Error)) {
+      return false;
+    }
+
+    const statusMatch = error.message.match(/HTTP status (\d+)/i);
+
+    if (statusMatch) {
+      const status = Number(statusMatch[1]);
+
+      return (
+        status === 0 ||
+        status === 408 ||
+        status === 425 ||
+        status === 429 ||
+        status >= 500
+      );
+    }
+
+    return error.message === 'SSE connection failed.';
+  }
+
+  private isReconnectableStatus(
+    status: GenerationJobStatus | undefined,
+  ): boolean {
+    return (
+      status === 'PREPARING' ||
+      status === 'QUEUED' ||
+      status === 'RUNNING'
+    );
+  }
+
+  private refreshCheckpoint(
+    dataModelId: string,
+    jobId: string,
+    expectedRevision: number,
+  ): void {
+    this.checkpointRefreshSubscription?.unsubscribe();
+
+    this.checkpointRefreshSubscription = this.generationService
+      .getGenerationCheckpoint(dataModelId, jobId)
+      .subscribe({
+        next: (checkpoint) => {
+          if (
+            !this.isCurrentContext(dataModelId, jobId, expectedRevision)
+          ) {
+            return;
+          }
+
+          this.setCheckpoint(checkpoint, expectedRevision);
+        },
+        error: () => {
+          // A missing checkpoint is valid before the first durable chunk.
+          // The regular checkpoint loader remains responsible for displaying
+          // checkpoint errors to the user.
         },
       });
   }

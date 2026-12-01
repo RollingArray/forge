@@ -6,6 +6,9 @@ Purpose: FORGE generation planning and readiness service.
 from datetime import datetime, timezone
 import logging
 import csv
+import os
+import re
+import time
 from pathlib import Path
 from math import ceil
 from threading import Lock, Thread
@@ -72,6 +75,48 @@ from app.services.specification_validation_error import SpecificationValidationE
 
 
 logger = logging.getLogger(__name__)
+
+
+_GENERATION_E2E_GATE_TIMEOUT_SECONDS = 60.0
+
+
+def _wait_for_generation_e2e_gate(
+    data_model_id: str,
+    job_id: str,
+    chunk_number: int,
+) -> None:
+    """Wait at an explicitly requested local E2E generation boundary."""
+    gate_root = os.environ.get("FORGE_E2E_GENERATION_GATE_DIR")
+    if not gate_root:
+        return
+
+    for component in (data_model_id, job_id):
+        if (
+            component in {".", ".."}
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", component) is None
+        ):
+            raise ValueError("Invalid generation E2E gate path component.")
+
+    gate_directory = Path(gate_root) / data_model_id / job_id
+    wait_marker = gate_directory / f"chunk-{chunk_number}.wait"
+    if not wait_marker.is_file():
+        return
+
+    reached_marker = gate_directory / f"chunk-{chunk_number}.reached"
+    release_marker = gate_directory / f"chunk-{chunk_number}.release"
+
+    reached_marker.touch(exist_ok=True)
+    deadline = time.monotonic() + _GENERATION_E2E_GATE_TIMEOUT_SECONDS
+
+    while not release_marker.is_file():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(
+                "Timed out waiting for the generation E2E gate release "
+                f"for {data_model_id}/{job_id}, chunk {chunk_number}."
+            )
+        time.sleep(min(0.05, remaining))
+
 
 
 class GenerationControlStop(Exception):
@@ -1801,6 +1846,12 @@ class GenerationService:
                 )
 
                 self._job_store.save(job)
+
+                _wait_for_generation_e2e_gate(
+                    job.data_model_id,
+                    job.job_id,
+                    chunk_number,
+                )
 
                 self._event_broker.publish(
                     data_model_id=job.data_model_id,

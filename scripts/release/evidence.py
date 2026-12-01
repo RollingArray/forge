@@ -19,6 +19,7 @@ Responsibilities:
 
 import argparse
 import json
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -155,6 +156,128 @@ def generate_pytest_summary(report_path, log_path, summary_path):
     return summary
 
 
+def _atomic_write_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp")
+
+    try:
+        with tmp.open("w") as stream:
+            json.dump(data, stream, indent=2)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def _validate_active_candidate(
+    active_path,
+    run_dir,
+    candidate_id,
+    sha,
+):
+    active_path = Path(active_path)
+    run_dir = Path(run_dir).resolve()
+
+    if not active_path.is_file():
+        raise ValueError("Active candidate metadata is missing.")
+
+    active = json.loads(active_path.read_text())
+
+    if active.get("candidate_id") != candidate_id:
+        raise ValueError("Active candidate ID does not match E2E candidate.")
+
+    if active.get("sha256") != sha:
+        raise ValueError("Active candidate SHA-256 does not match E2E candidate.")
+
+    if active.get("status") != "PREPARED":
+        raise ValueError(
+            f"Active candidate status is {active.get('status')!r}, not PREPARED."
+        )
+
+    active_run_dir = active.get("run_dir")
+    if not active_run_dir or Path(active_run_dir).resolve() != run_dir:
+        raise ValueError("Active candidate run directory does not match E2E run.")
+
+    return active
+
+
+def validate_e2e_gate(
+    active_path,
+    run_dir,
+    candidate_id,
+    sha,
+):
+    run_dir = Path(run_dir).resolve()
+    _validate_active_candidate(
+        active_path,
+        run_dir,
+        candidate_id,
+        sha,
+    )
+
+    gate_path = run_dir / "release-gate.json"
+    if not gate_path.is_file():
+        raise ValueError("Release gate is missing. Candidate gate was not prepared.")
+
+    gate = json.loads(gate_path.read_text())
+
+    if gate.get("candidate_id") != candidate_id:
+        raise ValueError("Release gate candidate ID does not match active candidate.")
+
+    if gate.get("sha256") != sha:
+        raise ValueError("Release gate SHA-256 does not match active candidate.")
+
+    if gate.get("run_dir") != str(run_dir):
+        raise ValueError("Release gate run directory does not match active candidate.")
+
+    if gate.get("status") != "PREPARED":
+        raise ValueError(
+            f"Release gate status is {gate.get('status')!r}, not PREPARED. "
+            "Build a fresh candidate for another test run."
+        )
+
+    return gate
+
+
+def initialize_e2e_gate(
+    active_path,
+    run_dir,
+    candidate_id,
+    sha,
+):
+    run_dir = Path(run_dir).resolve()
+
+    _validate_active_candidate(
+        active_path,
+        run_dir,
+        candidate_id,
+        sha,
+    )
+
+    gate_path = run_dir / "release-gate.json"
+    if gate_path.exists():
+        raise ValueError(
+            "Release gate already exists. Refusing to reset candidate gate state."
+        )
+
+    result = {
+        "candidate_id": candidate_id,
+        "sha256": sha,
+        "status": "PREPARED",
+        "prepared_at": datetime.now(timezone.utc).isoformat(),
+        "run_dir": str(run_dir),
+    }
+
+    _atomic_write_json(gate_path, result)
+    return result
+
+
 def record_e2e_failure(
     active_path,
     run_dir,
@@ -163,29 +286,23 @@ def record_e2e_failure(
     started_at,
     failed_stage,
 ):
-    completed_at = datetime.now(timezone.utc).isoformat()
+    run_dir = Path(run_dir).resolve()
+    gate = validate_e2e_gate(
+        active_path,
+        run_dir,
+        candidate_id,
+        sha,
+    )
 
     result = {
-        "candidate_id": candidate_id,
-        "sha256": sha,
+        **gate,
         "status": "FAILED",
         "failed_stage": failed_stage,
         "started_at": started_at,
-        "completed_at": completed_at,
-        "run_dir": str(run_dir),
+        "completed_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    active_path = Path(active_path)
-    run_dir = Path(run_dir)
-
-    active_path.parent.mkdir(parents=True, exist_ok=True)
-    run_dir.mkdir(parents=True, exist_ok=True)
-
-    active_path.write_text(json.dumps(result, indent=2) + "\n")
-    (run_dir / "release-gate.json").write_text(
-        json.dumps(result, indent=2) + "\n"
-    )
-
+    _atomic_write_json(run_dir / "release-gate.json", result)
     return result
 
 
@@ -196,7 +313,13 @@ def record_e2e_pass(
     sha,
     started_at,
 ):
-    run = Path(run_dir)
+    run = Path(run_dir).resolve()
+    gate = validate_e2e_gate(
+        active_path,
+        run,
+        candidate_id,
+        sha,
+    )
 
     automated = json.loads(
         (run / "reports/automated-summary.json").read_text()
@@ -220,8 +343,7 @@ def record_e2e_pass(
         )
 
     result = {
-        "candidate_id": candidate_id,
-        "sha256": sha,
+        **gate,
         "status": "PASSED",
         "started_at": started_at,
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -237,18 +359,10 @@ def record_e2e_pass(
         "real_email_completion": (
             "User completed visible browser verification"
         ),
-        "run_dir": str(run_dir),
         "evidence_dir": str(run / "evidence"),
     }
 
-    active_path = Path(active_path)
-    active_path.parent.mkdir(parents=True, exist_ok=True)
-
-    active_path.write_text(json.dumps(result, indent=2) + "\n")
-    (run / "release-gate.json").write_text(
-        json.dumps(result, indent=2) + "\n"
-    )
-
+    _atomic_write_json(run / "release-gate.json", result)
     return result
 
 
@@ -262,6 +376,18 @@ def main():
     pytest_parser.add_argument("--report", required=True)
     pytest_parser.add_argument("--log", required=True)
     pytest_parser.add_argument("--output", required=True)
+
+    prepare_parser = commands.add_parser("e2e-prepare")
+    prepare_parser.add_argument("--active", required=True)
+    prepare_parser.add_argument("--run-dir", required=True)
+    prepare_parser.add_argument("--candidate-id", required=True)
+    prepare_parser.add_argument("--sha", required=True)
+
+    validate_parser = commands.add_parser("e2e-validate")
+    validate_parser.add_argument("--active", required=True)
+    validate_parser.add_argument("--run-dir", required=True)
+    validate_parser.add_argument("--candidate-id", required=True)
+    validate_parser.add_argument("--sha", required=True)
 
     failure_parser = commands.add_parser("e2e-failure")
     failure_parser.add_argument("--active", required=True)
@@ -286,6 +412,20 @@ def main():
                 args.report,
                 args.log,
                 args.output,
+            )
+        elif args.command == "e2e-prepare":
+            initialize_e2e_gate(
+                args.active,
+                args.run_dir,
+                args.candidate_id,
+                args.sha,
+            )
+        elif args.command == "e2e-validate":
+            validate_e2e_gate(
+                args.active,
+                args.run_dir,
+                args.candidate_id,
+                args.sha,
             )
         elif args.command == "e2e-failure":
             record_e2e_failure(
