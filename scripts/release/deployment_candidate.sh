@@ -28,9 +28,37 @@ create_candidate_and_start() {
     fi
   done
 
-  local git_commit candidate_id candidate_dir candidate_zip run_dir runtime
-  git_commit="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || printf 'unknown')"
-  candidate_id="$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%s' "$git_commit" | cut -c1-8)-$("$PYTHON" -c 'import secrets; print(secrets.token_hex(3))')"
+  local git_commit candidate_id application_version candidate_dir candidate_zip run_dir runtime
+  local build_info="$OUTPUT/build-info.json"
+
+  [[ -s "$build_info" ]] || fail "Generated build metadata is missing: $build_info"
+
+  IFS=$'\t' read -r candidate_id git_commit application_version < <(
+    "$PYTHON" - "$build_info" <<'PY_BUILD_INFO'
+import json
+import sys
+from pathlib import Path
+
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+candidate_id = data.get("candidate_id")
+git_commit = data.get("git_commit")
+application_version = data.get("application_version")
+
+if not all(isinstance(value, str) and value for value in (
+    candidate_id, git_commit, application_version
+)):
+    raise SystemExit("Build metadata is missing candidate identity fields.")
+
+parts = candidate_id.split("-")
+if len(parts) != 3 or application_version != ".".join(parts):
+    raise SystemExit("Build metadata candidate ID and application version disagree.")
+
+if len(git_commit) not in (40, 64) or git_commit[:8] != parts[1]:
+    raise SystemExit("Build metadata Git commit does not match candidate ID.")
+
+print("\t".join((candidate_id, git_commit, application_version)))
+PY_BUILD_INFO
+  )
 
   candidate_dir="$CANDIDATES/$candidate_id"
   run_dir="$TEST_RUNS/$candidate_id"
@@ -59,7 +87,8 @@ create_candidate_and_start() {
     --sha "$candidate_sha" \
     --archive "$candidate_zip" \
     --git-commit "$git_commit" \
-    --pytest-summary "$OUTPUT/backend-pytest-summary.json"
+    --pytest-summary "$OUTPUT/backend-pytest-summary.json" \
+    --application-version "$application_version"
 
   chmod 0444 "$candidate_zip" "$candidate_dir/manifest.json" "$candidate_dir/SHA256SUMS"
 

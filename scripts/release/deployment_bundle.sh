@@ -20,6 +20,7 @@
 
 build_deployment() {
   local BROWSER DEPLOY_AI_BASE_URL DEPLOY_AI_MODEL UNEXPECTED_DATA
+  local BUILD_INFO BUILD_INFO_PUBLIC GIT_COMMIT
 command -v npm >/dev/null 2>&1 || fail "npm is required to build the Angular production frontend."
 command -v uv >/dev/null 2>&1 || fail "uv is required to install locked Python dependencies and smoke-test the staged backend."
 [[ -x "$PYTHON" ]] || fail "Project Python is required."
@@ -52,8 +53,20 @@ rm -f "$OUTPUT/backend-pytest.log" "$OUTPUT/backend-pytest.xml" "$OUTPUT/backend
 
 run_backend_pytest
 
+# Generate the candidate identity exactly once, before building the frontend.
+BUILD_INFO="$OUTPUT/build-info.json"
+BUILD_INFO_PUBLIC="$FRONTEND/public/forge-build.json"
+[[ ! -e "$BUILD_INFO_PUBLIC" ]] || fail "Refusing to overwrite existing frontend build metadata."
+
+GIT_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
+"$PYTHON" "$ROOT/scripts/release/candidate.py" create-build-info \
+  --output "$BUILD_INFO" \
+  --git-commit "$GIT_COMMIT"
+
 printf '\n== 1/5: Build Angular production frontend ==\n'
 (
+  trap 'rm -f "$BUILD_INFO_PUBLIC"' EXIT
+  cp "$BUILD_INFO" "$BUILD_INFO_PUBLIC"
   cd "$FRONTEND"
   npm ci
   npm run build
@@ -80,6 +93,10 @@ DEPLOY_AI_MODEL="${FORGE_DEPLOY_AI_MODEL:-gpt-oss:20b}"
 
 "$PYTHON" "$ROOT/scripts/release/deployment_config.py" stage-config \
   "$ROOT" "$STAGE" "$DEPLOY_AI_BASE_URL" "$DEPLOY_AI_MODEL"
+
+# Keep the exact same build identity available to backend and deployment tooling.
+cp "$BUILD_INFO" "$STAGE/backend/api/config/build-info.json"
+cp "$BUILD_INFO" "$STAGE/deployment/build-info.json"
 
 # SMTP settings remain sanitized in the deployment package.
 

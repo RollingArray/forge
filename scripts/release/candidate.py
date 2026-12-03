@@ -20,10 +20,48 @@ Responsibilities:
 import argparse
 import json
 import os
+import re
+import secrets
 import sys
 
 from datetime import datetime, timezone
 from pathlib import Path
+
+
+
+def create_build_metadata(metadata_path, git_commit):
+    """Create the single identity shared by a deployment candidate."""
+    if not isinstance(git_commit, str) or not re.fullmatch(
+        r"(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})",
+        git_commit,
+    ):
+        raise ValueError("A full 40- or 64-character Git commit SHA is required.")
+
+    git_commit = git_commit.lower()
+    git_short = git_commit[:8]
+    timestamp = datetime.now(timezone.utc)
+    timestamp_id = timestamp.strftime("%Y%m%dT%H%M%SZ")
+    build_suffix = secrets.token_hex(3)
+
+    candidate_id = f"{timestamp_id}-{git_short}-{build_suffix}"
+    application_version = f"{timestamp_id}.{git_short}.{build_suffix}"
+
+    data = {
+        "schema_version": 1,
+        "candidate_id": candidate_id,
+        "application_version": application_version,
+        "build_timestamp": timestamp.isoformat().replace("+00:00", "Z"),
+        "git_commit": git_commit,
+        "git_short": git_short,
+        "build_suffix": build_suffix,
+    }
+
+    path = Path(metadata_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+    return data
 
 
 def create_manifest(
@@ -33,6 +71,7 @@ def create_manifest(
     archive_path,
     git_commit,
     pytest_summary_path,
+    application_version=None,
 ):
     manifest_path = Path(manifest_path)
     archive_path = Path(archive_path)
@@ -59,6 +98,13 @@ def create_manifest(
     if not archive_path.is_file():
         raise ValueError("Candidate archive does not exist.")
 
+    if application_version is not None:
+        parts = candidate_id.split("-")
+        if len(parts) != 3:
+            raise ValueError("Candidate ID format is invalid.")
+        if application_version != ".".join(parts):
+            raise ValueError("Application version does not match candidate ID.")
+
     data = {
         "candidate_id": candidate_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -68,6 +114,8 @@ def create_manifest(
         "size_bytes": archive_path.stat().st_size,
         "backend_pytest": pytest,
     }
+    if application_version is not None:
+        data["application_version"] = application_version
 
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(data, indent=2) + "\n")
@@ -142,6 +190,10 @@ def main():
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
+    build_info = commands.add_parser("create-build-info")
+    build_info.add_argument("--output", required=True)
+    build_info.add_argument("--git-commit", required=True)
+
     manifest = commands.add_parser("create-manifest")
     manifest.add_argument("--output", required=True)
     manifest.add_argument("--candidate-id", required=True)
@@ -149,6 +201,7 @@ def main():
     manifest.add_argument("--archive", required=True)
     manifest.add_argument("--git-commit", required=True)
     manifest.add_argument("--pytest-summary", required=True)
+    manifest.add_argument("--application-version")
 
     runtime = commands.add_parser("write-runtime-metadata")
     runtime.add_argument("--output", required=True)
@@ -170,7 +223,12 @@ def main():
     args = parser.parse_args()
 
     try:
-        if args.command == "create-manifest":
+        if args.command == "create-build-info":
+            create_build_metadata(
+                args.output,
+                args.git_commit,
+            )
+        elif args.command == "create-manifest":
             create_manifest(
                 args.output,
                 args.candidate_id,
@@ -178,6 +236,7 @@ def main():
                 args.archive,
                 args.git_commit,
                 args.pytest_summary,
+                args.application_version,
             )
         elif args.command == "write-runtime-metadata":
             write_runtime_metadata(

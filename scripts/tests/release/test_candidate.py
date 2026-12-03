@@ -17,6 +17,7 @@ Responsibilities:
 """
 
 
+import hashlib
 import json
 import stat
 from pathlib import Path
@@ -24,9 +25,14 @@ from pathlib import Path
 import pytest
 
 from scripts.release.candidate import (
+    create_build_metadata,
     create_manifest,
     write_active_metadata,
     write_runtime_metadata,
+)
+from scripts.release.validation import (
+    ValidationError,
+    validate_candidate_artifacts,
 )
 
 
@@ -41,6 +47,33 @@ def valid_pytest_summary():
         "flaky": 0,
         "unexecuted": 0,
     }
+
+
+def test_creates_consistent_build_metadata(tmp_path: Path):
+    output = tmp_path / "build-info.json"
+    git_commit = "a1b2c3d4" + ("e" * 32)
+
+    result = create_build_metadata(output, git_commit)
+    saved = json.loads(output.read_text())
+
+    assert saved == result
+    assert saved["schema_version"] == 1
+    assert saved["git_commit"] == git_commit
+    assert saved["git_short"] == git_commit[:8]
+    assert len(saved["build_suffix"]) == 6
+    assert saved["candidate_id"].endswith(
+        f"-{saved['git_short']}-{saved['build_suffix']}"
+    )
+    assert saved["application_version"] == ".".join(
+        saved["candidate_id"].split("-")
+    )
+    assert saved["build_timestamp"].endswith("Z")
+    assert not output.with_suffix(".json.tmp").exists()
+
+
+def test_rejects_invalid_build_git_commit(tmp_path: Path):
+    with pytest.raises(ValueError, match="full 40- or 64-character"):
+        create_build_metadata(tmp_path / "build-info.json", "short-sha")
 
 
 def test_creates_candidate_manifest(tmp_path: Path):
@@ -186,3 +219,62 @@ def test_writes_active_candidate_prepared_metadata(tmp_path: Path):
     assert saved["ui_url"] == "http://127.0.0.1:18876"
     assert saved["created_at"]
     assert not output.with_suffix(".tmp").exists()
+
+
+
+def create_validatable_candidate(tmp_path: Path, application_version=None):
+    candidate_id = "20261202T131304Z-a1b2c3d4-eb2646"
+    archive_name = f"FORGE-Deployment-{candidate_id}.zip"
+    archive = tmp_path / archive_name
+    archive.write_bytes(b"test deployment archive")
+
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+
+    manifest = {
+        "candidate_id": candidate_id,
+        "archive": archive_name,
+        "sha256": digest,
+    }
+    if application_version is not None:
+        manifest["application_version"] = application_version
+
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    (tmp_path / "SHA256SUMS").write_text(
+        f"{digest}  {archive_name}\n"
+    )
+    return candidate_id
+
+
+def test_validates_candidate_application_version(tmp_path: Path):
+    candidate_id = "20261202T131304Z-a1b2c3d4-eb2646"
+    application_version = "20261202T131304Z.a1b2c3d4.eb2646"
+
+    create_validatable_candidate(tmp_path, application_version)
+
+    result = validate_candidate_artifacts(tmp_path, candidate_id)
+
+    assert result["manifest"]["application_version"] == application_version
+
+
+def test_rejects_candidate_application_version_mismatch(tmp_path: Path):
+    candidate_id = create_validatable_candidate(
+        tmp_path,
+        "20261202T131304Z.a1b2c3d4-wrong",
+    )
+
+    with pytest.raises(
+        ValidationError,
+        match="application version does not match",
+    ):
+        validate_candidate_artifacts(tmp_path, candidate_id)
+
+
+def test_accepts_legacy_candidate_manifest_without_application_version(
+    tmp_path: Path,
+):
+    candidate_id = create_validatable_candidate(tmp_path)
+
+    result = validate_candidate_artifacts(tmp_path, candidate_id)
+
+    assert result["manifest"]["candidate_id"] == candidate_id
+    assert "application_version" not in result["manifest"]

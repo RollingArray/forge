@@ -82,6 +82,19 @@ def validate_candidate_artifacts(candidate_dir, candidate_id, expected_sha=None)
     if manifest.get("candidate_id") != candidate_id:
         raise ValidationError("Candidate manifest ID mismatch.")
 
+    # New candidates carry an application version derived from their ID.
+    # Older manifests without this field remain supported.
+    application_version = manifest.get("application_version")
+    if application_version is not None:
+        candidate_parts = candidate_id.split("-")
+        if (
+            len(candidate_parts) != 3
+            or application_version != ".".join(candidate_parts)
+        ):
+            raise ValidationError(
+                "Candidate manifest application version does not match its candidate ID."
+            )
+
     archive_name = manifest.get("archive")
     if (
         not isinstance(archive_name, str)
