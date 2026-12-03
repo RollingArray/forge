@@ -148,19 +148,6 @@
     </section>
 
     <section class="relative flex w-full flex-col bg-white lg:w-[42%]">
-      <div class="flex items-center justify-end gap-4 px-7 py-6 md:px-9">
-        <span class="text-[13px] text-[#747990]">v0.1.0</span>
-        <div class="h-6 w-px bg-[#e3e5eb]"></div>
-        <button
-          type="button"
-          class="theme-button"
-          aria-label="Toggle theme"
-          (click)="toggleTheme()"
-        >
-          <span class="material-symbols-outlined">light_mode</span>
-        </button>
-      </div>
-
       <div class="flex flex-1 items-center justify-center px-6 md:px-10">
         <div
           class="w-full max-w-[510px] rounded-[15px] border border-[#e2e4eb] bg-white px-7 py-10 shadow-[0_12px_35px_rgba(35,43,75,0.025)] md:px-9 md:py-12"
@@ -169,12 +156,30 @@
         </div>
       </div>
 
-      <footer class="flex justify-center gap-4 px-7 pb-7 pt-5 text-[12px] text-[#777b89]">
-        <button type="button">Privacy</button>
-        <span class="text-[#c5c7ce]">|</span>
-        <button type="button">Terms</button>
-        <span class="text-[#c5c7ce]">|</span>
-        <button type="button">Support</button>
+      <footer class="flex flex-col items-center gap-2 px-7 pb-7 pt-5">
+        <div class="flex items-center justify-center gap-2 text-[11px] text-[#9296a5]">
+          <span
+            class="material-symbols-outlined text-[14px]"
+            aria-hidden="true"
+          >
+            layers
+          </span>
+
+          <span class="font-medium uppercase tracking-[0.12em]">
+            Deployment Identity
+          </span>
+
+          <span
+            data-testid="application-version"
+            class="select-text rounded-md border border-[#e5e7eb] bg-[#f8f9fc] px-2 py-1 font-medium text-[#737b91]"
+          >
+            {{ applicationVersion() }}
+          </span>
+        </div>
+
+        <div class="text-[11px] text-[#9296a5]">
+          ©{{ currentYear }} Collins Aerospace. All rights reserved.
+        </div>
       </footer>
     </section>
   </div>
