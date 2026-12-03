@@ -593,6 +593,67 @@ def test_validation_detects_duplicate_identity(
     )
 
 
+def test_validation_detects_missing_identity_field(
+    tmp_path: Path,
+) -> None:
+    job_id = "MISSING-IDENTITY-FIELD"
+
+    # The CSV deliberately omits ID, although the specification
+    # declares ID as the entity identity field.
+    _write_chunk(
+        root=tmp_path,
+        job_id=job_id,
+        entity_name="CUSTOMER",
+        chunk_number=1,
+        rows=[
+            {"NAME": "Alice"},
+        ],
+    )
+
+    specification = {
+        "entities": [
+            {
+                "name": "CUSTOMER",
+                "population": {"count": 1},
+                "fields": [
+                    {"name": "ID", "type": "STRING"},
+                    {"name": "NAME", "type": "STRING"},
+                ],
+                "identity": {"fields": ["ID"]},
+            },
+        ],
+    }
+
+    _commit_chunks(
+        root=tmp_path,
+        job_id=job_id,
+        specification=specification,
+    )
+
+    result = _validator(tmp_path).validate(
+        specification=specification,
+        data_model_id="TEST-MODEL",
+        job_id=job_id,
+    )
+
+    assert not result.valid
+    assert any(
+        "identity field 'ID' missing at row 1" in error
+        for error in result.errors
+    )
+
+    identity_metric = result.evidence.primary_keys["entities"]["CUSTOMER"]
+    assert identity_metric["missing_field_count"] == 1
+    assert identity_metric["null_component_count"] == 0
+
+    identity_rule = next(
+        rule
+        for rule in result.evidence.rule_results
+        if rule["rule_id"] == "identity:CUSTOMER"
+    )
+    assert identity_rule["status"] == "FAILED"
+
+
 def test_validation_converts_numeric_csv_values_for_constraints(
     tmp_path: Path,
 ) -> None:
@@ -975,8 +1036,8 @@ def test_validation_compares_decimal_constraints_exactly(
 
 @pytest.mark.parametrize(
     "identity_value",
-    ["", "   "],
-    ids=["empty-identity", "whitespace-identity"],
+    ["", "   ", None],
+    ids=["empty-identity", "whitespace-identity", "null-identity"],
 )
 def test_validation_rejects_blank_identity_components(
     tmp_path: Path,

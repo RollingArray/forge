@@ -548,6 +548,17 @@ def test_identity_allocation_is_unique() -> None:
 
     assert len(keys) == len(rows)
 
+    # Every generated identity component must be populated.
+    assert all(
+        row[field] is not None
+        and (
+            not isinstance(row[field], str)
+            or bool(row[field].strip())
+        )
+        for row in rows
+        for field in ("ID", "CODE")
+    )
+
 
 def test_large_sequential_population_allocates_only_requested_chunk() -> None:
     fields = [_sequential_identity_field()]

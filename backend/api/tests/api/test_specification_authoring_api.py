@@ -12,6 +12,7 @@ from app.models.ai_whole_specification_proposal_model import (
     AIWholeSpecificationProposalRequestModel,
 )
 from app.models.specification_model import SpecificationModel
+from app.models.specification_entity_model import UpdateEntityIdentityRequest
 
 
 def test_proposal_keeps_propose_status_when_validation_fails(monkeypatch):
@@ -216,3 +217,98 @@ def test_manual_save_records_population_default_assumptions(monkeypatch):
     assert len(assumptions) == 2
     assert any("SUPPLIER" in item and "count = 100" in item for item in assumptions)
     assert any("SUPPLIER" in item and "SCALABLE" in item for item in assumptions)
+
+
+def test_update_entity_identity_returns_updated_entity(monkeypatch):
+    entity = {
+        "name": "ORGANIZATION",
+        "fields": [{"name": "ORGANIZATION_ID", "type": "IDENTIFIER"}],
+        "identity": {"fields": ["ORGANIZATION_ID"]},
+    }
+    calls = []
+
+    monkeypatch.setattr(
+        specification_api,
+        "data_model_access_service",
+        SimpleNamespace(can_edit=lambda **kwargs: True),
+    )
+    monkeypatch.setattr(
+        specification_api,
+        "specification_service",
+        SimpleNamespace(
+            update_entity_identity=lambda **kwargs: (
+                calls.append(kwargs) or entity
+            )
+        ),
+    )
+
+    response = asyncio.run(
+        specification_api.update_entity_identity(
+            data_model_id="test-model",
+            entity_name="ORGANIZATION",
+            request=UpdateEntityIdentityRequest(
+                fields=["ORGANIZATION_ID"],
+            ),
+            user=AuthUser(
+                user_id="test-user",
+                email="test@example.com",
+                display_name="Test User",
+            ),
+        )
+    )
+
+    assert response == entity
+    assert len(calls) == 1
+    assert calls[0]["fields"] == ["ORGANIZATION_ID"]
+
+
+def test_update_entity_identity_returns_conflict_for_unknown_field(
+    monkeypatch,
+):
+    def reject_unknown_field(**kwargs):
+        raise ValueError("Unknown identity field(s): UNKNOWN_ID")
+
+    monkeypatch.setattr(
+        specification_api,
+        "data_model_access_service",
+        SimpleNamespace(can_edit=lambda **kwargs: True),
+    )
+    monkeypatch.setattr(
+        specification_api,
+        "specification_service",
+        SimpleNamespace(
+            update_entity_identity=reject_unknown_field,
+        ),
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        asyncio.run(
+            specification_api.update_entity_identity(
+                data_model_id="test-model",
+                entity_name="ORGANIZATION",
+                request=UpdateEntityIdentityRequest(
+                    fields=["UNKNOWN_ID"],
+                ),
+                user=AuthUser(
+                    user_id="test-user",
+                    email="test@example.com",
+                    display_name="Test User",
+                ),
+            )
+        )
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail == "Unknown identity field(s): UNKNOWN_ID"
+
+
+def test_identity_request_rejects_empty_fields():
+    with pytest.raises(ValueError):
+        UpdateEntityIdentityRequest.model_validate({"fields": []})
+
+
+def test_identity_request_rejects_duplicate_normalized_fields():
+    with pytest.raises(ValueError, match="identity fields must be unique"):
+        UpdateEntityIdentityRequest.model_validate({
+            "fields": ["ORGANIZATION_ID", " ORGANIZATION_ID "],
+        })
+

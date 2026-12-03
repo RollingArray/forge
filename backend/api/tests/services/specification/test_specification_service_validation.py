@@ -333,3 +333,53 @@ def test_save_specification_remains_compatible_without_assumptions_output():
     assert result["entities"][0]["population"]["count"] == 100
     assert len(repository.saved) == 1
 
+
+def test_update_entity_identity_persists_valid_identity():
+    service, repository, _ = build_service()
+
+    result = service.update_entity_identity(
+        data_model_id=DATA_MODEL_ID,
+        actor_user_id=ACTOR_USER_ID,
+        entity_name=ENTITY_NAME,
+        fields=["ORGANIZATION_ID"],
+    )
+
+    assert result["identity"]["fields"] == ["ORGANIZATION_ID"]
+    assert len(repository.saved) == 1
+    assert repository.saved[0]["entities"][0]["identity"] == {
+        "fields": ["ORGANIZATION_ID"],
+    }
+
+
+def test_update_entity_identity_rejects_unknown_field_without_persisting():
+    service, repository, original = build_service()
+
+    with pytest.raises(ValueError, match="Unknown identity field"):
+        service.update_entity_identity(
+            data_model_id=DATA_MODEL_ID,
+            actor_user_id=ACTOR_USER_ID,
+            entity_name=ENTITY_NAME,
+            fields=["UNKNOWN_ID"],
+        )
+
+    assert repository.saved == []
+    assert repository.specification == original
+
+
+def test_update_entity_identity_does_not_rewrite_unchanged_identity():
+    service, repository, _ = build_service()
+
+    repository.specification["entities"][0]["identity"] = {
+        "fields": ["ORGANIZATION_ID"],
+    }
+
+    result = service.update_entity_identity(
+        data_model_id=DATA_MODEL_ID,
+        actor_user_id=ACTOR_USER_ID,
+        entity_name=ENTITY_NAME,
+        fields=["ORGANIZATION_ID"],
+    )
+
+    assert result["identity"]["fields"] == ["ORGANIZATION_ID"]
+    assert repository.saved == []
+

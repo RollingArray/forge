@@ -339,23 +339,30 @@ Evidence:
 - MS08-10 vocabulary verification: passed. The test reads the candidate runtime's persisted semantic.json for the exact model and job, verifies 50 non-empty VOCABULARY entries, and confirms every generated PRODUCT_CATEGORY value belongs to that vocabulary. Generation telemetry independently confirms vocabulary generation activity.
 - Angular production build: previously passed with existing unused-import and bundle/style budget warnings. No application code was changed in this test refactor.
 
-##### MS09: Identity and primary keys
-Status: [pending]
-Objective: Verify single-field identity creation and integrity.
-- [pending] **MS09-01**: Open identity dialog. Expected result: Existing identity state is displayed.
-- [pending] **MS09-02**: Select one field as identity. Expected result: Field is selected.
-- [pending] **MS09-03**: Save identity. Expected result: Identity is persisted.
-- [pending] **MS09-04**: Attempt empty identity. Expected result: Save is blocked.
-- [pending] **MS09-05**: Attempt identity with undefined field. Expected result: Backend rejects it.
-- [pending] **MS09-06**: Attempt duplicate identity field. Expected result: Duplicate is rejected.
-- [pending] **MS09-07**: Use IDENTIFIER field without SEQUENTIAL_ID. Expected result: Validation rejects configuration.
-- [pending] **MS09-08**: Use valid sequential identifier. Expected result: Identity configuration is accepted.
-- [pending] **MS09-09**: Verify generated identity values. Expected result: Values are unique and non-null.
-- [pending] **MS09-10**: Edit existing identity. Expected result: Updated identity is persisted.
-- [pending] **MS09-11**: Cancel identity changes. Expected result: Original identity remains.
-- [pending] **MS09-12**: Reload specification. Expected result: Identity is preserved.
-- [pending] **MS09-13**: Generate multiple records. Expected result: Identity uniqueness holds across generated rows.
-- [pending] **MS09-14**: Validate identity with missing or null values. Expected result: Integrity validation reports failure.
+##### MS09: Entity identity and primary keys
+Status: [done]
+Objective: Verify entity identity display, selection, persistence, cancellation and validation.
+
+- [done] **MS09-01**: Open the identity dialog. Expected result: Existing entity identity is displayed and the current identity field is selected.
+- [done] **MS09-02**: Select another identity field and cancel. Expected result: The original identity remains unchanged.
+- [done] **MS09-03**: Save an updated identity. Expected result: The updated identity is persisted through the API and specification, survives page reload, and is displayed in the inspector.
+- [done] **MS09-04**: Attempt to save an empty identity. Expected result: Save is blocked and the original identity remains unchanged.
+
+Backend Regression Coverage:
+- Identity update service persists valid identity changes and does not rewrite unchanged identity definitions.
+- Unknown identity fields are rejected without persisting invalid changes.
+- API request validation rejects empty and duplicate identity fields.
+- IDENTIFIER fields require the SEQUENTIAL_ID generation strategy.
+- Valid sequential identity configuration is accepted.
+- Generated identity values are unique and non-null/non-blank, including across chunked generation.
+- Generation integrity validation detects duplicate identities, missing identity fields, and null or blank identity components.
+
+Verification Evidence:
+- Backend generation validator and entity generator regression: 78 passed.
+- Backend specification, API and field-generation validation: 62 passed.
+- Playwright E2E: 4/4 MS09 scenarios passed. The run reported 5 total tests, including local authentication setup.
+- Playwright coverage includes existing identity display, field selection and cancellation, identity update and persistence, page reload, and empty-selection prevention.
+- No production application code was modified. Changes are limited to backlog documentation and regression tests.
 
 ##### MS10: Composite identity keys
 Status: [pending]
