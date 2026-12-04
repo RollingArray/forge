@@ -383,3 +383,24 @@ def test_update_entity_identity_does_not_rewrite_unchanged_identity():
     assert result["identity"]["fields"] == ["ORGANIZATION_ID"]
     assert repository.saved == []
 
+
+def test_update_entity_identity_persists_composite_fields_in_order():
+    service, repository, _ = build_service()
+
+    repository.specification["entities"][0]["fields"].append({
+        "name": "TENANT_ID",
+        "type": "IDENTIFIER",
+    })
+
+    composite_fields = ["TENANT_ID", "ORGANIZATION_ID"]
+
+    result = service.update_entity_identity(
+        data_model_id=DATA_MODEL_ID,
+        actor_user_id=ACTOR_USER_ID,
+        entity_name=ENTITY_NAME,
+        fields=composite_fields,
+    )
+
+    assert result["identity"]["fields"] == composite_fields
+    assert len(repository.saved) == 1
+    assert repository.saved[0]["entities"][0]["identity"]["fields"] == composite_fields

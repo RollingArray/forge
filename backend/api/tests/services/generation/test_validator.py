@@ -1721,3 +1721,62 @@ def test_malformed_foreign_key_endpoint_is_not_evaluated(
 
     assert len(result.evidence.conversion_errors) == 1
     assert not result.valid
+
+
+def test_validation_detects_duplicate_composite_identity(
+    tmp_path: Path,
+) -> None:
+    job_id = "DUPLICATE-COMPOSITE-IDENTITY"
+
+    rows = [
+        {"TENANT_ID": "T1", "ORGANIZATION_ID": "O1"},
+        {"TENANT_ID": "T1", "ORGANIZATION_ID": "O2"},
+        {"TENANT_ID": "T2", "ORGANIZATION_ID": "O1"},
+        {"TENANT_ID": "T1", "ORGANIZATION_ID": "O1"},
+    ]
+
+    _write_chunk(
+        root=tmp_path,
+        job_id=job_id,
+        entity_name="ORGANIZATION",
+        chunk_number=1,
+        rows=rows,
+    )
+
+    specification = {
+        "entities": [
+            {
+                "name": "ORGANIZATION",
+                "population": {"count": 4},
+                "fields": [
+                    {"name": "TENANT_ID", "type": "STRING"},
+                    {"name": "ORGANIZATION_ID", "type": "STRING"},
+                ],
+                "identity": {
+                    "fields": ["TENANT_ID", "ORGANIZATION_ID"],
+                },
+            },
+        ],
+    }
+
+    _commit_chunks(
+        root=tmp_path,
+        job_id=job_id,
+        specification=specification,
+    )
+
+    result = _validator(tmp_path).validate(
+        specification=specification,
+        data_model_id="TEST-MODEL",
+        job_id=job_id,
+    )
+
+    assert not result.valid
+
+    duplicate_errors = [
+        error for error in result.errors
+        if "duplicate identity" in error
+    ]
+
+    assert len(duplicate_errors) == 1
+    assert "('T1', 'O1')" in duplicate_errors[0]

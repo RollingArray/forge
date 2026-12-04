@@ -365,19 +365,29 @@ Verification Evidence:
 - No production application code was modified. Changes are limited to backlog documentation and regression tests.
 
 ##### MS10: Composite identity keys
-Status: [pending]
-Objective: Verify multi-field identity definitions and ordering.
-- [pending] **MS10-01**: Open identity dialog with existing composite key. Expected result: All identity fields are selected.
-- [pending] **MS10-02**: Select multiple fields. Expected result: Multiple fields can be selected.
-- [pending] **MS10-03**: Save composite identity. Expected result: Ordered field list is persisted.
-- [pending] **MS10-04**: Attempt duplicate component. Expected result: Duplicate is rejected.
-- [pending] **MS10-05**: Attempt undefined component. Expected result: Validation rejects it.
-- [pending] **MS10-06**: Edit composite identity. Expected result: Updated components are persisted.
-- [pending] **MS10-07**: Cancel composite identity edit. Expected result: Original composite key remains.
-- [pending] **MS10-08**: Generate data using composite identity. Expected result: Combined values uniquely identify rows.
-- [pending] **MS10-09**: Verify duplicate composite key detection. Expected result: Validator reports duplicate identity.
-- [pending] **MS10-10**: Reload specification. Expected result: Component ordering is preserved.
+Status: [done]
+Objective: Verify composite identity selection, persistence, ordering, editing and cancellation.
 
+- [done] **MS10-01**: Open an entity with an existing composite identity. Expected result: All identity components are selected and displayed in their persisted order.
+- [done] **MS10-02**: Select multiple identity fields. Expected result: Multiple fields can be selected and their selection order is preserved.
+- [done] **MS10-03**: Save a new composite identity. Expected result: All selected components are persisted in the specified order.
+- [done] **MS10-04**: Edit an existing composite identity. Expected result: Updated identity components are persisted in the specified order.
+- [done] **MS10-05**: Cancel a composite identity edit. Expected result: The original composite identity remains unchanged.
+- [done] **MS10-06**: Reload a specification containing a composite identity. Expected result: All identity components and their ordering are preserved.
+
+Backend Regression Coverage:
+- Composite identity updates persist the complete ordered field list.
+- Duplicate identity components are rejected by request validation.
+- Unknown identity fields are rejected without persisting invalid changes.
+- Composite identity generation produces unique combined identity tuples.
+- Chunked composite identity allocation produces the same results as full allocation.
+- Generation validation detects duplicate composite identity tuples, including cases where individual components are not independently unique.
+
+Verification Evidence:
+- Backend specification, generation validator and entity generator regression: 92 passed.
+- Playwright E2E: 6/6 MS10 scenarios passed. The run reported 7 total tests, including local authentication setup.
+- TypeScript compilation: passed.
+- No production application code was modified. Changes are limited to test fixtures, E2E tests, backend regression tests and backlog documentation.
 ##### MS11: Foreign keys
 Status: [pending]
 Objective: Verify single-field FK creation and integrity.

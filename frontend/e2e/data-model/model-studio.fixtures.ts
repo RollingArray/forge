@@ -20,6 +20,7 @@ async function fillCsvSection(page: Page, sectionName: string, csv: string): Pro
 async function importPopulatedSpecification(
   page: Page,
   modelStudio: ModelStudioContext,
+  compositeIdentity = false,
 ): Promise<void> {
   await page
     .getByRole('button', {
@@ -55,7 +56,9 @@ async function importPopulatedSpecification(
       'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
       'Order,ORDER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
       'Order,CUSTOMER_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
-      'Order,ORDER_NUMBER,STRING,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
+      compositeIdentity
+        ? 'Order,ORDER_NUMBER,IDENTIFIER,2,SEQUENTIAL_ID,,,,,,,,,,,,'
+        : 'Order,ORDER_NUMBER,STRING,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
     ].join('\n'),
   );
 
@@ -131,6 +134,7 @@ async function importPopulatedSpecification(
 export const test = workspaceTest.extend<{
   modelStudio: ModelStudioContext;
   populatedModelStudio: ModelStudioContext;
+  compositeIdentityModelStudio: ModelStudioContext;
 }>({
   modelStudio: async ({ page, workspaceModel }, use) => {
     await workspaceModel.card.click();
@@ -154,6 +158,11 @@ export const test = workspaceTest.extend<{
 
   populatedModelStudio: async ({ page, modelStudio }, use) => {
     await importPopulatedSpecification(page, modelStudio);
+    await use(modelStudio);
+  },
+
+  compositeIdentityModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(page, modelStudio, true);
     await use(modelStudio);
   },
 });
