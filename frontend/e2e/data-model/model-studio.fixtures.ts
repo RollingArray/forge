@@ -24,6 +24,7 @@ async function importPopulatedSpecification(
   includeForeignKey = true,
   includeRelationship = true,
   includeNoIdentityEntity = false,
+  compositeForeignKey = false,
 ): Promise<void> {
   await page
     .getByRole('button', {
@@ -47,31 +48,56 @@ async function importPopulatedSpecification(
       'entity,description,population_count,population_scaling',
       'Customer,Customer master record,100,FIXED',
       'Order,Customer order record,200,FIXED',
-      ...(includeNoIdentityEntity
-        ? ['Supplier,Supplier master record,50,FIXED']
-        : []),
+      ...(compositeForeignKey
+        ? [
+            'Supplier,Supplier master record,50,FIXED',
+            'Vendor,Vendor master record,50,FIXED',
+          ]
+        : includeNoIdentityEntity
+          ? ['Supplier,Supplier master record,50,FIXED']
+          : []),
     ].join('\n'),
   );
 
   await fillCsvSection(
     page,
     'Fields & Keys',
-    [
-      'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
-      'Customer,CUSTOMER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
-      'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
-      'Order,ORDER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
-      'Order,CUSTOMER_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
-      compositeIdentity
-        ? 'Order,ORDER_NUMBER,IDENTIFIER,2,SEQUENTIAL_ID,,,,,,,,,,,,'
-        : 'Order,ORDER_NUMBER,STRING,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
-      ...(includeNoIdentityEntity
+    (
+      compositeForeignKey
         ? [
+            'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
+            'Customer,TENANT_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Customer,ORGANIZATION_ID,IDENTIFIER,2,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+            'Order,ORDER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Order,TENANT_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Order,ORGANIZATION_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Order,REGION_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Order,VENDOR_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Order,SUPPLIER_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Order,ORDER_NUMBER,STRING,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
             'Supplier,SUPPLIER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
             'Supplier,SUPPLIER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+            'Vendor,REGION_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Vendor,VENDOR_ID,IDENTIFIER,2,SEQUENTIAL_ID,,,,,,,,,,,,',
           ]
-        : []),
-    ].join('\n'),
+        : [
+            'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
+            'Customer,CUSTOMER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+            'Order,ORDER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Order,CUSTOMER_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
+            compositeIdentity
+              ? 'Order,ORDER_NUMBER,IDENTIFIER,2,SEQUENTIAL_ID,,,,,,,,,,,,'
+              : 'Order,ORDER_NUMBER,STRING,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
+            ...(includeNoIdentityEntity
+              ? [
+                  'Supplier,SUPPLIER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
+                  'Supplier,SUPPLIER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+                ]
+              : []),
+          ]
+    ).join('\n'),
   );
 
   await fillCsvSection(
@@ -79,7 +105,13 @@ async function importPopulatedSpecification(
     'Foreign Keys',
     [
       'source_entity,source_fields,target_entity',
-      ...(includeForeignKey ? ['Order,"[""CUSTOMER_ID""]",Customer'] : []),
+      ...(includeForeignKey
+        ? [
+            compositeForeignKey
+              ? 'Order,"[""TENANT_ID"",""ORGANIZATION_ID""]",Customer'
+              : 'Order,"[""CUSTOMER_ID""]",Customer',
+          ]
+        : []),
     ].join('\n'),
   );
 
@@ -155,6 +187,10 @@ export const test = workspaceTest.extend<{
   foreignKeyCreateModelStudio: ModelStudioContext;
   foreignKeyNoIdentityModelStudio: ModelStudioContext;
   foreignKeyNoDependencyModelStudio: ModelStudioContext;
+  compositeForeignKeyCreateModelStudio: ModelStudioContext;
+  compositeForeignKeyModelStudio: ModelStudioContext;
+  compositeForeignKeyNoDependencyModelStudio: ModelStudioContext;
+  compositeForeignKeyNoIdentityModelStudio: ModelStudioContext;
 }>({
   modelStudio: async ({ page, workspaceModel }, use) => {
     await workspaceModel.card.click();
@@ -198,6 +234,34 @@ export const test = workspaceTest.extend<{
 
   foreignKeyNoDependencyModelStudio: async ({ page, modelStudio }, use) => {
     await importPopulatedSpecification(page, modelStudio, false, true, false);
+    await use(modelStudio);
+  },
+
+  compositeForeignKeyCreateModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(
+      page, modelStudio, false, false, false, false, true,
+    );
+    await use(modelStudio);
+  },
+
+  compositeForeignKeyModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(
+      page, modelStudio, false, true, true, false, true,
+    );
+    await use(modelStudio);
+  },
+
+  compositeForeignKeyNoDependencyModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(
+      page, modelStudio, false, true, false, false, true,
+    );
+    await use(modelStudio);
+  },
+
+  compositeForeignKeyNoIdentityModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(
+      page, modelStudio, false, false, false, false, true,
+    );
     await use(modelStudio);
   },
 });

@@ -389,43 +389,59 @@ Verification Evidence:
 - TypeScript compilation: passed.
 - No production application code was modified. Changes are limited to test fixtures, E2E tests, backend regression tests and backlog documentation.
 ##### MS11: Foreign keys
-Status: [pending]
+Status: [done]
 Objective: Verify single-field FK creation and integrity.
-- [pending] **MS11-01**: Open FK dialog. Expected result: Dialog opens.
-- [pending] **MS11-02**: Select source entity. Expected result: Source is correctly identified.
-- [pending] **MS11-03**: Select target entity. Expected result: Target is correctly identified.
-- [pending] **MS11-04**: Attempt same source and target. Expected result: Invalid self-reference is prevented.
-- [pending] **MS11-05**: Select target without identity. Expected result: FK cannot be saved.
-- [pending] **MS11-06**: Resolve matching source and target fields. Expected result: Mapping is derived correctly.
-- [pending] **MS11-07**: Source field missing. Expected result: Save is blocked.
-- [pending] **MS11-08**: Create valid FK. Expected result: FK is persisted.
-- [pending] **MS11-09**: Attempt duplicate FK. Expected result: Duplicate is rejected.
-- [pending] **MS11-10**: Edit FK. Expected result: Mapping remains valid.
-- [pending] **MS11-11**: Cancel FK edit. Expected result: Original FK remains.
-- [pending] **MS11-12**: Delete FK with no relationship dependency. Expected result: FK is deleted.
-- [pending] **MS11-13**: Delete FK with dependent relationship. Expected result: Deletion is blocked.
-- [pending] **MS11-14**: Reload specification. Expected result: FK remains persisted.
+- [done] **MS11-01**: Open FK dialog. Expected result: Dialog opens.
+- [done] **MS11-02**: Select source entity. Expected result: Source is correctly identified.
+- [done] **MS11-03**: Select target entity. Expected result: Target is correctly identified.
+- [done] **MS11-04**: Attempt same source and target. Expected result: Invalid self-reference is prevented.
+- [done] **MS11-05**: Select target without identity. Expected result: FK cannot be saved.
+- [done] **MS11-06**: Resolve matching source and target fields. Expected result: Mapping is derived correctly.
+- [done] **MS11-07**: Source field missing. Expected result: Save is blocked.
+- [done] **MS11-08**: Create valid FK. Expected result: FK is persisted.
+- [done] **MS11-09**: Attempt duplicate FK. Expected result: Duplicate is rejected.
+- [done] **MS11-10**: Edit FK. Expected result: Mapping remains valid.
+- [done] **MS11-11**: Cancel FK edit. Expected result: Original FK remains.
+- [done] **MS11-12**: Delete FK with no relationship dependency. Expected result: FK is deleted.
+- [done] **MS11-13**: Delete FK with dependent relationship. Expected result: Deletion is blocked.
+- [done] **MS11-14**: Reload specification. Expected result: FK remains persisted.
 
 ##### MS12: Composite foreign keys
-Status: [pending]
+Status: [done]
 Objective: Verify FK mappings derived from composite target identity.
-- [pending] **MS12-01**: Open FK dialog. Expected result: Source and target entities are available.
-- [pending] **MS12-02**: Attempt same source and target. Expected result: Invalid endpoint combination is prevented.
-- [pending] **MS12-03**: Open from entity context. Expected result: Source is preselected.
-- [pending] **MS12-04**: Verify source and target identity requirements. Expected result: FK requires valid target identity.
-- [pending] **MS12-05**: Select target without identity. Expected result: Save is blocked.
-- [pending] **MS12-06**: Create single-field mapping. Expected result: Mapping is derived automatically.
-- [pending] **MS12-07**: Create composite mapping. Expected result: All target identity components are mapped.
-- [pending] **MS12-08**: Source fields missing. Expected result: FK cannot be saved.
-- [pending] **MS12-09**: Change target entity. Expected result: Mapping is recalculated.
-- [pending] **MS12-10**: Attempt duplicate FK. Expected result: Duplicate is rejected.
-- [pending] **MS12-11**: Save valid FK. Expected result: FK is persisted.
-- [pending] **MS12-12**: Edit existing FK. Expected result: Endpoints remain locked.
-- [pending] **MS12-13**: Cancel edit. Expected result: Original mapping is preserved.
-- [pending] **MS12-14**: Request deletion and cancel. Expected result: FK remains.
-- [pending] **MS12-15**: Delete FK used by relationship. Expected result: Deletion is blocked.
-- [pending] **MS12-16**: Delete FK after removing dependency. Expected result: FK is deleted.
-- [pending] **MS12-17**: Simulate deletion failure and retry. Expected result: Error and retry behavior work.
+- [done] **MS12-01**: Open FK dialog. Expected result: Source and target entities are available.
+- [done] **MS12-02**: Attempt same source and target. Expected result: Invalid endpoint combination is prevented.
+- [done] **MS12-03**: Open from entity context. Expected result: Source is preselected.
+- [done] **MS12-04**: Verify source and target identity requirements. Expected result: FK requires valid target identity.
+- [done] **MS12-05**: Select target without identity. Expected result: Save is blocked.
+- [done] **MS12-06**: Create single-field mapping. Expected result: Mapping is derived automatically.
+- [done] **MS12-07**: Create composite mapping. Expected result: All target identity components are mapped.
+- [done] **MS12-08**: Source fields missing. Expected result: FK cannot be saved.
+- [done] **MS12-09**: Change target entity. Expected result: Mapping is recalculated.
+- [done] **MS12-10**: Attempt duplicate FK. Expected result: Duplicate is rejected.
+- [done] **MS12-11**: Save valid FK. Expected result: FK is persisted.
+- [done] **MS12-12**: Edit existing FK. Expected result: Endpoints remain locked.
+- [done] **MS12-13**: Cancel edit. Expected result: Original mapping is preserved.
+- [done] **MS12-14**: Request deletion and cancel. Expected result: FK remains.
+- [done] **MS12-15**: Delete FK used by relationship. Expected result: Deletion is blocked.
+- [done] **MS12-16**: Delete FK after removing dependency. Expected result: FK is deleted.
+- [done] **MS12-17**: Simulate deletion failure and retry. Expected result: Error and retry behavior work.
+
+Backend Regression Coverage:
+- Composite foreign key creation persists the complete source-to-target identity mapping.
+- Target identity ordering is preserved when constructing composite mappings.
+- Missing source fields, incomplete mappings, field-count mismatches and duplicate mappings are rejected.
+- Composite foreign key updates persist valid mappings and reject incomplete mappings.
+- Existing single-field foreign key regression coverage remains intact.
+
+Verification Evidence:
+- Backend specification regression: 185 passed.
+- Playwright MS11: 14/14 scenarios passed.
+- Playwright MS12: 17/17 scenarios passed.
+- Complete foreign-key E2E test file: 32/32 passed, including local authentication setup.
+- Previously combined MS09-MS12 Playwright regression: 42/42 passed.
+- After the specification-response synchronization change, all three previously failing interception tests passed; targeted run: 4/4 including authentication setup.
+- No production application code was modified. Changes are limited to test fixtures, E2E tests, backend regression tests and backlog documentation.
 
 ##### MS13: Relationships
 Status: [pending]
