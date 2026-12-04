@@ -13,6 +13,11 @@ from app.services.specification_service import SpecificationService
 from app.services.specification_validation_error import (
     SpecificationValidationError,
 )
+from app.models.specification_foreign_key_model import (
+    CreateForeignKeyRequest,
+    ExistingForeignKeyRequest,
+    UpdateForeignKeyRequest,
+)
 
 
 DATA_MODEL_ID = "MODEL-TEST"
@@ -404,3 +409,257 @@ def test_update_entity_identity_persists_composite_fields_in_order():
     assert result["identity"]["fields"] == composite_fields
     assert len(repository.saved) == 1
     assert repository.saved[0]["entities"][0]["identity"]["fields"] == composite_fields
+
+
+
+def build_foreign_key_service(*, include_foreign_key=False, include_relationship=False):
+    """Build an isolated single-field FK specification for service tests."""
+    foreign_key = {
+        "name": "FK_ORDER_CUSTOMER_ID_CUSTOMER",
+        "source": {
+            "entity": "ORDER",
+            "fields": ["CUSTOMER_ID"],
+        },
+        "target": {
+            "entity": "CUSTOMER",
+            "fields": ["CUSTOMER_ID"],
+        },
+    }
+
+    specification = {
+        "name": "Foreign Key Test Model",
+        "version": "1.0",
+        "entities": [
+            {
+                "name": "ORDER",
+                "fields": [
+                    {"name": "CUSTOMER_ID", "type": "IDENTIFIER"},
+                    {"name": "ALT_CUSTOMER_ID", "type": "IDENTIFIER"},
+                ],
+            },
+            {
+                "name": "CUSTOMER",
+                "fields": [
+                    {"name": "CUSTOMER_ID", "type": "IDENTIFIER"},
+                ],
+                "identity": {"fields": ["CUSTOMER_ID"]},
+            },
+        ],
+        "foreign_keys": [deepcopy(foreign_key)] if include_foreign_key else [],
+        "relationships": [],
+    }
+
+    if include_relationship:
+        specification["relationships"].append({
+            "source": {
+                "entity": "CUSTOMER",
+                "fields": ["CUSTOMER_ID"],
+            },
+            "target": {
+                "entity": "ORDER",
+                "fields": ["CUSTOMER_ID"],
+            },
+            "type": "ONE_TO_MANY",
+            "source_participation": "MANDATORY",
+            "target_participation": "OPTIONAL",
+        })
+
+    repository = FakeSpecificationRepository(specification)
+    activity_service = MagicMock()
+
+    service = SpecificationService(
+        data_model_repository=FakeDataModelRepository(),
+        specification_repository=repository,
+        activity_service=activity_service,
+        specification_validation_service=FakeValidationService(),
+    )
+
+    return service, repository, foreign_key
+
+
+def make_foreign_key_request(
+    *,
+    source_entity="ORDER",
+    source_fields=None,
+    target_entity="CUSTOMER",
+):
+    return CreateForeignKeyRequest.model_validate({
+        "source_entity": source_entity,
+        "source_fields": source_fields or ["CUSTOMER_ID"],
+        "target_entity": target_entity,
+    })
+
+
+def test_create_foreign_key_persists_single_field_mapping():
+    service, repository, _ = build_foreign_key_service()
+
+    result = service.create_foreign_key(
+        data_model_id=DATA_MODEL_ID,
+        actor_user_id=ACTOR_USER_ID,
+        request=make_foreign_key_request(),
+    )
+
+    assert result == {
+        "name": "FK_ORDER_CUSTOMER_ID_CUSTOMER",
+        "source": {
+            "entity": "ORDER",
+            "fields": ["CUSTOMER_ID"],
+        },
+        "target": {
+            "entity": "CUSTOMER",
+            "fields": ["CUSTOMER_ID"],
+        },
+    }
+    assert len(repository.saved) == 1
+    assert repository.saved[0]["foreign_keys"] == [result]
+
+
+def test_create_foreign_key_rejects_self_reference_without_persisting():
+    service, repository, _ = build_foreign_key_service()
+    original = deepcopy(repository.specification)
+
+    with pytest.raises(
+        ValueError,
+        match="must connect two different entities",
+    ):
+        service.create_foreign_key(
+            data_model_id=DATA_MODEL_ID,
+            actor_user_id=ACTOR_USER_ID,
+            request=make_foreign_key_request(
+                source_entity="CUSTOMER",
+                target_entity="CUSTOMER",
+            ),
+        )
+
+    assert repository.saved == []
+    assert repository.specification == original
+
+
+def test_create_foreign_key_rejects_target_without_identity():
+    service, repository, _ = build_foreign_key_service()
+    repository.specification["entities"][1].pop("identity")
+    original = deepcopy(repository.specification)
+
+    with pytest.raises(ValueError, match="must define an identity"):
+        service.create_foreign_key(
+            data_model_id=DATA_MODEL_ID,
+            actor_user_id=ACTOR_USER_ID,
+            request=make_foreign_key_request(),
+        )
+
+    assert repository.saved == []
+    assert repository.specification == original
+
+
+def test_create_foreign_key_rejects_missing_source_field():
+    service, repository, _ = build_foreign_key_service()
+    original = deepcopy(repository.specification)
+
+    with pytest.raises(ValueError, match="Unknown source field"):
+        service.create_foreign_key(
+            data_model_id=DATA_MODEL_ID,
+            actor_user_id=ACTOR_USER_ID,
+            request=make_foreign_key_request(
+                source_fields=["MISSING_CUSTOMER_ID"],
+            ),
+        )
+
+    assert repository.saved == []
+    assert repository.specification == original
+
+
+def test_create_foreign_key_rejects_duplicate_mapping():
+    service, repository, original_fk = build_foreign_key_service(
+        include_foreign_key=True,
+    )
+
+    with pytest.raises(ValueError, match="Foreign key already exists"):
+        service.create_foreign_key(
+            data_model_id=DATA_MODEL_ID,
+            actor_user_id=ACTOR_USER_ID,
+            request=make_foreign_key_request(),
+        )
+
+    assert repository.saved == []
+    assert repository.specification["foreign_keys"] == [original_fk]
+
+
+def test_update_foreign_key_persists_valid_mapping():
+    service, repository, original_fk = build_foreign_key_service(
+        include_foreign_key=True,
+    )
+
+    result = service.update_foreign_key(
+        data_model_id=DATA_MODEL_ID,
+        actor_user_id=ACTOR_USER_ID,
+        request=UpdateForeignKeyRequest.model_validate({
+            "existing": {"name": original_fk["name"]},
+            "foreign_key": {
+                "source_entity": "ORDER",
+                "source_fields": ["ALT_CUSTOMER_ID"],
+                "target_entity": "CUSTOMER",
+            },
+        }),
+    )
+
+    assert result["name"] == "FK_ORDER_ALT_CUSTOMER_ID_CUSTOMER"
+    assert result["source"]["fields"] == ["ALT_CUSTOMER_ID"]
+    assert result["target"]["fields"] == ["CUSTOMER_ID"]
+    assert len(repository.saved) == 1
+    assert repository.saved[0]["foreign_keys"] == [result]
+
+
+def test_update_foreign_key_rejects_invalid_source_field_without_persisting():
+    service, repository, original_fk = build_foreign_key_service(
+        include_foreign_key=True,
+    )
+
+    with pytest.raises(ValueError, match="Unknown source field"):
+        service.update_foreign_key(
+            data_model_id=DATA_MODEL_ID,
+            actor_user_id=ACTOR_USER_ID,
+            request=UpdateForeignKeyRequest.model_validate({
+                "existing": {"name": original_fk["name"]},
+                "foreign_key": {
+                    "source_entity": "ORDER",
+                    "source_fields": ["UNKNOWN_FIELD"],
+                    "target_entity": "CUSTOMER",
+                },
+            }),
+        )
+
+    assert repository.saved == []
+    assert repository.specification["foreign_keys"] == [original_fk]
+
+
+def test_delete_foreign_key_without_relationship_dependency():
+    service, repository, original_fk = build_foreign_key_service(
+        include_foreign_key=True,
+    )
+
+    service.delete_foreign_key(
+        data_model_id=DATA_MODEL_ID,
+        actor_user_id=ACTOR_USER_ID,
+        request=ExistingForeignKeyRequest(name=original_fk["name"]),
+    )
+
+    assert len(repository.saved) == 1
+    assert repository.saved[0]["foreign_keys"] == []
+
+
+def test_delete_foreign_key_is_blocked_by_dependent_relationship():
+    service, repository, original_fk = build_foreign_key_service(
+        include_foreign_key=True,
+        include_relationship=True,
+    )
+
+    with pytest.raises(ValueError, match="because it is used by relationship"):
+        service.delete_foreign_key(
+            data_model_id=DATA_MODEL_ID,
+            actor_user_id=ACTOR_USER_ID,
+            request=ExistingForeignKeyRequest(name=original_fk["name"]),
+        )
+
+    assert repository.saved == []
+    assert repository.specification["foreign_keys"] == [original_fk]
+    assert len(repository.specification["relationships"]) == 1

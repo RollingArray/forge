@@ -21,6 +21,9 @@ async function importPopulatedSpecification(
   page: Page,
   modelStudio: ModelStudioContext,
   compositeIdentity = false,
+  includeForeignKey = true,
+  includeRelationship = true,
+  includeNoIdentityEntity = false,
 ): Promise<void> {
   await page
     .getByRole('button', {
@@ -44,6 +47,9 @@ async function importPopulatedSpecification(
       'entity,description,population_count,population_scaling',
       'Customer,Customer master record,100,FIXED',
       'Order,Customer order record,200,FIXED',
+      ...(includeNoIdentityEntity
+        ? ['Supplier,Supplier master record,50,FIXED']
+        : []),
     ].join('\n'),
   );
 
@@ -59,13 +65,22 @@ async function importPopulatedSpecification(
       compositeIdentity
         ? 'Order,ORDER_NUMBER,IDENTIFIER,2,SEQUENTIAL_ID,,,,,,,,,,,,'
         : 'Order,ORDER_NUMBER,STRING,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
+      ...(includeNoIdentityEntity
+        ? [
+            'Supplier,SUPPLIER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'Supplier,SUPPLIER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+          ]
+        : []),
     ].join('\n'),
   );
 
   await fillCsvSection(
     page,
     'Foreign Keys',
-    ['source_entity,source_fields,target_entity', 'Order,"[""CUSTOMER_ID""]",Customer'].join('\n'),
+    [
+      'source_entity,source_fields,target_entity',
+      ...(includeForeignKey ? ['Order,"[""CUSTOMER_ID""]",Customer'] : []),
+    ].join('\n'),
   );
 
   await fillCsvSection(
@@ -73,7 +88,9 @@ async function importPopulatedSpecification(
     'Relationships',
     [
       'source_entity,target_entity,type,source_participation,target_participation',
-      'Customer,Order,ONE_TO_MANY,MANDATORY,OPTIONAL',
+      ...(includeRelationship
+        ? ['Customer,Order,ONE_TO_MANY,MANDATORY,OPTIONAL']
+        : []),
     ].join('\n'),
   );
 
@@ -135,6 +152,9 @@ export const test = workspaceTest.extend<{
   modelStudio: ModelStudioContext;
   populatedModelStudio: ModelStudioContext;
   compositeIdentityModelStudio: ModelStudioContext;
+  foreignKeyCreateModelStudio: ModelStudioContext;
+  foreignKeyNoIdentityModelStudio: ModelStudioContext;
+  foreignKeyNoDependencyModelStudio: ModelStudioContext;
 }>({
   modelStudio: async ({ page, workspaceModel }, use) => {
     await workspaceModel.card.click();
@@ -163,6 +183,21 @@ export const test = workspaceTest.extend<{
 
   compositeIdentityModelStudio: async ({ page, modelStudio }, use) => {
     await importPopulatedSpecification(page, modelStudio, true);
+    await use(modelStudio);
+  },
+
+  foreignKeyCreateModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(page, modelStudio, false, false, false);
+    await use(modelStudio);
+  },
+
+  foreignKeyNoIdentityModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(page, modelStudio, false, false, false, true);
+    await use(modelStudio);
+  },
+
+  foreignKeyNoDependencyModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(page, modelStudio, false, true, false);
     await use(modelStudio);
   },
 });
