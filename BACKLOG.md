@@ -307,8 +307,9 @@ Objective: Verify safe field deletion.
 Evidence: Playwright `--grep "MS07"`: 7 passed, including local authentication. Full Playwright regression: 95 passed. Angular production build: passed with compiler and bundle-budget warnings. E2E dependency coverage: identity and foreign key.
 
 ##### MS08: Field type and generation configuration
-Status: [done]
+Status: [active]
 Objective: Verify all supported field types and their configuration options.
+Scope note: Date-aware generation, including calendar validation, timezone handling and date-boundary enforcement, is outside the current Advanced Pattern Generation scope. Date-shaped patterns currently validate and generate string components only. MS08-29 to MS08-35 remain pending for a future date-generation capability.
 - [done] **MS08-01**: Create IDENTIFIER field. Expected result: Sequential identity values.
 - [done] **MS08-02**: Create STRING with RANDOM_STRING. Expected result: Values respect configured length.
 - [done] **MS08-03**: RANDOM_STRING with ALPHA. Expected result: Alphabetic characters only.
@@ -344,9 +345,9 @@ Objective: Verify all supported field types and their configuration options.
 - [pending] **MS08-33**: Generate timezone-aware date-time values. Expected result: UTC and explicitly configured timezone offsets are represented correctly.
 - [pending] **MS08-34**: Generate dates within configured boundaries. Expected result: Generated dates remain within inclusive start and end dates.
 - [pending] **MS08-35**: Validate calendar correctness. Expected result: Month lengths, leap years, leap days and year boundaries never produce impossible dates.
-- [pending] **MS08-36**: Validate malformed and unsupported patterns. Expected result: Invalid tokens, ranges, repetitions and delimiters are rejected with actionable diagnostics.
-- [pending] **MS08-37**: Verify generated dataset conformance. Expected result: Every generated record conforms to its configured pattern, date format and applicable constraints.
-- [pending] **MS08-38**: Verify advanced pattern persistence. Expected result: Patterns survive save, reload and subsequent generation without modification.
+- [done] **MS08-36**: Validate malformed and unsupported advanced patterns. Expected result: Invalid expressions, ranges, repetitions, alternatives and delimiters are rejected with actionable diagnostics.
+- [done] **MS08-37**: Verify generated dataset conformance to advanced patterns. Expected result: Every generated value conforms to its configured expression, including literals, tokens, ranges, alternatives and repetitions, and applicable field constraints.
+- [done] **MS08-38**: Verify advanced pattern persistence. Expected result: Pattern definitions survive specification save, reload and subsequent generation without modification.
 
 
 Evidence:
@@ -356,6 +357,7 @@ Evidence:
 - Full isolated Playwright regression: 120 passed, 0 failed, including real-email magic-link verification and Workspace navigation. Execution time: 5.1 minutes.
 - MS08-10 vocabulary verification: passed. The test reads the candidate runtime's persisted semantic.json for the exact model and job, verifies 50 non-empty VOCABULARY entries, and confirms every generated PRODUCT_CATEGORY value belongs to that vocabulary. Generation telemetry independently confirms vocabulary generation activity.
 - Angular production build: previously passed with existing unused-import and bundle/style budget warnings. No application code was changed in this test refactor.
+- Backend APG regression: 173 passed, 4 dependency deprecation warnings. Coverage includes pattern parsing, generation, preview API and CSV lifecycle.
 
 ##### MS09: Entity identity and primary keys
 Status: [done]
@@ -637,7 +639,7 @@ Objective: Verify CSV syntax, expected structure and basic value conversion in t
 - [pending] **MS22-08**: Correct the reported CSV errors and retry. Expected result: Candidate preparation can proceed.
 
 ##### MS23: Candidate preparation and canonical validation
-Status: [pending]
+Status: [active]
 Objective: Verify that prepared replacement candidates are validated by the canonical Model Validation service before persistence.
 - [pending] **MS23-01**: Prepare a structurally valid candidate. Expected result: Candidate is displayed in Model Validation.
 - [pending] **MS23-02**: Verify candidate entities and fields. Expected result: Model Validation reflects the submitted CSV definitions.
@@ -649,12 +651,15 @@ Objective: Verify that prepared replacement candidates are validated by the cano
 - [pending] **MS23-08**: Return to the Wizard to correct candidate CSV. Expected result: Previous CSV edits are preserved and can be corrected.
 - [pending] **MS23-09**: Prepare and validate a candidate without applying it. Expected result: Persisted specification remains unchanged.
 
-- [pending] **MS23-10**: Validate advanced patterns supplied through CSV. Expected result: Valid patterns pass canonical validation and invalid patterns produce actionable findings.
-- [pending] **MS23-11**: Validate multiple fields with different advanced patterns. Expected result: Each field is independently interpreted and validated.
+- [done] **MS23-10**: Validate advanced patterns supplied through CSV. Expected result: Supported expressions pass canonical validation; malformed or unsupported expressions produce actionable findings and block replacement.
+- [done] **MS23-11**: Validate multiple fields with different advanced patterns. Expected result: Each field's expression is independently interpreted and validated, with findings associated with the correct field.
+
+Evidence:
+- APG Playwright regression: MS23-10 and MS23-11 passed. UI-triggered canonical validation accepted supported expressions and independently attributed malformed expressions to the correct fields. Combined generation and specification regression: 45 passed, including local authentication setup.
 
 
 ##### MS24: Replacement confirmation, persistence and stale protection
-Status: [pending]
+Status: [active]
 Objective: Verify safe, complete replacement of the persisted specification.
 - [pending] **MS24-01**: Confirm a valid replacement. Expected result: All five CSV-managed sections are replaced.
 - [pending] **MS24-02**: Apply a replacement to a specification that contains unrelated top-level metadata. Expected result: The five CSV-managed sections are replaced and unrelated metadata is preserved.
@@ -665,8 +670,11 @@ Objective: Verify safe, complete replacement of the persisted specification.
 - [pending] **MS24-07**: Simulate an apply API failure. Expected result: Persisted specification remains consistent and an actionable error is displayed.
 - [pending] **MS24-08**: Reload after successful replacement. Expected result: All five replaced sections are restored from persisted state.
 - [pending] **MS24-09**: Repeat or retry replacement submission. Expected result: No partial or duplicate replacement occurs and the final specification remains consistent.
-- [pending] **MS24-10**: Apply a CSV replacement containing advanced patterns. Expected result: Pattern definitions are persisted correctly.
-- [pending] **MS24-11**: Export and reload a specification containing advanced patterns. Expected result: Pattern definitions remain equivalent after export and reload.
+- [done] **MS24-10**: Apply a CSV replacement containing advanced patterns. Expected result: Advanced pattern definitions are persisted exactly as submitted.
+- [done] **MS24-11**: Export and reload a specification containing advanced patterns. Expected result: Exported and reloaded pattern definitions remain equivalent to the original persisted specification.
+
+Evidence:
+- APG Playwright regression: MS24-10 and MS24-11 passed. UI-confirmed replacement persisted exact pattern definitions, and export remained equivalent after reload. Both tests also passed in the combined 45-test generation and specification regression.
 
 ##### MS25: Model integrity and validation
 Status: [pending]
