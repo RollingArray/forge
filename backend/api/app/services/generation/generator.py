@@ -13,6 +13,10 @@ from app.services.decimal_precision import (
     decimal_to_scaled_integer,
     scaled_integer_to_decimal,
 )
+from app.services.generation.pattern_engine import (
+    PatternEngine,
+    PatternSyntaxError,
+)
 
 
 class GenerationError(ValueError):
@@ -155,32 +159,21 @@ class Generator:
         if generator == "PATTERN":
             pattern = parameters.get("pattern")
 
-            if isinstance(pattern, str):
-                pattern = pattern.strip()
-
-            if not isinstance(pattern, str) or not pattern:
+            if not isinstance(pattern, str) or not pattern.strip():
                 raise GenerationError(
                     f"Pattern string field requires a non-empty pattern: "
                     f"{field_name}"
                 )
 
-            alphabets = {
-                "#": "0123456789",
-                "A": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-                "a": "abcdefghijklmnopqrstuvwxyz",
-                "X": (
-                    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                    "abcdefghijklmnopqrstuvwxyz"
-                    "0123456789"
-                ),
-            }
-
-            return "".join(
-                self._random.choice(alphabets[character])
-                if character in alphabets
-                else character
-                for character in pattern
-            )
+            try:
+                return PatternEngine.generate(
+                    pattern=pattern,
+                    random_source=self._random,
+                )
+            except PatternSyntaxError as exc:
+                raise GenerationError(
+                    f"Invalid pattern for {field_name}: {exc}"
+                ) from exc
 
         if generator == "SEMANTIC":
             raise GenerationError(

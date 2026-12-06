@@ -441,8 +441,8 @@ class SpecificationImportService:
                     parameters["character_set"] = charset
 
             elif generator == "PATTERN":
-                pattern = values.get("pattern", "").strip()
-                if pattern:
+                pattern = values.get("pattern", "")
+                if pattern.strip():
                     parameters["pattern"] = pattern
 
             elif generator == "SEMANTIC":

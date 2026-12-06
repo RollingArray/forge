@@ -445,8 +445,14 @@ class SpecificationCsvReplacementService:
         )
 
         for column, parameter in self.PARAMETER_COLUMNS.items():
-            text = values.get(column, "").strip()
-            if not text:
+            raw_text = values.get(column, "")
+            text = (
+                raw_text
+                if column == "pattern"
+                else raw_text.strip()
+            )
+
+            if not text.strip():
                 parameters.pop(parameter, None)
                 continue
 

@@ -4,6 +4,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from app.services.decimal_precision import decimal_to_scaled_integer
+from app.services.generation.pattern_engine import PatternEngine
 
 
 def _finite_number(value: Any) -> Decimal | None:
@@ -148,6 +149,8 @@ def validate_field_generation(
             pattern = parameters.get("pattern")
             if not isinstance(pattern, str) or not pattern.strip():
                 errors.append("PATTERN requires a non-empty pattern.")
+            else:
+                errors.extend(PatternEngine.validate(pattern))
 
         elif generator == "SEMANTIC":
             description = parameters.get("description")

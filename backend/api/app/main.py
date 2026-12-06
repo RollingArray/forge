@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as authentication_router
 from app.api.ai import router as ai_router
+from app.api.patterns import router as patterns_router
 from app.api.data_models import router as data_models_router
 from app.api.data_model_access import router as data_model_access_router
 from app.api.specification import router as specification_router
@@ -94,5 +95,10 @@ app.include_router(
 
 app.include_router(
     ai_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    patterns_router,
     prefix="/api/v1",
 )

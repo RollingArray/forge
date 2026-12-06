@@ -144,7 +144,12 @@ class SpecificationCsvParser:
                     continue
 
                 values = {
-                    header: value.strip()
+                    header: (
+                        value
+                        if section == "fields_and_keys"
+                        and header == "pattern"
+                        else value.strip()
+                    )
                     for header, value in zip(headers, record)
                 }
 

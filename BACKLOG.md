@@ -330,6 +330,24 @@ Objective: Verify all supported field types and their configuration options.
 - [done] **MS08-19**: Save and reload each field type. Expected result: Configuration remains intact.
 - [done] **MS08-20**: Enter invalid configuration parameters. Expected result: UI prevents invalid save.
 - [done] **MS08-21**: Submit unsupported generation configuration through API. Expected result: Backend rejects unsupported configuration.
+- [done] **MS08-22**: Preserve legacy pattern tokens. Expected result: `#`, `A`, `a`, and `X` retain their existing generation behaviour.
+- [done] **MS08-23**: Generate numeric ranges. Expected result: Inclusive numeric ranges generate only permitted values.
+- [done] **MS08-24**: Generate fixed-width numeric ranges. Expected result: Leading zeros and configured output width are preserved.
+- [done] **MS08-25**: Generate character ranges. Expected result: Uppercase and lowercase character ranges generate valid characters, including their boundaries.
+- [done] **MS08-26**: Generate alternatives. Expected result: Expressions such as `(IN|US|UK)` produce only configured alternatives.
+- [done] **MS08-27**: Generate repeated expressions. Expected result: Repetition produces the requested number of valid characters or expressions.
+- [done] **MS08-28**: Generate composite patterns. Expected result: Literals, legacy tokens, ranges, alternatives and repetitions combine correctly.
+- [pending] **MS08-29**: Generate standard numeric date formats. Expected result: ISO, year-month, month-day-year, day-month-year, compact and short-year formats are generated correctly.
+- [pending] **MS08-30**: Generate textual date formats. Expected result: Abbreviated and full month names, with correct casing and separators, are generated correctly.
+- [pending] **MS08-31**: Generate date component formats. Expected result: Four-digit and two-digit years, padded and unpadded months and days, month-only and year-only formats work correctly.
+- [pending] **MS08-32**: Generate date-time formats. Expected result: ISO date-time, 12-hour and 24-hour time, minutes, seconds and AM/PM formats work correctly.
+- [pending] **MS08-33**: Generate timezone-aware date-time values. Expected result: UTC and explicitly configured timezone offsets are represented correctly.
+- [pending] **MS08-34**: Generate dates within configured boundaries. Expected result: Generated dates remain within inclusive start and end dates.
+- [pending] **MS08-35**: Validate calendar correctness. Expected result: Month lengths, leap years, leap days and year boundaries never produce impossible dates.
+- [pending] **MS08-36**: Validate malformed and unsupported patterns. Expected result: Invalid tokens, ranges, repetitions and delimiters are rejected with actionable diagnostics.
+- [pending] **MS08-37**: Verify generated dataset conformance. Expected result: Every generated record conforms to its configured pattern, date format and applicable constraints.
+- [pending] **MS08-38**: Verify advanced pattern persistence. Expected result: Patterns survive save, reload and subsequent generation without modification.
+
 
 Evidence:
 - Playwright test discovery: 21 independent MS08 test declarations confirmed.
@@ -631,6 +649,10 @@ Objective: Verify that prepared replacement candidates are validated by the cano
 - [pending] **MS23-08**: Return to the Wizard to correct candidate CSV. Expected result: Previous CSV edits are preserved and can be corrected.
 - [pending] **MS23-09**: Prepare and validate a candidate without applying it. Expected result: Persisted specification remains unchanged.
 
+- [pending] **MS23-10**: Validate advanced patterns supplied through CSV. Expected result: Valid patterns pass canonical validation and invalid patterns produce actionable findings.
+- [pending] **MS23-11**: Validate multiple fields with different advanced patterns. Expected result: Each field is independently interpreted and validated.
+
+
 ##### MS24: Replacement confirmation, persistence and stale protection
 Status: [pending]
 Objective: Verify safe, complete replacement of the persisted specification.
@@ -643,6 +665,8 @@ Objective: Verify safe, complete replacement of the persisted specification.
 - [pending] **MS24-07**: Simulate an apply API failure. Expected result: Persisted specification remains consistent and an actionable error is displayed.
 - [pending] **MS24-08**: Reload after successful replacement. Expected result: All five replaced sections are restored from persisted state.
 - [pending] **MS24-09**: Repeat or retry replacement submission. Expected result: No partial or duplicate replacement occurs and the final specification remains consistent.
+- [pending] **MS24-10**: Apply a CSV replacement containing advanced patterns. Expected result: Pattern definitions are persisted correctly.
+- [pending] **MS24-11**: Export and reload a specification containing advanced patterns. Expected result: Pattern definitions remain equivalent after export and reload.
 
 ##### MS25: Model integrity and validation
 Status: [pending]

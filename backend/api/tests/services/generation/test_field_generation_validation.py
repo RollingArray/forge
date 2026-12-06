@@ -29,7 +29,7 @@ from app.services.field_generation_validation import (
             "generation": {
                 "strategy": "RANDOM",
                 "generator": "PATTERN",
-                "parameters": {"pattern": "SUP-\\\\d{6}"},
+                "parameters": {"pattern": "SUP-#{6}"},
             },
         },
         {
