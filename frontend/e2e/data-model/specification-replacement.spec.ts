@@ -105,6 +105,171 @@ function canonicalReplacementCsv(): ReplacementCsv {
   };
 }
 
+async function prepareReplacementFromCsv(
+  page: Page,
+  modelId: string,
+  csv: ReplacementCsv,
+): Promise<void> {
+  const sectionValues: Record<string, string> = {
+    Entities: csv.entities,
+    'Fields & Keys': csv.fields_and_keys,
+    'Foreign Keys': csv.foreign_keys,
+    Relationships: csv.relationships,
+    Constraints: csv.constraints,
+  };
+
+  const editor = page.locator('#csv-section-input');
+
+  for (const [section, value] of Object.entries(sectionValues)) {
+    await page.getByRole('tab', {
+      name: section,
+      exact: true,
+    }).click();
+
+    await editor.fill(value);
+    await expect(editor).toHaveValue(value);
+  }
+
+  await page.getByRole('button', {
+    name: /^Prepare replacement$/,
+  }).click();
+
+  await expect(page).toHaveURL(
+    new RegExp(`/workspace/${modelId}/model-validation$`),
+    { timeout: 60_000 },
+  );
+
+  await expect(
+    page.getByRole('heading', {
+      name: 'Model Validation',
+      exact: true,
+    }),
+  ).toBeVisible();
+}
+
+async function confirmReplacementThroughUi(page: Page): Promise<void> {
+  const confirmButton = page.getByRole('button', {
+    name: 'Confirm replacement',
+    exact: true,
+  });
+
+  await expect(confirmButton).toBeEnabled({ timeout: 60_000 });
+
+  page.once('dialog', async (dialog) => {
+    await dialog.accept();
+  });
+
+  await confirmButton.click();
+
+  await expect(
+    page.getByText('Specification replacement complete'),
+  ).toBeVisible({ timeout: 60_000 });
+}
+
+function replacePatternInCanonicalFields(
+  csv: ReplacementCsv,
+  fieldName: string,
+  pattern: string,
+): number {
+  const reader = csvReader(csv.fields_and_keys);
+  const rows = Array.from(reader);
+
+  const header = rows[0];
+  const fieldIndex = header.indexOf('field');
+  const patternIndex = header.indexOf('pattern');
+
+  if (fieldIndex < 0 || patternIndex < 0) {
+    throw new Error(
+      'Canonical fields CSV does not contain field and pattern columns.',
+    );
+  }
+
+  const rowIndex = rows.findIndex((row, index) =>
+    index > 0 && row[fieldIndex] === fieldName
+  );
+
+  if (rowIndex < 0) {
+    throw new Error(
+      `Canonical Aerospace CSV does not contain ${fieldName}.`,
+    );
+  }
+
+  rows[rowIndex][patternIndex] = pattern;
+
+  const output = csvWriter(rows);
+  csv.fields_and_keys = output;
+  return rowIndex + 1;
+}
+
+
+function csvReader(value: string): string[][] {
+  // Parse quoted CSV values correctly, including commas and escaped quotes.
+  const lines = value.split(/\r?\n/);
+  return parseCsvRows(lines);
+}
+
+function csvWriter(rows: string[][]): string {
+  return serializeCsvRows(rows);
+}
+
+function parseCsvRows(lines: string[]): string[][] {
+  // CSV fields in the canonical Aerospace fixture use standard quoting.
+  // The parser below handles quoted commas, escaped quotes and empty cells.
+  const text = lines.join('\n');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        cell += char;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (char === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else if (char !== '\r') {
+      cell += char;
+    }
+  }
+
+  if (quoted) {
+    throw new Error('Unexpected unterminated quoted CSV value.');
+  }
+
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+function serializeCsvRows(rows: string[][]): string {
+  return rows.map((row) => row.map((value) => {
+    const cell = value ?? '';
+    return /[",\r\n]/.test(cell)
+      ? `"${cell.replace(/"/g, '""')}"`
+      : cell;
+  }).join(',')).join('\n');
+}
+
+
 async function postReplacementPreview(
   page: Page,
   modelId: string,
@@ -1117,6 +1282,251 @@ test.describe('MS21 - Specification Wizard navigation and state', () => {
         retryIssues: retryPreview.issues,
         replacementApplied: false,
         persistedSpecificationUnchanged: true,
+      }, null, 2),
+      contentType: 'application/json',
+    });
+  });
+
+  test('MS08-36: Rejects malformed advanced patterns during canonical validation', async ({
+    page,
+  }, testInfo) => {
+    const modelId = new URL(page.url()).pathname.split('/')[2];
+    const csv = canonicalReplacementCsv();
+
+    replacePatternInCanonicalFields(
+      csv,
+      'CUSTOMER_ACCOUNT_REFERENCE',
+      'ORD-{1..}',
+    );
+
+    const validationResponsePromise = page.waitForResponse((response) =>
+      response.url().includes(
+        `/api/v1/data-models/${modelId}/specification/replacement/validate`,
+      ) && response.request().method() === 'POST',
+    );
+
+    await prepareReplacementFromCsv(page, modelId, csv);
+
+    const validationResponse = await validationResponsePromise;
+    expect(validationResponse.status()).toBe(200);
+
+    const payload = await validationResponse.json();
+    expect(payload.validation.can_continue).toBe(false);
+
+    const fieldFindings = payload.validation.findings.filter(
+      (finding: { field: string | null; severity: string }) =>
+        finding.field === 'CUSTOMER_ACCOUNT_REFERENCE'
+        && finding.severity === 'error',
+    );
+
+    expect(fieldFindings.length).toBeGreaterThan(0);
+
+    const confirmButton = page.getByRole('button', {
+      name: 'Confirm replacement',
+      exact: true,
+    });
+    await expect(confirmButton).toBeDisabled();
+
+    await testInfo.attach('ms08-36-malformed-pattern-validation.json', {
+      body: JSON.stringify(payload, null, 2),
+      contentType: 'application/json',
+    });
+  });
+
+  test('MS23-10: Validates advanced patterns supplied through CSV', async ({
+    page,
+  }, testInfo) => {
+    const modelId = new URL(page.url()).pathname.split('/')[2];
+    const csv = canonicalReplacementCsv();
+
+    replacePatternInCanonicalFields(
+      csv,
+      'CUSTOMER_ACCOUNT_REFERENCE',
+      '(IN|US|UK)-####',
+    );
+    replacePatternInCanonicalFields(
+      csv,
+      'CUSTOMER_LEGACY_REFERENCE',
+      'REF-#{2,6}',
+    );
+    replacePatternInCanonicalFields(
+      csv,
+      'BUSINESS_UNIT_SEQUENCE',
+      'BU-{0001..9999}',
+    );
+
+    const validationResponsePromise = page.waitForResponse((response) =>
+      response.url().includes(
+        `/api/v1/data-models/${modelId}/specification/replacement/validate`,
+      ) && response.request().method() === 'POST',
+    );
+
+    await prepareReplacementFromCsv(page, modelId, csv);
+
+    const validationResponse = await validationResponsePromise;
+    expect(validationResponse.status()).toBe(200);
+
+    const payload = await validationResponse.json();
+    expect(payload.validation.can_continue).toBe(true);
+
+    const confirmButton = page.getByRole('button', {
+      name: 'Confirm replacement',
+      exact: true,
+    });
+    await expect(confirmButton).toBeEnabled();
+
+    await testInfo.attach('ms23-10-valid-advanced-pattern-candidate.json', {
+      body: JSON.stringify(payload, null, 2),
+      contentType: 'application/json',
+    });
+  });
+
+  test('MS23-11: Validates multiple advanced pattern fields independently', async ({
+    page,
+  }, testInfo) => {
+    const modelId = new URL(page.url()).pathname.split('/')[2];
+    const csv = canonicalReplacementCsv();
+
+    const firstRow = replacePatternInCanonicalFields(
+      csv,
+      'CUSTOMER_ACCOUNT_REFERENCE',
+      'ORD-{1..}',
+    );
+
+    const secondRow = replacePatternInCanonicalFields(
+      csv,
+      'CUSTOMER_LEGACY_REFERENCE',
+      'REF-(',
+    );
+
+    const validationResponsePromise = page.waitForResponse((response) =>
+      response.url().includes(
+        `/api/v1/data-models/${modelId}/specification/replacement/validate`,
+      ) && response.request().method() === 'POST',
+    );
+
+    await prepareReplacementFromCsv(page, modelId, csv);
+
+    const validationResponse = await validationResponsePromise;
+    expect(validationResponse.status()).toBe(200);
+
+    const payload = await validationResponse.json();
+    expect(payload.validation.can_continue).toBe(false);
+
+    const findings = payload.validation.findings as Array<{
+      severity: string;
+      field: string | null;
+      details: string;
+    }>;
+
+    const firstFieldFindings = findings.filter(
+      (finding) =>
+        finding.severity === 'error'
+        && finding.field === 'CUSTOMER_ACCOUNT_REFERENCE',
+    );
+    const secondFieldFindings = findings.filter(
+      (finding) =>
+        finding.severity === 'error'
+        && finding.field === 'CUSTOMER_LEGACY_REFERENCE',
+    );
+
+    expect(firstFieldFindings.length).toBeGreaterThan(0);
+    expect(secondFieldFindings.length).toBeGreaterThan(0);
+
+    const confirmButton = page.getByRole('button', {
+      name: 'Confirm replacement',
+      exact: true,
+    });
+    await expect(confirmButton).toBeDisabled();
+
+    await testInfo.attach('ms23-11-multiple-pattern-validation.json', {
+      body: JSON.stringify({
+        modelId,
+        expectedDiagnosticRows: [firstRow, secondRow],
+        validation: payload.validation,
+      }, null, 2),
+      contentType: 'application/json',
+    });
+  });
+
+  test('MS24-10: Applies and persists a CSV replacement containing advanced patterns', async ({
+    page,
+  }, testInfo) => {
+    const modelId = new URL(page.url()).pathname.split('/')[2];
+    const csv = canonicalReplacementCsv();
+
+    const expectedPattern = 'ORD-{0001..9999}';
+
+    replacePatternInCanonicalFields(
+      csv,
+      'BUSINESS_UNIT_SEQUENCE',
+      expectedPattern,
+    );
+
+    await prepareReplacementFromCsv(page, modelId, csv);
+    await confirmReplacementThroughUi(page);
+
+    const persisted = await exportPersistedSpecification(page, modelId);
+
+    expect(persisted.fields_and_keys).toContain(expectedPattern);
+
+    await testInfo.attach('ms24-10-persisted-advanced-pattern.json', {
+      body: JSON.stringify({
+        modelId,
+        expectedPattern,
+        persistedPatternFound:
+          persisted.fields_and_keys.includes(expectedPattern),
+      }, null, 2),
+      contentType: 'application/json',
+    });
+  });
+
+  test('MS24-11: Export and reload preserves advanced pattern definitions', async ({
+    page,
+  }, testInfo) => {
+    const modelId = new URL(page.url()).pathname.split('/')[2];
+    const csv = canonicalReplacementCsv();
+    const expectedPattern = 'BU-{0001..9999}';
+
+    replacePatternInCanonicalFields(
+      csv,
+      'BUSINESS_UNIT_SEQUENCE',
+      expectedPattern,
+    );
+
+    await prepareReplacementFromCsv(page, modelId, csv);
+    await confirmReplacementThroughUi(page);
+
+    const exportedBeforeReload =
+      await exportPersistedSpecification(page, modelId);
+
+    expect(exportedBeforeReload.fields_and_keys).toContain(
+      'BUSINESS_UNIT_SEQUENCE',
+    );
+    expect(exportedBeforeReload.fields_and_keys).toContain(
+      expectedPattern,
+    );
+
+    await page.reload();
+
+    const exportedAfterReload =
+      await exportPersistedSpecification(page, modelId);
+
+    expect(exportedAfterReload).toEqual(exportedBeforeReload);
+    expect(exportedAfterReload.fields_and_keys).toContain(
+      'BUSINESS_UNIT_SEQUENCE',
+    );
+    expect(exportedAfterReload.fields_and_keys).toContain(
+      'BU-{0001..9999}',
+    );
+
+    await testInfo.attach('ms24-11-export-reload-equivalence.json', {
+      body: JSON.stringify({
+        modelId,
+        exportEquivalentAfterReload:
+          JSON.stringify(exportedAfterReload) ===
+          JSON.stringify(exportedBeforeReload),
+        exportedSections: Object.keys(exportedAfterReload),
       }, null, 2),
       contentType: 'application/json',
     });

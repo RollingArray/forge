@@ -279,6 +279,178 @@ async function importGenerationSpecification(
       generator: 'PATTERN',
       pattern: 'INV-####-US',
     }),
+
+    // Advanced Pattern Generation coverage.
+    fieldCsv('NUMERIC_RANGE_PATTERN', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'ORD-{0001..9999}',
+    }),
+    fieldCsv('CHARACTER_RANGE_PATTERN', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '{A..Z}{a..z}',
+    }),
+    fieldCsv('ALTERNATIVE_PATTERN', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '(IN|US|UK)-####',
+    }),
+    fieldCsv('REPETITION_PATTERN', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'B\\ATCH-#{2,6}',
+    }),
+    fieldCsv('COMPOSITE_PATTERN', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'PRD-{A..Z}-#{4}',
+    }),
+    fieldCsv('AERO_CUSTOMER_ID', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'CUS-####',
+    }),
+    fieldCsv('AERO_COUNTRY_CODE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '(IN|US|UK|Q\\A)-####',
+    }),
+    fieldCsv('AERO_REFERENCE_ID', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'REF-\\#-####',
+    }),
+    fieldCsv('AERO_DATE_RANGE_2021', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '{2021..2025}/{01..12}/{01..31}',
+    }),
+    fieldCsv('AERO_DATE_RANGE_2026', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '{2026..2030}/{01..12}/{01..31}',
+    }),
+    fieldCsv('AERO_DIGITS_8', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '########',
+    }),
+    fieldCsv('AERO_BUSINESS_UNIT_CODE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'BU-AA',
+    }),
+    fieldCsv('AERO_BUSINESS_UNIT_NUMBER', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'BU-{0001..9999}',
+    }),
+    fieldCsv('AERO_PLANT_CODE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'PL-aa',
+    }),
+    fieldCsv('AERO_UPPER_RANGE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '{A..Z}{A..Z}',
+    }),
+    fieldCsv('AERO_LOWER_RANGE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '{a..z}{a..z}',
+    }),
+    fieldCsv('AERO_PRODUCT_CODE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'PRD-XXX-###',
+    }),
+    fieldCsv('AERO_REVISION_CODE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'REV-AA##',
+    }),
+    fieldCsv('AERO_LOT_NUMBER', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'LOT-#{6}',
+    }),
+    fieldCsv('AERO_ESCAPED_GROUP', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '(\\AB|CD){2}',
+    }),
+    fieldCsv('AERO_APPLICATION_CODE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'APP-AAA-####',
+    }),
+    fieldCsv('AERO_PART_NUMBER', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'PN-AAAA-####',
+    }),
+    fieldCsv('AERO_BATCH_ESCAPED', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'B\\ATCH-#{2,6}',
+    }),
+    fieldCsv('AERO_BOM_CODE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'BOM-####-aa',
+    }),
+    fieldCsv('AERO_BOM_NUMBER', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'BOM-{0001..9999}',
+    }),
+    fieldCsv('AERO_SUPPLIER_CODE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'SUP-XXX###',
+    }),
+    fieldCsv('AERO_SUPPLIER_NUMBER', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'SUP-{A..Z}{A..Z}-####',
+    }),
+    fieldCsv('AERO_SPARE_PART_NUMBER', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'SPN-AA-####',
+    }),
+    fieldCsv('AERO_PURCHASE_ORDER', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'PO-####-XXXX',
+    }),
+    fieldCsv('AERO_DATE_SHAPE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '##/##/####',
+    }),
+    fieldCsv('AERO_WORK_ORDER', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'WO-AAA-####',
+    }),
+    fieldCsv('AERO_OPERATION_CODE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'OP-aa-XX##',
+    }),
+    fieldCsv('AERO_TIME_SHAPE', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: '##:##:##',
+    }),
+    fieldCsv('AERO_BATCH_TOKEN', 'STRING', {
+      generation_strategy: 'RANDOM',
+      generator: 'PATTERN',
+      pattern: 'BATCH-#{2,6}',
+    }),
     fieldCsv('INTEGER_UNIFORM', 'INTEGER', {
       generation_strategy: 'RANDOM',
       distribution: 'UNIFORM',
@@ -1230,4 +1402,151 @@ test.describe('MS08 - Field type and generation configuration', () => {
       ),
     ).toBe(false);
   });
+  test('MS08-37: Generated dataset conforms to advanced patterns', async ({
+    page,
+  }) => {
+    const current = await openScenarioModel(page);
+    const rows = current.generatedData.rows;
+
+    const assertions: Array<[string, RegExp]> = [
+      ['NUMERIC_RANGE_PATTERN', /^ORD-\d{4}$/],
+      ['CHARACTER_RANGE_PATTERN', /^[A-Z][a-z]$/],
+      ['ALTERNATIVE_PATTERN', /^(IN|US|UK)-\d{4}$/],
+      ['REPETITION_PATTERN', /^BATCH-\d{2,6}$/],
+      ['COMPOSITE_PATTERN', /^PRD-[A-Z]-\d{4}$/],
+
+      ['AERO_CUSTOMER_ID', /^CUS-\d{4}$/],
+      ['AERO_COUNTRY_CODE', /^(IN|US|UK|QA)-\d{4}$/],
+      ['AERO_REFERENCE_ID', /^REF-#-\d{4}$/],
+      ['AERO_DATE_RANGE_2021', /^202[1-5]\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/],
+      ['AERO_DATE_RANGE_2026', /^20(2[6-9]|30)\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/],
+      ['AERO_DIGITS_8', /^\d{8}$/],
+      ['AERO_BUSINESS_UNIT_CODE', /^[A-Z]{2}-[A-Z]{2}$/],
+      ['AERO_BUSINESS_UNIT_NUMBER', /^[A-Z]{2}-\d{4}$/],
+      ['AERO_PLANT_CODE', /^PL-[a-z]{2}$/],
+      ['AERO_UPPER_RANGE', /^[A-Z]{2}$/],
+      ['AERO_LOWER_RANGE', /^[a-z]{2}$/],
+      ['AERO_PRODUCT_CODE', /^PRD-[A-Za-z0-9]{3}-\d{3}$/],
+      ['AERO_REVISION_CODE', /^REV-[A-Z]{2}\d{2}$/],
+      ['AERO_LOT_NUMBER', /^LOT-\d{6}$/],
+      ['AERO_ESCAPED_GROUP', /^(?:A[A-Z]|CD){2}$/],
+      ['AERO_APPLICATION_CODE', /^[A-Z]PP-[A-Z]{3}-\d{4}$/],
+      ['AERO_PART_NUMBER', /^PN-[A-Z]{4}-\d{4}$/],
+      ['AERO_BATCH_ESCAPED', /^BATCH-\d{2,6}$/],
+      ['AERO_BOM_CODE', /^BOM-\d{4}-[a-z]{2}$/],
+      ['AERO_BOM_NUMBER', /^BOM-\d{4}$/],
+      ['AERO_SUPPLIER_CODE', /^SUP-[A-Za-z0-9]{3}\d{3}$/],
+      ['AERO_SUPPLIER_NUMBER', /^SUP-[A-Z]{2}-\d{4}$/],
+      ['AERO_SPARE_PART_NUMBER', /^SPN-[A-Z]{2}-\d{4}$/],
+      ['AERO_PURCHASE_ORDER', /^PO-\d{4}-[A-Za-z0-9]{4}$/],
+      ['AERO_DATE_SHAPE', /^\d{2}\/\d{2}\/\d{4}$/],
+      ['AERO_WORK_ORDER', /^WO-[A-Z]{3}-\d{4}$/],
+      ['AERO_OPERATION_CODE', /^OP-[a-z]{2}-[A-Za-z0-9]{2}\d{2}$/],
+      ['AERO_TIME_SHAPE', /^\d{2}:\d{2}:\d{2}$/],
+      ['AERO_BATCH_TOKEN', /^B[A-Z]TCH-\d{2,6}$/],
+    ];
+
+    for (const [field, expression] of assertions) {
+      for (const row of rows) {
+        const value = row[field];
+
+        expect(
+          value,
+          `${field} should have a generated value`,
+        ).not.toBeNull();
+
+        expect(
+          value,
+          `${field} should conform to ${expression}`,
+        ).toMatch(expression);
+      }
+    }
+  });
+
+  test('MS08-38: Advanced pattern definitions persist after reload', async ({
+    page,
+  }) => {
+    const current = await openScenarioModel(page);
+
+    const expectedPatterns: Record<string, string> = {
+      NUMERIC_RANGE_PATTERN: 'ORD-{0001..9999}',
+      CHARACTER_RANGE_PATTERN: '{A..Z}{a..z}',
+      ALTERNATIVE_PATTERN: '(IN|US|UK)-####',
+      REPETITION_PATTERN: 'B\\ATCH-#{2,6}',
+      COMPOSITE_PATTERN: 'PRD-{A..Z}-#{4}',
+
+      AERO_CUSTOMER_ID: 'CUS-####',
+      AERO_COUNTRY_CODE: '(IN|US|UK|Q\\A)-####',
+      AERO_REFERENCE_ID: 'REF-\\#-####',
+      AERO_DATE_RANGE_2021: '{2021..2025}/{01..12}/{01..31}',
+      AERO_DATE_RANGE_2026: '{2026..2030}/{01..12}/{01..31}',
+      AERO_DIGITS_8: '########',
+      AERO_BUSINESS_UNIT_CODE: 'BU-AA',
+      AERO_BUSINESS_UNIT_NUMBER: 'BU-{0001..9999}',
+      AERO_PLANT_CODE: 'PL-aa',
+      AERO_UPPER_RANGE: '{A..Z}{A..Z}',
+      AERO_LOWER_RANGE: '{a..z}{a..z}',
+      AERO_PRODUCT_CODE: 'PRD-XXX-###',
+      AERO_REVISION_CODE: 'REV-AA##',
+      AERO_LOT_NUMBER: 'LOT-#{6}',
+      AERO_ESCAPED_GROUP: '(\\AB|CD){2}',
+      AERO_APPLICATION_CODE: 'APP-AAA-####',
+      AERO_PART_NUMBER: 'PN-AAAA-####',
+      AERO_BATCH_ESCAPED: 'B\\ATCH-#{2,6}',
+      AERO_BOM_CODE: 'BOM-####-aa',
+      AERO_BOM_NUMBER: 'BOM-{0001..9999}',
+      AERO_SUPPLIER_CODE: 'SUP-XXX###',
+      AERO_SUPPLIER_NUMBER: 'SUP-{A..Z}{A..Z}-####',
+      AERO_SPARE_PART_NUMBER: 'SPN-AA-####',
+      AERO_PURCHASE_ORDER: 'PO-####-XXXX',
+      AERO_DATE_SHAPE: '##/##/####',
+      AERO_WORK_ORDER: 'WO-AAA-####',
+      AERO_OPERATION_CODE: 'OP-aa-XX##',
+      AERO_TIME_SHAPE: '##:##:##',
+      AERO_BATCH_TOKEN: 'BATCH-#{2,6}',
+    };
+
+    const beforeReload = await getCanonicalFields(page, current.modelId);
+
+    for (const [fieldName, pattern] of Object.entries(expectedPatterns)) {
+      const field = beforeReload.find((item) => item.name === fieldName);
+
+      expect(field, `${fieldName} should exist`).toBeTruthy();
+      expect(field).toMatchObject({
+        type: 'STRING',
+        generation: {
+          generator: 'PATTERN',
+          parameters: {
+            pattern,
+          },
+        },
+      });
+    }
+
+    await page.reload();
+
+    await expect(
+      page.locator('app-model-studio-entity-node').filter({
+        hasText: ENTITY,
+      }),
+    ).toBeVisible();
+
+    const afterReload = await getCanonicalFields(page, current.modelId);
+
+    for (const [fieldName, pattern] of Object.entries(expectedPatterns)) {
+      const field = afterReload.find((item) => item.name === fieldName);
+
+      expect(field, `${fieldName} should survive reload`).toBeTruthy();
+      expect(field).toMatchObject({
+        type: 'STRING',
+        generation: {
+          generator: 'PATTERN',
+          parameters: {
+            pattern,
+          },
+        },
+      });
+    }
+  });
+
 });
