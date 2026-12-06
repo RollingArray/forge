@@ -199,3 +199,71 @@ def test_enterprise_work_order_preserves_department_alternatives():
         assert 2026 <= int(year) <= 2030
         assert len(sequence) == 6
         assert sequence.isdigit()
+
+
+# Representative Aerospace catalogue coverage.
+# Date-shaped expressions are checked for string structure only. They are
+# deliberately not treated as calendar-aware date validation.
+@pytest.mark.parametrize(
+    ("pattern", "expected_regex"),
+    [
+        ("CUS-####", r"CUS-\d{4}"),
+        (r"(IN|US|UK|Q\A)-####", r"(?:IN|US|UK|QA)-\d{4}"),
+        (r"REF-\#-####", r"REF-#-\d{4}"),
+        ("{2021..2025}/{01..12}/{01..31}",
+         r"202[1-5]/(?:0[1-9]|1[0-2])/(?:0[1-9]|[12][0-9]|3[01])"),
+        ("{2026..2030}/{01..12}/{01..31}",
+         r"20(?:2[6-9]|30)/(?:0[1-9]|1[0-2])/(?:0[1-9]|[12][0-9]|3[01])"),
+        ("########", r"\d{8}"),
+        ("BU-AA", r"BU-[A-Z]{2}"),
+        ("PL-aa", r"PL-[a-z]{2}"),
+        ("{A..Z}{A..Z}", r"[A-Z]{2}"),
+        ("{a..z}{a..z}", r"[a-z]{2}"),
+        ("PRD-XXX-###", r"PRD-[A-Za-z0-9]{3}-\d{3}"),
+        ("PRD-{A..Z}-#{4}", r"PRD-[A-Z]-\d{4}"),
+        ("REV-AA##", r"REV-[A-Z]{2}\d{2}"),
+        ("LOT-#{6}", r"LOT-\d{6}"),
+        (r"(\AB|CD){2}", r"(?:AB|CD){2}"),
+        ("APP-AAA-####", r"[A-Z]PP-[A-Z]{3}-\d{4}"),
+        ("PN-AAAA-####", r"PN-[A-Z]{4}-\d{4}"),
+        (r"B\ATCH-#{2,6}", r"BATCH-\d{2,6}"),
+        ("BOM-####-aa", r"BOM-\d{4}-[a-z]{2}"),
+        ("BOM-{0001..9999}", r"BOM-\d{4}"),
+        ("SUP-XXX###", r"SUP-[A-Za-z0-9]{3}\d{3}"),
+        ("SUP-{A..Z}{A..Z}-####", r"SUP-[A-Z]{2}-\d{4}"),
+        ("SPN-AA-####", r"SPN-[A-Z]{2}-\d{4}"),
+        ("PO-####-XXXX", r"PO-\d{4}-[A-Za-z0-9]{4}"),
+        ("##/##/####", r"\d{2}/\d{2}/\d{4}"),
+        ("WO-AAA-####", r"WO-[A-Z]{3}-\d{4}"),
+        ("OP-aa-XX##", r"OP-[a-z]{2}-[A-Za-z0-9]{2}\d{2}"),
+        ("##:##:##", r"\d{2}:\d{2}:\d{2}"),
+        ("BATCH-#{2,6}", r"B[A-Z]TCH-\d{2,6}"),
+    ],
+)
+def test_aerospace_catalogue_patterns_generate_conforming_values(
+    pattern,
+    expected_regex,
+):
+    import re
+
+    assert PatternEngine.validate(pattern) == []
+
+    for seed in range(50):
+        value = PatternEngine.generate(pattern, random.Random(seed))
+        assert re.fullmatch(expected_regex, value), (
+            f"Pattern {pattern!r} generated non-conforming value "
+            f"{value!r} with seed {seed}"
+        )
+
+
+def test_repeated_alternative_group_generates_only_configured_branches():
+    import re
+
+    pattern = r"(\AB|CD){2}"
+    expected = re.compile(r"(?:AB|CD){2}")
+
+    for seed in range(100):
+        value = PatternEngine.generate(pattern, random.Random(seed))
+        assert expected.fullmatch(value), (
+            f"Unexpected repeated-group value: {value!r}"
+        )
