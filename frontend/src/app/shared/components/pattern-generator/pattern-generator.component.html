@@ -20,27 +20,68 @@
     }
   </div>
 
-  <div class="token-reference">
-    <div class="token-reference-title">
-      Pattern characters
-    </div>
-
-    <div class="token-grid">
-      @for (token of tokens; track token.symbol) {
-        <div class="token-item">
-          <span class="token-symbol">{{ token.symbol }}</span>
-
-          <div class="token-copy">
-            <strong>{{ token.meaning }}</strong>
-            <small>{{ token.example }}</small>
-          </div>
-        </div>
-      }
-    </div>
-  </div>
-
   <div class="mini-example">
     <span>Example result</span>
     <strong>{{ previewPattern(pattern()) }}</strong>
+  </div>
+
+  @if (previewError()) {
+    <small class="preview-error">{{ previewError() }}</small>
+  }
+
+  <div class="apg-examples-section">
+    <div class="apg-examples-heading">
+      <span class="material-symbols-outlined">lightbulb</span>
+
+      <div>
+        <strong>Advanced pattern examples</strong>
+        <span>Choose an example to see how FORGE generates structured identifiers.</span>
+      </div>
+    </div>
+
+    <div class="apg-examples-list">
+      @for (example of examples; track example.label) {
+        <div class="apg-example-card">
+          <div class="apg-example-copy">
+            <strong>{{ example.label }}</strong>
+            <small>{{ example.description }}</small>
+
+            <div class="apg-example-preview">
+              <div>
+                <span class="apg-example-caption">PATTERN</span>
+                <code>{{ example.pattern }}</code>
+              </div>
+
+              <div>
+                <span class="apg-example-caption">EXAMPLE OUTPUT</span>
+                <code>{{ example.output }}</code>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="apg-example-select-button"
+            (click)="selectExample(example.pattern)"
+          >
+            Select
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+        </div>
+      }
+    </div>
+
+    <p class="apg-example-note">
+      Example outputs are illustrative. Date-shaped patterns use independent
+      numeric ranges and do not guarantee valid calendar dates.
+    </p>
+
+    <a
+      href="/help?article=forge-terminology&amp;section=4-field-generation"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Read the Field Generation guide for syntax, examples and validation rules
+    </a>
   </div>
 </div>

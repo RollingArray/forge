@@ -622,3 +622,31 @@
 .configuration-heading {
   min-width: 0;
 }
+
+
+/* Backend validation errors for field creation and updates. */
+.field-save-errors {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--forge-error-strong);
+  border-radius: 8px;
+  background: rgba(201, 75, 75, 0.06);
+  color: var(--forge-error-strong);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.field-save-errors strong {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.field-save-errors ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.field-save-errors li + li {
+  margin-top: 5px;
+}

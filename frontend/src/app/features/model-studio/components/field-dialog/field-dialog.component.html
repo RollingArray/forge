@@ -71,6 +71,18 @@
         </span>
       </div>
 
+      @if (saveErrors().length > 0) {
+        <div class="field-save-errors" role="alert" aria-live="polite">
+          <strong>Unable to save this field</strong>
+          <ul>
+            @for (message of saveErrors(); track $index) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+
       <label for="field-name">
         <span class="locked-heading field-label-heading">
           @if (isEditMode) {

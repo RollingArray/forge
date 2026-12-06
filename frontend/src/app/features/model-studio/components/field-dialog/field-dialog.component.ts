@@ -80,6 +80,7 @@ export class FieldDialogComponent {
   readonly deleteRequested = output<void>();
   readonly deleteBusy = input(false);
   readonly deleteError = input<string | null>(null);
+  readonly saveErrors = input<string[]>([]);
   readonly deleteConfirmation = signal(false);
 
   readonly name = signal('');
@@ -826,7 +827,7 @@ export class FieldDialogComponent {
       }
 
       if (this.generator() === 'PATTERN') {
-        parameters['pattern'] = this.pattern().trim();
+        parameters['pattern'] = this.pattern();
       }
 
       if (this.generator() === 'SEMANTIC') {

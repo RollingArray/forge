@@ -190,22 +190,126 @@ Supported character sets:
 | `DIGITS` | Numeric digits |
 | `ALPHANUMERIC` | Alphabetic characters and digits |
 
+
 ### PATTERN
 
-Generates strings from a pattern.
+Generates strings using a configurable pattern. Patterns can combine random characters, numeric ranges, alphabetic ranges, alternatives, repetition and literal characters.
 
-The pattern can combine special symbols and literal characters.
+#### 1. Basic Pattern Characters
 
-| Symbol | Meaning |
-|---|---|
-| `#` | Random digit |
-| `A` | Random uppercase letter |
-| `a` | Random lowercase letter |
-| `X` | Random alphanumeric character |
+| Symbol | Meaning | Example |
+|---|---|---|
+| `#` | Random digit (0-9) | `7` |
+| `A` | Random uppercase letter | `K` |
+| `a` | Random lowercase letter | `m` |
+| `X` | Random alphanumeric character | `B`, `7`, `x` |
 
-All other characters are treated as literals.
+All other ordinary characters are treated as literals.
 
-**Example from the sample:** CUSTOMER_CODE uses the pattern `CUS-####`.
+#### 2. Numeric Ranges
+
+Numeric ranges generate random integers within an inclusive range.
+
+| Pattern | Meaning | Example output |
+|---|---|---|
+| `{1..999}` | Number between 1 and 999 | `427` |
+| `{0001..9999}` | Zero-padded number between 0001 and 9999 | `0427` |
+| `{10..99}` | Two-digit number between 10 and 99 | `58` |
+
+When both boundaries have the same number of digits, the generated value preserves that width using leading zeros.
+
+#### 3. Alphabetic Ranges
+
+Alphabetic ranges generate random characters within the specified range.
+
+| Pattern | Meaning | Example output |
+|---|---|---|
+| `{A..Z}` | Uppercase letter | `M` |
+| `{D..K}` | Uppercase letter from D to K | `G` |
+| `{a..z}` | Lowercase letter | `r` |
+| `{d..m}` | Lowercase letter from d to m | `h` |
+
+Ranges must use the same letter case, and the starting character must not exceed the ending character.
+
+#### 4. Alternatives
+
+Parentheses and the pipe (`|`) operator define a set of alternatives. FORGE randomly selects one alternative.
+
+| Pattern | Meaning | Example output |
+|---|---|---|
+| `(IN|US|UK)` | Select a country code | `US` |
+| `(AIR|SEA|LAND)` | Select a transport category | `AIR` |
+| `ORD-(IN|US|UK)-####` | Combine alternatives with other pattern elements | `ORD-US-4821` |
+
+Alternatives must be enclosed in parentheses.
+
+#### 5. Repetition
+
+Repetition controls how many times a pattern element is generated.
+
+| Pattern | Meaning | Example output |
+|---|---|---|
+| `#{6}` | Exactly six digits | `482193` |
+| `A{3}` | Exactly three uppercase letters | `KMR` |
+| `#{2,6}` | Between two and six digits | `4821` |
+| `X{4}` | Exactly four alphanumeric characters | `A7x9` |
+
+The repetition range is inclusive.
+
+#### 6. Escaping Literal Characters
+
+Use a backslash (`\`) to treat a special pattern character as a literal.
+
+| Pattern | Meaning | Example output |
+|---|---|---|
+| `\#` | Literal hash character | `#` |
+| `\A` | Literal uppercase A | `A` |
+| `\(` | Literal opening parenthesis | `(` |
+| `\\` | Literal backslash | `\` |
+
+This is useful when an identifier must contain characters that would otherwise be interpreted as pattern instructions.
+
+#### 7. Combining Pattern Elements
+
+Different pattern elements can be combined to construct enterprise identifiers, reference numbers and business codes.
+
+| Pattern | Purpose | Example output |
+|---|---|---|
+| `CUS-####` | Customer reference | `CUS-4821` |
+| `PO-{0001..9999}` | Purchase order reference | `PO-0427` |
+| `{A..Z}{A..Z}-#{5}` | Alphanumeric reference | `KM-48219` |
+| `(IN|US|UK)-####` | Region-specific identifier | `US-4821` |
+| `PART-{00001..99999}-A` | Part reference | `PART-04821-A` |
+
+#### 8. Date-Shaped Patterns
+
+PATTERN can also produce strings that follow common date and date-time layouts.
+
+| Pattern | Intended format | Example output |
+|---|---|---|
+| `####-##-##` | YYYY-MM-DD | `2026-04-18` |
+| `##/##/####` | MM/DD/YYYY | `04/18/2026` |
+| `##-##-####` | DD-MM-YYYY | `18-04-2026` |
+| `####/##` | YYYY/MM | `2026/04` |
+| `########` | YYYYMMDD | `20260418` |
+| `##:##:##` | HH:MM:SS | `14:32:45` |
+
+**Important:** These are pattern-shaped strings, not calendar-aware date generation. Each digit is generated independently. PATTERN does not guarantee valid month, day, leap-year or time values. Use this approach only when the required output is a string matching the specified shape and calendar validity is not required.
+
+#### 9. Pattern Limits and Validation
+
+FORGE validates pattern syntax before generation.
+
+Current implementation limits include:
+
+- Maximum pattern length: 512 characters.
+- Maximum nesting depth: 8 levels.
+- Maximum repetition: 256.
+- Maximum generated output length: 4096 characters.
+
+Malformed ranges, invalid repetition expressions, unmatched parentheses, unsupported delimiters and invalid escape sequences are rejected.
+
+**Important distinction:** PATTERN defines the structure of generated text. It does not automatically enforce business rules or semantic validity for the generated value.
 
 ### SEMANTIC
 

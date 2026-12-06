@@ -806,6 +806,7 @@ export class ModelStudioComponent {
   readonly fieldDeleteBusy = signal(false);
   readonly fieldDeleteError = signal<string | null>(null);
 
+  readonly fieldSaveErrors = signal<string[]>([]);
   confirmFieldDelete(): void {
     const field = this.editingField();
     const entityName = this.selectedEntity();
@@ -839,9 +840,59 @@ export class ModelStudioComponent {
       });
   }
 
+  private extractFieldSaveErrors(detail: unknown): string[] {
+    if (typeof detail !== 'object' || detail === null) {
+      return ['Unable to save the field. Please review its configuration.'];
+    }
+
+    const findings = (detail as { findings?: unknown }).findings;
+
+    if (!Array.isArray(findings)) {
+      return ['Unable to save the field. Please review its configuration.'];
+    }
+
+    const messages = findings.flatMap((item: unknown): string[] => {
+      if (typeof item !== 'object' || item === null) {
+        return [];
+      }
+
+      const finding = item as Record<string, unknown>;
+      const severity = finding['severity'];
+
+      if (severity !== 'error' && severity !== 'unsupported') {
+        return [];
+      }
+
+      const title =
+        typeof finding['title'] === 'string' ? finding['title'] : '';
+      const details =
+        typeof finding['details'] === 'string' ? finding['details'] : '';
+      const remediation =
+        typeof finding['remediation'] === 'string'
+          ? finding['remediation']
+          : '';
+      const entity =
+        typeof finding['entity'] === 'string' ? finding['entity'] : '';
+      const field =
+        typeof finding['field'] === 'string' ? finding['field'] : '';
+
+      const location = [entity, field].filter(Boolean).join('.');
+      const message = [
+        title ? (location ? `${title} (${location})` : title) : location,
+        details,
+        remediation ? `Remediation: ${remediation}` : '',
+      ].filter(Boolean);
+
+      return message.length > 0 ? [message.join(' ')] : [];
+    });
+
+    return messages.length > 0
+      ? messages
+      : ['Unable to save the field. Please review its configuration.'];
+  }
+
   handleFieldSaved(draft: FieldDraft): void {
     const dataModelId = this.route.snapshot.paramMap.get('dataModelId');
-
     const entityName = this.selectedEntity();
     const existingField = this.editingField();
 
@@ -849,6 +900,8 @@ export class ModelStudioComponent {
       this.errorMessage.set('Data Model ID or selected entity is missing.');
       return;
     }
+
+    this.fieldSaveErrors.set([]);
 
     if (existingField) {
       this.specificationService
@@ -867,8 +920,10 @@ export class ModelStudioComponent {
             this.closeFieldDialog();
             this.loadSpecification(dataModelId);
           },
-          error: (error: { error?: { detail?: string } }) => {
-            this.errorMessage.set(error.error?.detail ?? 'Unable to update the field.');
+          error: (error: { error?: { detail?: unknown } }) => {
+            this.fieldSaveErrors.set(
+              this.extractFieldSaveErrors(error.error?.detail),
+            );
           },
         });
 
@@ -889,8 +944,10 @@ export class ModelStudioComponent {
           this.closeFieldDialog();
           this.loadSpecification(dataModelId);
         },
-        error: (error: { error?: { detail?: string } }) => {
-          this.errorMessage.set(error.error?.detail ?? 'Unable to add the field.');
+        error: (error: { error?: { detail?: unknown } }) => {
+          this.fieldSaveErrors.set(
+            this.extractFieldSaveErrors(error.error?.detail),
+          );
         },
       });
   }
