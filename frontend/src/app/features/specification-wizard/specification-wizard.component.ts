@@ -8,11 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import {
-  HttpClient,
-  HttpContext,
-  HttpErrorResponse,
-} from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -28,11 +24,7 @@ import { SpecificationReplacementCsv } from '../../core/interfaces/specification
 import { SpecificationReplacementPreviewResponse } from '../../core/interfaces/specification-replacement-preview-response.interface';
 
 type CsvSectionKey =
-  | 'entities'
-  | 'fields_and_keys'
-  | 'foreign_keys'
-  | 'relationships'
-  | 'constraints';
+  'entities' | 'fields_and_keys' | 'foreign_keys' | 'relationships' | 'constraints';
 
 interface CsvSectionDefinition {
   key: CsvSectionKey;
@@ -96,7 +88,8 @@ export class SpecificationWizardComponent implements OnInit {
       key: 'fields_and_keys',
       label: 'Fields & Keys',
       description: 'Define fields, types, identities, and generation rules.',
-      header: 'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
+      header:
+        'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
     },
     {
       key: 'foreign_keys',
@@ -135,22 +128,15 @@ export class SpecificationWizardComponent implements OnInit {
 
   readonly previewInProgress = signal(false);
   readonly previewError = signal<string | null>(null);
-  readonly previewResponse =
-    signal<SpecificationReplacementPreviewResponse | null>(null);
+  readonly previewResponse = signal<SpecificationReplacementPreviewResponse | null>(null);
 
   readonly activeSectionDefinition = computed(
-    () =>
-      this.sections.find((section) => section.key === this.activeSection()) ??
-      this.sections[0],
+    () => this.sections.find((section) => section.key === this.activeSection()) ?? this.sections[0],
   );
 
-  readonly activeCsv = computed(
-    () => this.csvText()[this.activeSection()],
-  );
+  readonly activeCsv = computed(() => this.csvText()[this.activeSection()]);
 
-  readonly activeParsePreview = computed(
-    () => this.parseCsv(this.activeCsv()),
-  );
+  readonly activeParsePreview = computed(() => this.parseCsv(this.activeCsv()));
 
   readonly parseIssues = computed(() =>
     this.sections
@@ -158,35 +144,55 @@ export class SpecificationWizardComponent implements OnInit {
         label: section.label,
         error: this.parseCsv(this.csvText()[section.key]).error,
       }))
-      .filter(
-        (item): item is { label: string; error: string } =>
-          item.error !== null,
-      ),
+      .filter((item): item is { label: string; error: string } => item.error !== null),
   );
 
-  readonly previewColumns = computed<
-    readonly WorkspaceSimpleTableColumn<CsvPreviewRow>[]
-  >(() =>
+  private readonly previewColumnWidths: Readonly<Record<string, string>> = {
+    entity: '160px',
+    field: '170px',
+    description: '260px',
+    population_count: '140px',
+    population_scaling: '160px',
+    type: '120px',
+    identity_position: '120px',
+    identity_strategy: '120px',
+    generation_strategy: '170px',
+    distribution: '180px',
+    generator: '150px',
+    minimum: '110px',
+    maximum: '140px',
+    minimum_length: '160px',
+    maximum_length: '180px',
+    character_set: '260px',
+    pattern: '150px',
+    semantic_description: '200px',
+    semantic_mode: '150px',
+    values: '200px',
+    source_entity: '170px',
+    source_fields: '210px',
+    target_entity: '170px',
+    source_participation: '210px',
+    target_participation: '170px',
+    operator: '130px',
+    value: '200px',
+  };
+
+  readonly previewColumns = computed<readonly WorkspaceSimpleTableColumn<CsvPreviewRow>[]>(() =>
     this.activeParsePreview().headers.map((header, index) => ({
       key: `column${index}` as keyof CsvPreviewRow,
       label: header,
-      width: 'minmax(150px, 1fr)',
+      width: this.previewColumnWidths[header] ?? '140px',
     })),
   );
 
-  readonly previewRows = computed(
-    () => this.activeParsePreview().rows,
-  );
+  readonly previewRows = computed(() => this.activeParsePreview().rows);
 
   readonly hasCsvContent = computed(() =>
     Object.values(this.csvText()).some((value) => value.trim().length > 0),
   );
 
   readonly canPreview = computed(
-    () =>
-      this.hasCsvContent() &&
-      this.parseIssues().length === 0 &&
-      !this.previewInProgress(),
+    () => this.hasCsvContent() && this.parseIssues().length === 0 && !this.previewInProgress(),
   );
 
   readonly previewSummary = computed(() => {
@@ -195,18 +201,12 @@ export class SpecificationWizardComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    const navigationState =
-      this.router.getCurrentNavigation()?.extras.state ?? history.state;
+    const navigationState = this.router.getCurrentNavigation()?.extras.state ?? history.state;
     const restoredCsv = navigationState?.['replacementCsv'] as
-      | SpecificationReplacementCsv
-      | undefined;
+      SpecificationReplacementCsv | undefined;
 
     const hasRestorableCsv =
-      restoredCsv &&
-      this.sections.every(
-        (section) =>
-          typeof restoredCsv[section.key] === 'string',
-      );
+      restoredCsv && this.sections.every((section) => typeof restoredCsv[section.key] === 'string');
 
     if (hasRestorableCsv) {
       this.csvText.set({ ...restoredCsv });
@@ -225,52 +225,41 @@ export class SpecificationWizardComponent implements OnInit {
 
     this.previewError.set(null);
 
-    this.specificationService
-      .exportReplacement(this.dataModelId)
-      .subscribe({
-        next: (csv) => {
-          if (!showSuccessNotification && this.userModifiedCsv) {
-            return;
-          }
+    this.specificationService.exportReplacement(this.dataModelId).subscribe({
+      next: (csv) => {
+        if (!showSuccessNotification && this.userModifiedCsv) {
+          return;
+        }
 
-          this.csvText.set(csv);
-          this.activeSection.set('entities');
-          this.resetPreviewState();
-          if (showSuccessNotification) {
-            this.notificationService.success(
-              'Current specification loaded',
-              'All five canonical CSV sections are ready for editing.',
-            );
-          }
-        },
-        error: (error: unknown) => {
-          console.error(
-            '[FORGE Specification Wizard] Export failed:',
-            error,
+        this.csvText.set(csv);
+        this.activeSection.set('entities');
+        this.resetPreviewState();
+        if (showSuccessNotification) {
+          this.notificationService.success(
+            'Current specification loaded',
+            'All five canonical CSV sections are ready for editing.',
           );
+        }
+      },
+      error: (error: unknown) => {
+        console.error('[FORGE Specification Wizard] Export failed:', error);
 
-          const detail =
-            error instanceof HttpErrorResponse
-              ? error.error?.detail ?? error.error
-              : error;
+        const detail =
+          error instanceof HttpErrorResponse ? (error.error?.detail ?? error.error) : error;
 
-          const message =
-            typeof detail === 'string'
-              ? detail
-              : detail
-                ? JSON.stringify(detail, null, 2)
-                : 'The current specification could not be exported.';
+        const message =
+          typeof detail === 'string'
+            ? detail
+            : detail
+              ? JSON.stringify(detail, null, 2)
+              : 'The current specification could not be exported.';
 
-          this.previewError.set(message);
+        this.previewError.set(message);
 
-          this.notificationService.error(
-            'Specification export failed',
-            message,
-          );
-        },
-      });
+        this.notificationService.error('Specification export failed', message);
+      },
+    });
   }
-
 
   downloadTemplate(): void {
     const anchor = document.createElement('a');
@@ -287,32 +276,25 @@ export class SpecificationWizardComponent implements OnInit {
     this.loadAerospaceSampleSections(this.activeSection());
   }
 
-  private loadAerospaceSampleSections(
-    onlySection?: CsvSectionKey,
-  ): void {
+  private loadAerospaceSampleSections(onlySection?: CsvSectionKey): void {
     this.userModifiedCsv = true;
 
     forkJoin({
-      entities: this.http.get(
-        `${this.sampleBase}${this.sampleFiles.entities}`,
-        { responseType: 'text' },
-      ),
-      fields_and_keys: this.http.get(
-        `${this.sampleBase}${this.sampleFiles.fields_and_keys}`,
-        { responseType: 'text' },
-      ),
-      foreign_keys: this.http.get(
-        `${this.sampleBase}${this.sampleFiles.foreign_keys}`,
-        { responseType: 'text' },
-      ),
-      relationships: this.http.get(
-        `${this.sampleBase}${this.sampleFiles.relationships}`,
-        { responseType: 'text' },
-      ),
-      constraints: this.http.get(
-        `${this.sampleBase}${this.sampleFiles.constraints}`,
-        { responseType: 'text' },
-      ),
+      entities: this.http.get(`${this.sampleBase}${this.sampleFiles.entities}`, {
+        responseType: 'text',
+      }),
+      fields_and_keys: this.http.get(`${this.sampleBase}${this.sampleFiles.fields_and_keys}`, {
+        responseType: 'text',
+      }),
+      foreign_keys: this.http.get(`${this.sampleBase}${this.sampleFiles.foreign_keys}`, {
+        responseType: 'text',
+      }),
+      relationships: this.http.get(`${this.sampleBase}${this.sampleFiles.relationships}`, {
+        responseType: 'text',
+      }),
+      constraints: this.http.get(`${this.sampleBase}${this.sampleFiles.constraints}`, {
+        responseType: 'text',
+      }),
     }).subscribe({
       next: (legacy) => {
         try {
@@ -334,23 +316,15 @@ export class SpecificationWizardComponent implements OnInit {
             );
           }
         } catch (error) {
-          console.error(
-            '[FORGE Specification Wizard] Sample conversion failed:',
-            error,
-          );
+          console.error('[FORGE Specification Wizard] Sample conversion failed:', error);
           this.notificationService.error(
             'Sample loading failed',
-            error instanceof Error
-              ? error.message
-              : 'The Aerospace sample could not be converted.',
+            error instanceof Error ? error.message : 'The Aerospace sample could not be converted.',
           );
         }
       },
       error: (error: unknown) => {
-        console.error(
-          '[FORGE Specification Wizard] Sample loading failed:',
-          error,
-        );
+        console.error('[FORGE Specification Wizard] Sample loading failed:', error);
         this.notificationService.error(
           'Sample loading failed',
           'The original Aerospace sample files could not be loaded.',
@@ -359,9 +333,7 @@ export class SpecificationWizardComponent implements OnInit {
     });
   }
 
-  private convertAerospaceSample(
-    legacy: SpecificationReplacementCsv,
-  ): SpecificationReplacementCsv {
+  private convertAerospaceSample(legacy: SpecificationReplacementCsv): SpecificationReplacementCsv {
     const parseRecords = (content: string): Record<string, string>[] => {
       const parsed = this.parseCsv(content);
       if (parsed.error) {
@@ -377,10 +349,7 @@ export class SpecificationWizardComponent implements OnInit {
       });
     };
 
-    const serialize = (
-      headers: string[],
-      records: Record<string, string>[],
-    ): string => {
+    const serialize = (headers: string[], records: Record<string, string>[]): string => {
       const escape = (value: string): string => {
         if (/[",\r\n]/.test(value)) {
           return `"${value.replace(/"/g, '""')}"`;
@@ -390,9 +359,7 @@ export class SpecificationWizardComponent implements OnInit {
 
       return [
         headers.map(escape).join(','),
-        ...records.map((record) =>
-          headers.map((header) => escape(record[header] ?? '')).join(','),
-        ),
+        ...records.map((record) => headers.map((header) => escape(record[header] ?? '')).join(',')),
       ].join('\n');
     };
 
@@ -412,24 +379,12 @@ export class SpecificationWizardComponent implements OnInit {
         entities,
       ),
       fields_and_keys: serialize(fieldHeaders, fields),
-      foreign_keys: serialize(
-        ['source_entity', 'source_fields', 'target_entity'],
-        foreignKeys,
-      ),
+      foreign_keys: serialize(['source_entity', 'source_fields', 'target_entity'], foreignKeys),
       relationships: serialize(
-        [
-          'source_entity',
-          'target_entity',
-          'type',
-          'source_participation',
-          'target_participation',
-        ],
+        ['source_entity', 'target_entity', 'type', 'source_participation', 'target_participation'],
         relationships,
       ),
-      constraints: serialize(
-        ['entity', 'field', 'operator', 'value'],
-        constraints,
-      ),
+      constraints: serialize(['entity', 'field', 'operator', 'value'], constraints),
     };
   }
 
@@ -496,62 +451,58 @@ export class SpecificationWizardComponent implements OnInit {
 
     const csvSnapshot = { ...this.csvText() };
 
-    this.specificationService
-      .previewReplacement(this.dataModelId, csvSnapshot)
-      .subscribe({
-        next: (response) => {
-          this.previewResponse.set(response);
-          this.previewInProgress.set(false);
+    this.specificationService.previewReplacement(this.dataModelId, csvSnapshot).subscribe({
+      next: (response) => {
+        this.previewResponse.set(response);
+        this.previewInProgress.set(false);
 
-          if (!response.can_apply || response.issues.length > 0) {
-            const issueCount = response.issues.length;
+        if (!response.can_apply || response.issues.length > 0) {
+          const issueCount = response.issues.length;
 
-            this.notificationService.error(
-              'CSV replacement needs attention',
-              issueCount > 0
-                ? `FORGE found ${issueCount} CSV conversion issue${issueCount === 1 ? '' : 's'}. Review the details below and correct the CSV before continuing.`
-                : 'The replacement could not be prepared. Review the details below.',
-            );
+          this.notificationService.error(
+            'CSV replacement needs attention',
+            issueCount > 0
+              ? `FORGE found ${issueCount} CSV conversion issue${issueCount === 1 ? '' : 's'}. Review the details below and correct the CSV before continuing.`
+              : 'The replacement could not be prepared. Review the details below.',
+          );
 
-            requestAnimationFrame(() => {
-              this.replacementReview?.nativeElement.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start',
-              });
-
-              this.replacementReview?.nativeElement.focus({
-                preventScroll: true,
-              });
+          requestAnimationFrame(() => {
+            this.replacementReview?.nativeElement.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start',
             });
 
-            return;
-          }
+            this.replacementReview?.nativeElement.focus({
+              preventScroll: true,
+            });
+          });
 
-          const request = {
-            base_revision: response.base_revision,
-            csv_digest: response.csv_digest,
-            csv: csvSnapshot,
-          };
+          return;
+        }
 
-          void this.router.navigate(
-            ['/workspace', this.dataModelId, 'model-validation'],
-            { state: { replacement: request } },
-          );
-        },
-        error: (error: unknown) => {
-          const detail =
-            error instanceof HttpErrorResponse ? error.error?.detail : null;
+        const request = {
+          base_revision: response.base_revision,
+          csv_digest: response.csv_digest,
+          csv: csvSnapshot,
+        };
 
-          this.previewError.set(
-            typeof detail === 'string'
-              ? detail
-              : detail
-                ? JSON.stringify(detail)
-                : 'FORGE could not preview this specification replacement.',
-          );
-          this.previewInProgress.set(false);
-        },
-      });
+        void this.router.navigate(['/workspace', this.dataModelId, 'model-validation'], {
+          state: { replacement: request },
+        });
+      },
+      error: (error: unknown) => {
+        const detail = error instanceof HttpErrorResponse ? error.error?.detail : null;
+
+        this.previewError.set(
+          typeof detail === 'string'
+            ? detail
+            : detail
+              ? JSON.stringify(detail)
+              : 'FORGE could not preview this specification replacement.',
+        );
+        this.previewInProgress.set(false);
+      },
+    });
   }
 
   handlePrimaryAction(): void {
@@ -569,11 +520,7 @@ export class SpecificationWizardComponent implements OnInit {
       return;
     }
 
-    void this.router.navigate([
-      '/workspace',
-      this.dataModelId,
-      'model-studio',
-    ]);
+    void this.router.navigate(['/workspace', this.dataModelId, 'model-studio']);
   }
 
   private parseCsv(source: string): CsvParsePreview {
