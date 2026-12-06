@@ -70,6 +70,143 @@ async function openEditForeignKeyDialog(
   return dialog;
 }
 
+
+
+async function openEntityRelationships(
+  page: Page,
+  entityName: string,
+): Promise<Locator> {
+  const inspector = await openEntityForeignKeys(page, entityName);
+
+  await inspector.getByRole('button', {
+    name: /Relationships/,
+  }).click();
+
+  await expect(
+    inspector.locator('app-inspector-relationships'),
+  ).toBeVisible();
+
+  return inspector;
+}
+
+async function openAddRelationshipDialog(
+  page: Page,
+  inspector: Locator,
+): Promise<Locator> {
+  const relationshipInspector = inspector.locator(
+    'app-inspector-relationships',
+  );
+
+  await expect(relationshipInspector).toBeVisible();
+
+  const addButton = relationshipInspector.locator(
+    'button.empty-action, button.inspector-action',
+  );
+
+  await expect(addButton).toHaveCount(1);
+  await addButton.click();
+
+  const dialog = page.getByRole('dialog', {
+    name: 'Add Relationship',
+    exact: true,
+  });
+
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+async function openEditRelationshipDialog(
+  page: Page,
+  inspector: Locator,
+): Promise<Locator> {
+  const relationshipInspector = inspector.locator(
+    'app-inspector-relationships',
+  );
+
+  const relationshipRow = relationshipInspector.locator(
+    'app-inspector-row',
+  );
+
+  await expect(relationshipRow).toHaveCount(1);
+  await relationshipRow.locator('button.inspector-row-edit').click();
+
+  const dialog = page.getByRole('dialog', {
+    name: 'Edit Relationship',
+    exact: true,
+  });
+
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+async function createRelationshipDialog(
+  page: Page,
+  inspector: Locator,
+): Promise<Locator> {
+  const dialog = await openAddRelationshipDialog(page, inspector);
+
+  await dialog.locator('select').selectOption('Order');
+
+  await expect(dialog.locator('.foreign-key-card')).toBeVisible();
+  return dialog;
+}
+
+async function setRelationshipParticipation(
+  dialog: Locator,
+  source: 'MANDATORY' | 'OPTIONAL',
+  target: 'MANDATORY' | 'OPTIONAL',
+): Promise<void> {
+  const cards = dialog.locator('.participation-card');
+
+  await expect(cards).toHaveCount(2);
+
+  await cards.nth(0).getByRole('button', {
+    name: source === 'MANDATORY' ? 'Every record' : 'Some records',
+    exact: true,
+  }).click();
+
+  await cards.nth(1).getByRole('button', {
+    name: target === 'MANDATORY' ? 'Every record' : 'Some records',
+    exact: true,
+  }).click();
+}
+
+async function expectRelationshipParticipation(
+  dialog: Locator,
+  source: 'MANDATORY' | 'OPTIONAL',
+  target: 'MANDATORY' | 'OPTIONAL',
+): Promise<void> {
+  const cards = dialog.locator('.participation-card');
+
+  await expect(cards).toHaveCount(2);
+
+  await expect(
+    cards.nth(0).getByRole('button', {
+      name: source === 'MANDATORY' ? 'Every record' : 'Some records',
+      exact: true,
+    }),
+  ).toHaveClass(/active/);
+
+  await expect(
+    cards.nth(1).getByRole('button', {
+      name: target === 'MANDATORY' ? 'Every record' : 'Some records',
+      exact: true,
+    }),
+  ).toHaveClass(/active/);
+}
+
+async function saveAndReopenRelationship(
+  page: Page,
+  inspector: Locator,
+  dialog: Locator,
+): Promise<Locator> {
+  await dialog.locator('button.save-button').click();
+  await expect(dialog).toBeHidden();
+
+  const refreshedInspector = await openEntityRelationships(page, 'Customer');
+  return openEditRelationshipDialog(page, refreshedInspector);
+}
+
 test.describe('MS11 - Single-field foreign keys', () => {
   test('MS11-01: Opening Add Foreign Key displays the dialog', async ({
     page,
@@ -968,5 +1105,482 @@ test.describe('MS12 - Composite foreign keys', () => {
     ).toHaveCount(0);
 
     expect(deleteAttempts).toBe(2);
+  });
+});
+
+test.describe('MS13 - Relationships', () => {
+  test('MS13-01: Opening Add Relationship displays the relationship dialog', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openAddRelationshipDialog(page, inspector);
+
+    await expect(dialog.getByText('Define the relationship')).toBeVisible();
+    await expect(dialog.locator('.save-button')).toBeVisible();
+    await expect(dialog.locator('.save-button')).toContainText(
+      'Save Relationship',
+    );
+  });
+
+  test('MS13-02: Selecting the same source and target entity is prevented', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openAddRelationshipDialog(page, inspector);
+
+    const targetSelect = dialog.locator('select');
+    const sourceEntity = dialog.locator('.contextual-entity').first();
+
+    await expect(sourceEntity).toContainText('Customer');
+    await expect(targetSelect).toHaveCount(1);
+    await expect(
+      targetSelect.locator('option[value="Customer"]'),
+    ).toBeDisabled();
+  });
+
+  test('MS13-03: Opening from an entity context preselects the source entity', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openAddRelationshipDialog(page, inspector);
+
+    await expect(
+      dialog.locator('.contextual-entity').first(),
+    ).toContainText('Customer');
+  });
+
+  test('MS13-04: Selecting valid endpoints resolves the relationship endpoints', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await createRelationshipDialog(page, inspector);
+
+    await expect(dialog.locator('.contextual-entity').first())
+      .toContainText('Customer');
+
+    await expect(dialog.locator('select')).toHaveValue('Order');
+    await expect(dialog.locator('.foreign-key-card')).toBeVisible();
+  });
+
+  test('MS13-05: Endpoints without a compatible foreign key cannot be saved', async ({
+    page,
+    foreignKeyCreateModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openAddRelationshipDialog(page, inspector);
+
+    await dialog.locator('select').selectOption('Order');
+
+    await expect(dialog.locator('.foreign-key-warning')).toContainText(
+      'No compatible foreign key exists between these entities.',
+    );
+
+    await expect(dialog.locator('.relationship-options')).toHaveCount(0);
+    await expect(dialog.locator('.participation-section')).toHaveCount(0);
+    await expect(dialog.locator('.save-button')).toBeDisabled();
+  });
+
+  test('MS13-06: Resolving an existing foreign key displays its field mapping', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await createRelationshipDialog(page, inspector);
+
+    const foreignKeyCard = dialog.locator('.foreign-key-card');
+
+    await expect(foreignKeyCard).toContainText('Order.CUSTOMER_ID');
+    await expect(foreignKeyCard).toContainText('Customer.CUSTOMER_ID');
+    await expect(foreignKeyCard).toContainText('Resolved');
+  });
+
+  test('MS13-07: Multiple compatible foreign keys produce an ambiguity warning', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const specificationPath =
+      `/data-models/${encodeURIComponent(foreignKeyNoDependencyModelStudio.id)}/specification`;
+
+    const escapedSpecificationPath = specificationPath.replace(
+      /[.*+?^${}()|[\]\\]/g,
+      '\\$&',
+    );
+
+    const specificationRoute = new RegExp(
+      `${escapedSpecificationPath}(?:\\?.*)?$`,
+    );
+
+    let specificationIntercepted = false;
+
+    await page.route(specificationRoute, async (route) => {
+      const response = await route.fetch();
+
+      expect(response.ok()).toBeTruthy();
+
+      const specification = await response.json() as {
+        foreign_keys?: Array<Record<string, unknown>>;
+      };
+
+      const foreignKeys = specification.foreign_keys;
+
+      expect(
+        Array.isArray(foreignKeys),
+        'Expected the specification to contain a foreign_keys array',
+      ).toBe(true);
+
+      expect(foreignKeys).toHaveLength(1);
+
+      const secondForeignKey = JSON.parse(
+        JSON.stringify(foreignKeys![0]),
+      ) as Record<string, unknown>;
+
+      secondForeignKey.name = 'FK_ORDER_CUSTOMER_SECOND';
+
+      foreignKeys!.push(secondForeignKey);
+      specificationIntercepted = true;
+
+      await route.fulfill({
+        response,
+        json: specification,
+      });
+    });
+
+    const specificationResponsePromise = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname.endsWith(specificationPath) &&
+        response.request().method() === 'GET',
+    );
+
+    await page.reload();
+    await specificationResponsePromise;
+
+    expect(specificationIntercepted).toBe(true);
+
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openAddRelationshipDialog(page, inspector);
+
+    await dialog.locator('select').selectOption('Order');
+
+    await expect(dialog.locator('.foreign-key-warning')).toContainText(
+      'Multiple foreign keys exist between these entities.',
+    );
+
+    await expect(dialog.locator('.relationship-options')).toHaveCount(0);
+    await expect(dialog.locator('.save-button')).toBeDisabled();
+  });
+
+  test('MS13-08: Relationship options remain unavailable without foreign key resolution', async ({
+    page,
+    foreignKeyCreateModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openAddRelationshipDialog(page, inspector);
+
+    await dialog.locator('select').selectOption('Order');
+
+    await expect(dialog.locator('.foreign-key-warning')).toContainText(
+      'No compatible foreign key exists between these entities.',
+    );
+
+    await expect(dialog.locator('.relationship-options')).toHaveCount(0);
+    await expect(dialog.locator('.participation-section')).toHaveCount(0);
+    await expect(dialog.locator('.save-button')).toBeDisabled();
+
+    await dialog.locator('.cancel-button').click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test('MS13-09: ONE_TO_ONE relationship type is saved correctly', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await createRelationshipDialog(page, inspector);
+
+    await dialog.locator('.relationship-option').nth(0).click();
+    await expect(dialog.locator('.relationship-option--selected')).toHaveCount(1);
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expect(
+      editedDialog.locator('.relationship-option').nth(0),
+    ).toHaveClass(/relationship-option--selected/);
+  });
+
+  test('MS13-10: ONE_TO_MANY relationship type is saved correctly', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await createRelationshipDialog(page, inspector);
+
+    await dialog.locator('.relationship-option').nth(1).click();
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expect(
+      editedDialog.locator('.relationship-option').nth(1),
+    ).toHaveClass(/relationship-option--selected/);
+  });
+
+  test('MS13-11: MANY_TO_ONE relationship type is saved correctly', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await createRelationshipDialog(page, inspector);
+
+    await dialog.locator('.relationship-option').nth(2).click();
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expect(
+      editedDialog.locator('.relationship-option').nth(2),
+    ).toHaveClass(/relationship-option--selected/);
+  });
+
+  test('MS13-12: MANY_TO_MANY relationship type is saved correctly', async ({
+    page,
+    foreignKeyNoDependencyModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await createRelationshipDialog(page, inspector);
+
+    await dialog.locator('.relationship-option').nth(3).click();
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expect(
+      editedDialog.locator('.relationship-option').nth(3),
+    ).toHaveClass(/relationship-option--selected/);
+  });
+
+  test('MS13-13: Source participation can be changed and persisted', async ({
+    page,
+    populatedModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openEditRelationshipDialog(page, inspector);
+
+    await setRelationshipParticipation(dialog, 'OPTIONAL', 'OPTIONAL');
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expectRelationshipParticipation(
+      editedDialog,
+      'OPTIONAL',
+      'OPTIONAL',
+    );
+  });
+
+  test('MS13-14: Target participation can be changed and persisted', async ({
+    page,
+    populatedModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openEditRelationshipDialog(page, inspector);
+
+    await setRelationshipParticipation(dialog, 'MANDATORY', 'MANDATORY');
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expectRelationshipParticipation(
+      editedDialog,
+      'MANDATORY',
+      'MANDATORY',
+    );
+  });
+
+  test('MS13-15: MANDATORY / MANDATORY participation is persisted', async ({
+    page,
+    populatedModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openEditRelationshipDialog(page, inspector);
+
+    await setRelationshipParticipation(dialog, 'MANDATORY', 'MANDATORY');
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expectRelationshipParticipation(
+      editedDialog,
+      'MANDATORY',
+      'MANDATORY',
+    );
+  });
+
+  test('MS13-16: MANDATORY / OPTIONAL participation is persisted', async ({
+    page,
+    populatedModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openEditRelationshipDialog(page, inspector);
+
+    await setRelationshipParticipation(dialog, 'MANDATORY', 'OPTIONAL');
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expectRelationshipParticipation(
+      editedDialog,
+      'MANDATORY',
+      'OPTIONAL',
+    );
+  });
+
+  test('MS13-17: OPTIONAL / MANDATORY participation is persisted', async ({
+    page,
+    populatedModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openEditRelationshipDialog(page, inspector);
+
+    await setRelationshipParticipation(dialog, 'OPTIONAL', 'MANDATORY');
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expectRelationshipParticipation(
+      editedDialog,
+      'OPTIONAL',
+      'MANDATORY',
+    );
+  });
+
+  test('MS13-18: OPTIONAL / OPTIONAL participation is persisted', async ({
+    page,
+    populatedModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openEditRelationshipDialog(page, inspector);
+
+    await setRelationshipParticipation(dialog, 'OPTIONAL', 'OPTIONAL');
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expectRelationshipParticipation(
+      editedDialog,
+      'OPTIONAL',
+      'OPTIONAL',
+    );
+  });
+
+  test('MS13-19: Editing locks endpoints and allows type and participation updates', async ({
+    page,
+    populatedModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openEditRelationshipDialog(page, inspector);
+
+    const contextualEntities = dialog.locator('.contextual-entity');
+
+    await expect(contextualEntities).toHaveCount(2);
+    await expect(contextualEntities.nth(0)).toContainText('Customer');
+    await expect(contextualEntities.nth(1)).toContainText('Order');
+
+    await expect(
+      contextualEntities.nth(0).locator('[title="Entity cannot be changed while editing"]'),
+    ).toBeVisible();
+
+    await expect(
+      contextualEntities.nth(1).locator('[title="Entity cannot be changed while editing"]'),
+    ).toBeVisible();
+
+    await dialog.locator('.relationship-option').nth(0).click();
+    await setRelationshipParticipation(dialog, 'OPTIONAL', 'MANDATORY');
+
+    const editedDialog = await saveAndReopenRelationship(
+      page,
+      inspector,
+      dialog,
+    );
+
+    await expect(
+      editedDialog.locator('.relationship-option').nth(0),
+    ).toHaveClass(/relationship-option--selected/);
+
+    await expectRelationshipParticipation(
+      editedDialog,
+      'OPTIONAL',
+      'MANDATORY',
+    );
+  });
+
+  test('MS13-20: Cancelling deletion preserves the relationship and confirmation deletes it', async ({
+    page,
+    populatedModelStudio,
+  }) => {
+    const inspector = await openEntityRelationships(page, 'Customer');
+    const dialog = await openEditRelationshipDialog(page, inspector);
+
+    await dialog.locator('button.delete-relationship-button').click();
+
+    const confirmation = page.getByRole('dialog', {
+      name: 'Delete this Relationship?',
+      exact: true,
+    });
+
+    await expect(confirmation).toBeVisible();
+    await confirmation.locator('button.cancel-button').click();
+
+    await expect(confirmation).toBeHidden();
+    await expect(dialog).toBeVisible();
+
+    const relationshipRow = inspector.locator(
+      'app-inspector-relationships app-inspector-row',
+    );
+
+    await expect(relationshipRow).toHaveCount(1);
+
+    await dialog.locator('button.delete-relationship-button').click();
+    await expect(confirmation).toBeVisible();
+
+    await confirmation.locator('button.confirm-button').click();
+
+    await expect(confirmation).toBeHidden();
+    await expect(dialog).toBeHidden();
+    await expect(relationshipRow).toHaveCount(0);
   });
 });

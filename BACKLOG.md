@@ -464,28 +464,34 @@ Verification Evidence:
 - No production application code was modified. Changes are limited to test fixtures, E2E tests, backend regression tests and backlog documentation.
 
 ##### MS13: Relationships
-Status: [pending]
+Status: [done]
 Objective: Verify that relationships resolve through existing compatible foreign keys.
-- [pending] **MS13-01**: Open relationship dialog. Expected result: Entity endpoints are available.
-- [pending] **MS13-02**: Attempt same source and target. Expected result: Invalid endpoints are prevented.
-- [pending] **MS13-03**: Open from entity context. Expected result: Source is preselected.
-- [pending] **MS13-04**: Select valid endpoints. Expected result: Endpoints are accepted.
-- [pending] **MS13-05**: Select endpoints without compatible FK. Expected result: User is prompted to define FK first.
-- [pending] **MS13-06**: Resolve existing FK mapping. Expected result: Correct field mapping is displayed.
-- [pending] **MS13-07**: Multiple FKs between endpoints. Expected result: Ambiguity warning is displayed.
-- [pending] **MS13-08**: Verify relationship options after FK resolution. Expected result: Options become available only after resolution.
-- [pending] **MS13-09**: Select ONE_TO_ONE. Expected result: Type is saved correctly.
-- [pending] **MS13-10**: Select ONE_TO_MANY. Expected result: Type is saved correctly.
-- [pending] **MS13-11**: Select MANY_TO_ONE. Expected result: Type is saved correctly.
-- [pending] **MS13-12**: Select MANY_TO_MANY. Expected result: Type is saved correctly.
-- [pending] **MS13-13**: Set source participation. Expected result: Source participation is saved.
-- [pending] **MS13-14**: Set target participation. Expected result: Target participation is saved.
-- [pending] **MS13-15**: Test MANDATORY / MANDATORY. Expected result: Both endpoints require participation.
-- [pending] **MS13-16**: Test MANDATORY / OPTIONAL. Expected result: Source is mandatory, target optional.
-- [pending] **MS13-17**: Test OPTIONAL / MANDATORY. Expected result: Source is optional, target mandatory.
-- [pending] **MS13-18**: Test OPTIONAL / OPTIONAL. Expected result: Both endpoints are optional.
-- [pending] **MS13-19**: Edit relationship. Expected result: Endpoints remain locked; type and participation can be updated.
-- [pending] **MS13-20**: Cancel or confirm deletion. Expected result: Cancellation preserves relationship; confirmation deletes it.
+- [done] **MS13-01**: Open relationship dialog. Expected result: Entity endpoints are available.
+- [done] **MS13-02**: Attempt same source and target. Expected result: Invalid endpoints are prevented.
+- [done] **MS13-03**: Open from entity context. Expected result: Source is preselected.
+- [done] **MS13-04**: Select valid endpoints. Expected result: Endpoints are accepted.
+- [done] **MS13-05**: Select endpoints without compatible FK. Expected result: User is prompted to define FK first.
+- [done] **MS13-06**: Resolve existing FK mapping. Expected result: Correct field mapping is displayed.
+- [done] **MS13-07**: Multiple FKs between endpoints. Expected result: Ambiguity warning is displayed.
+- [done] **MS13-08**: Verify relationship options after FK resolution. Expected result: Options become available only after resolution.
+- [done] **MS13-09**: Select ONE_TO_ONE. Expected result: Type is saved correctly.
+- [done] **MS13-10**: Select ONE_TO_MANY. Expected result: Type is saved correctly.
+- [done] **MS13-11**: Select MANY_TO_ONE. Expected result: Type is saved correctly.
+- [done] **MS13-12**: Select MANY_TO_MANY. Expected result: Type is saved correctly.
+- [done] **MS13-13**: Set source participation. Expected result: Source participation is saved.
+- [done] **MS13-14**: Set target participation. Expected result: Target participation is saved.
+- [done] **MS13-15**: Test MANDATORY / MANDATORY. Expected result: Both endpoints require participation.
+- [done] **MS13-16**: Test MANDATORY / OPTIONAL. Expected result: Source is mandatory, target optional.
+- [done] **MS13-17**: Test OPTIONAL / MANDATORY. Expected result: Source is optional, target mandatory.
+- [done] **MS13-18**: Test OPTIONAL / OPTIONAL. Expected result: Both endpoints are optional.
+- [done] **MS13-19**: Edit relationship. Expected result: Endpoints remain locked; type and participation can be updated.
+- [done] **MS13-20**: Cancel or confirm deletion. Expected result: Cancellation preserves relationship; confirmation deletes it.
+Validation evidence:
+- Backend specification regression: 296 passed.
+- Targeted MS13 Playwright regression: 20/20 scenarios passed (21/21 including local authentication setup).
+- Combined MS11-MS13 Playwright regression: 52/52 passed, including local authentication setup.
+- Angular production build: successful. Existing Angular unused-import and bundle/CSS budget warnings remain.
+- No production application code was modified.
 
 ##### MS14: Relationship constraints
 Status: [pending]
