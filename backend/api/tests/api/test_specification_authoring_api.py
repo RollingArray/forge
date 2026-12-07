@@ -13,6 +13,12 @@ from app.models.ai_whole_specification_proposal_model import (
 )
 from app.models.specification_model import SpecificationModel
 from app.models.specification_entity_model import UpdateEntityIdentityRequest
+from app.models.specification_relationship_model import (
+    CreateRelationshipRequest,
+    DeleteRelationshipRequest,
+    UpdateRelationshipRequest,
+)
+from app.services.specification_validation_error import SpecificationValidationError
 
 
 def test_proposal_keeps_propose_status_when_validation_fails(monkeypatch):
@@ -312,3 +318,118 @@ def test_identity_request_rejects_duplicate_normalized_fields():
             "fields": ["ORGANIZATION_ID", " ORGANIZATION_ID "],
         })
 
+
+
+def test_create_relationship_returns_structured_validation_error(monkeypatch):
+    validation_result = {
+        "can_continue": False,
+        "errors": 0,
+        "unsupported": 1,
+        "findings": [
+            {
+                "code": "UNSUPPORTED_MANY_TO_MANY",
+                "severity": "UNSUPPORTED",
+                "message": "Explicit junction or association evidence is required.",
+            }
+        ],
+    }
+
+    calls = []
+
+    def reject_relationship(**kwargs):
+        calls.append(kwargs)
+        raise SpecificationValidationError(validation_result)
+
+    monkeypatch.setattr(
+        specification_api,
+        "data_model_access_service",
+        SimpleNamespace(can_edit=lambda **kwargs: True),
+    )
+    monkeypatch.setattr(
+        specification_api,
+        "specification_service",
+        SimpleNamespace(create_relationship=reject_relationship),
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        asyncio.run(
+            specification_api.create_relationship(
+                data_model_id="test-model",
+                request=CreateRelationshipRequest(
+                    source_entity="Customer",
+                    target_entity="Order",
+                    type="MANY_TO_MANY",
+                ),
+                user=AuthUser(
+                    user_id="test-user",
+                    email="test@example.com",
+                    display_name="Test User",
+                ),
+            )
+        )
+
+    assert exc_info.value.status_code == 422
+    assert exc_info.value.detail == validation_result
+    assert len(calls) == 1
+
+
+def test_update_relationship_returns_structured_validation_error(monkeypatch):
+    validation_result = {
+        "can_continue": False,
+        "errors": 0,
+        "unsupported": 1,
+        "findings": [
+            {
+                "code": "UNSUPPORTED_MANY_TO_MANY",
+                "severity": "UNSUPPORTED",
+                "message": "Explicit junction or association evidence is required.",
+            }
+        ],
+    }
+
+    calls = []
+
+    def reject_relationship(**kwargs):
+        calls.append(kwargs)
+        raise SpecificationValidationError(validation_result)
+
+    monkeypatch.setattr(
+        specification_api,
+        "data_model_access_service",
+        SimpleNamespace(can_edit=lambda **kwargs: True),
+    )
+    monkeypatch.setattr(
+        specification_api,
+        "specification_service",
+        SimpleNamespace(update_relationship=reject_relationship),
+    )
+
+    request = UpdateRelationshipRequest(
+        existing=DeleteRelationshipRequest(
+            source="Customer",
+            target="Order",
+            type="ONE_TO_MANY",
+        ),
+        relationship=CreateRelationshipRequest(
+            source_entity="Customer",
+            target_entity="Order",
+            type="MANY_TO_MANY",
+        ),
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        asyncio.run(
+            specification_api.update_relationship(
+                data_model_id="test-model",
+                request=request,
+                user=AuthUser(
+                    user_id="test-user",
+                    email="test@example.com",
+                    display_name="Test User",
+                ),
+            )
+        )
+
+    assert exc_info.value.status_code == 422
+    assert exc_info.value.detail == validation_result
+    assert len(calls) == 1

@@ -922,6 +922,11 @@ async def create_relationship(
             actor_user_id=user.user_id,
             request=request,
         )
+    except SpecificationValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=exc.result,
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -1080,6 +1085,11 @@ async def update_relationship(
             existing_relationship=request.existing.model_dump(),
             request=request.relationship,
         )
+    except SpecificationValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=exc.result,
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

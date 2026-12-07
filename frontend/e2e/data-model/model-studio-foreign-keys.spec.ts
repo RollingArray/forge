@@ -142,10 +142,11 @@ async function openEditRelationshipDialog(
 async function createRelationshipDialog(
   page: Page,
   inspector: Locator,
+  targetEntity = 'Order',
 ): Promise<Locator> {
   const dialog = await openAddRelationshipDialog(page, inspector);
 
-  await dialog.locator('select').selectOption('Order');
+  await dialog.locator('select').selectOption(targetEntity);
 
   await expect(dialog.locator('.foreign-key-card')).toBeVisible();
   return dialog;
@@ -199,11 +200,16 @@ async function saveAndReopenRelationship(
   page: Page,
   inspector: Locator,
   dialog: Locator,
+  sourceEntity = 'Customer',
 ): Promise<Locator> {
   await dialog.locator('button.save-button').click();
   await expect(dialog).toBeHidden();
 
-  const refreshedInspector = await openEntityRelationships(page, 'Customer');
+  const refreshedInspector = await openEntityRelationships(
+    page,
+    sourceEntity,
+  );
+
   return openEditRelationshipDialog(page, refreshedInspector);
 }
 
@@ -1339,8 +1345,14 @@ test.describe('MS13 - Relationships', () => {
     page,
     foreignKeyNoDependencyModelStudio,
   }) => {
-    const inspector = await openEntityRelationships(page, 'Customer');
-    const dialog = await createRelationshipDialog(page, inspector);
+    // Order is the FK child and Customer is the FK parent:
+    // Order.CUSTOMER_ID -> Customer.CUSTOMER_ID.
+    const inspector = await openEntityRelationships(page, 'Order');
+    const dialog = await createRelationshipDialog(
+      page,
+      inspector,
+      'Customer',
+    );
 
     await dialog.locator('.relationship-option').nth(2).click();
 
@@ -1348,6 +1360,7 @@ test.describe('MS13 - Relationships', () => {
       page,
       inspector,
       dialog,
+      'Order',
     );
 
     await expect(
@@ -1355,7 +1368,7 @@ test.describe('MS13 - Relationships', () => {
     ).toHaveClass(/relationship-option--selected/);
   });
 
-  test('MS13-12: MANY_TO_MANY relationship type is saved correctly', async ({
+  test('MS13-12: Direct MANY_TO_MANY relationship is rejected as unsupported', async ({
     page,
     foreignKeyNoDependencyModelStudio,
   }) => {
@@ -1364,15 +1377,39 @@ test.describe('MS13 - Relationships', () => {
 
     await dialog.locator('.relationship-option').nth(3).click();
 
-    const editedDialog = await saveAndReopenRelationship(
-      page,
-      inspector,
-      dialog,
+    const responsePromise = page.waitForResponse((response) => {
+      return (
+        response.url().includes('/specification/relationships') &&
+        response.request().method() === 'POST'
+      );
+    });
+
+    await dialog.locator('button.save-button').click();
+
+    const response = await responsePromise;
+
+    // The canonical validator must reject unsupported relationship mappings.
+    expect(response.ok()).toBe(false);
+
+    const responseBody = await response.json();
+
+    expect(responseBody.detail.can_continue).toBe(false);
+    expect(responseBody.detail.unsupported).toBe(1);
+
+    const unsupportedFinding = responseBody.detail.findings.find(
+      (finding: { title?: string }) =>
+        finding.title === 'Unsupported Many To Many',
     );
 
-    await expect(
-      editedDialog.locator('.relationship-option').nth(3),
-    ).toHaveClass(/relationship-option--selected/);
+    expect(unsupportedFinding).toBeDefined();
+    expect(unsupportedFinding.severity).toBe('unsupported');
+    expect(unsupportedFinding.category).toBe('Relationship');
+    expect(unsupportedFinding.details).toContain(
+      'Explicit junction or association evidence is required.',
+    );
+
+    // A rejected save must leave the authoring dialog open.
+    await expect(dialog).toBeVisible();
   });
 
   test('MS13-13: Source participation can be changed and persisted', async ({
