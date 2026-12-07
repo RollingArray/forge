@@ -10,6 +10,7 @@ from app.models.specification_field_model import (
     UpdateFieldRequest,
 )
 from app.services.specification_service import SpecificationService
+from app.services.specification_validation_service import SpecificationValidationService
 from app.services.specification_validation_error import (
     SpecificationValidationError,
 )
@@ -946,6 +947,83 @@ def test_create_relationship_rejects_invalid_endpoints_without_persisting(
     service._activity_service.record.assert_not_called()
 
 
+
+def test_create_relationship_rejects_incompatible_foreign_key_field_types():
+    service, repository, _ = build_foreign_key_service(
+        include_foreign_key=True,
+    )
+    service._specification_validation_service = (
+        SpecificationValidationService()
+    )
+
+    order_entity = next(
+        entity
+        for entity in repository.specification["entities"]
+        if entity["name"] == "ORDER"
+    )
+    customer_id = next(
+        field
+        for field in order_entity["fields"]
+        if field["name"] == "CUSTOMER_ID"
+    )
+    customer_id["type"] = "STRING"
+
+    with pytest.raises(SpecificationValidationError) as exc_info:
+        service.create_relationship(
+            data_model_id=DATA_MODEL_ID,
+            actor_user_id=ACTOR_USER_ID,
+            request=make_relationship_request(),
+        )
+
+    assert any(
+        finding["title"] == "Incompatible foreign key field types"
+        for finding in exc_info.value.findings
+    )
+    assert repository.saved == []
+    service._activity_service.record.assert_not_called()
+
+
+def test_update_relationship_rejects_incompatible_foreign_key_field_types():
+    service, repository, _ = build_foreign_key_service(
+        include_foreign_key=True,
+        include_relationship=True,
+    )
+    service._specification_validation_service = (
+        SpecificationValidationService()
+    )
+
+    existing = deepcopy(repository.specification["relationships"][0])
+
+    order_entity = next(
+        entity
+        for entity in repository.specification["entities"]
+        if entity["name"] == "ORDER"
+    )
+    customer_id = next(
+        field
+        for field in order_entity["fields"]
+        if field["name"] == "CUSTOMER_ID"
+    )
+    customer_id["type"] = "STRING"
+
+    with pytest.raises(SpecificationValidationError) as exc_info:
+        service.update_relationship(
+            data_model_id=DATA_MODEL_ID,
+            actor_user_id=ACTOR_USER_ID,
+            existing_relationship=existing,
+            request=make_relationship_request(
+                relationship_type="ONE_TO_ONE",
+            ),
+        )
+
+    assert any(
+        finding["title"] == "Incompatible foreign key field types"
+        for finding in exc_info.value.findings
+    )
+    assert repository.saved == []
+    service._activity_service.record.assert_not_called()
+
+
 def test_create_relationship_rejects_missing_compatible_foreign_key():
     service, repository, _ = build_foreign_key_service(
         include_foreign_key=False,
@@ -1149,6 +1227,50 @@ def test_delete_relationship_removes_existing_relationship_and_records_activity(
     activity = service._activity_service.record.call_args.kwargs
     assert activity["activity_type"] == "RELATIONSHIP_DELETED"
     assert activity["metadata"] == existing
+
+
+
+def test_delete_relationship_allows_dependent_foreign_key_deletion():
+    service, repository, original_fk = build_foreign_key_service(
+        include_foreign_key=True,
+        include_relationship=True,
+    )
+    existing = deepcopy(repository.specification["relationships"][0])
+
+    # First delete the dependent relationship.
+    result = service.delete_relationship(
+        data_model_id=DATA_MODEL_ID,
+        actor_user_id=ACTOR_USER_ID,
+        relationship=existing,
+    )
+
+    assert result is True
+    assert len(repository.saved) == 1
+    assert repository.saved[-1]["relationships"] == []
+    assert repository.saved[-1]["foreign_keys"] == [original_fk]
+
+    # Then delete the formerly dependent foreign key.
+    deleted_fk = service.delete_foreign_key(
+        data_model_id=DATA_MODEL_ID,
+        actor_user_id=ACTOR_USER_ID,
+        request=ExistingForeignKeyRequest(name=original_fk["name"]),
+    )
+
+    assert deleted_fk == original_fk
+    assert len(repository.saved) == 2
+    assert repository.saved[-1]["relationships"] == []
+    assert repository.saved[-1]["foreign_keys"] == []
+
+    assert service._activity_service.record.call_count == 2
+
+    activity_types = [
+        call.kwargs["activity_type"].name
+        for call in service._activity_service.record.call_args_list
+    ]
+    assert activity_types == [
+        "RELATIONSHIP_DELETED",
+        "FOREIGN_KEY_DELETED",
+    ]
 
 
 def test_delete_relationship_returns_false_for_missing_relationship():

@@ -1803,6 +1803,8 @@ class SpecificationService:
             candidate = deepcopy(specification)
             candidate["relationships"].append(relationship)
 
+            self._validate_candidate_specification(candidate)
+
             self._specification_repository.save(
                 data_model_id=data_model_id,
                 specification=candidate,
@@ -1982,6 +1984,8 @@ class SpecificationService:
                 else relationship
                 for relationship in candidate["relationships"]
             ]
+
+            self._validate_candidate_specification(candidate)
 
             self._specification_repository.save(
                 data_model_id=data_model_id,
