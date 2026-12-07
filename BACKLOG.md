@@ -494,7 +494,7 @@ Validation evidence:
 - No production application code was modified.
 
 ##### MS14: Relationship constraints
-Status: [in progress]
+Status: [done]
 Objective: Verify relationship-level restrictions and consistency.
 
 - [done] **MS14-01**: Create relationship with valid FK and verify acceptance. Expected result: Relationship is accepted.
@@ -502,14 +502,18 @@ Objective: Verify relationship-level restrictions and consistency.
 - [done] **MS14-03**: Edit source participation and enforce the updated rule during generation. Expected result: Generated data follows the updated participation rule.
 - [done] **MS14-04**: Delete relationship and release dependent foreign key. Expected result: The dependent foreign key can subsequently be removed.
 - [done] **MS14-05**: Verify relationship cardinality against generated data. Expected result: Generated ONE_TO_ONE data satisfies cardinality and validation passes.
-- [pending] **MS14-06**: Verify mandatory source participation. Expected result: Missing required source participation is detected.
-- [pending] **MS14-07**: Verify mandatory target participation. Expected result: Missing required target participation is detected.
-- [pending] **MS14-08**: Verify optional participation. Expected result: Missing optional participation is not treated as a mandatory failure.
+- [done] **MS14-06**: Verify mandatory source participation. Expected result: Infeasible population allocation is rejected when mandatory source participation cannot be satisfied.
+- [done] **MS14-07**: Verify mandatory target participation. Expected result: Every Child has a valid Parent reference in generated data.
+- [done] **MS14-08**: Verify optional source participation. Expected result: Parents without Children are accepted while mandatory Child-to-Parent references remain valid.
 
 Validation evidence:
-- MS14 Playwright E2E: 5/5 relationship constraint scenarios passed.
-- Passing scenarios: MS14-01, MS14-02, MS14-03, MS14-04 and MS14-05.
+- MS14 Playwright E2E: 8/8 relationship constraint scenarios passed.
+- Full execution: 9/9 passed, including local authentication setup.
 - MS14-05 verified ONE_TO_ONE cardinality against generated Parent and Child artifacts and validation evidence.
+- MS14-06 verified rejection of an infeasible population target of 23 against a minimum required population of 24.
+- MS14-07 verified mandatory Child-to-Parent references, including null and dangling reference checks.
+- MS14-08 verified that at least 12 Parents can have no Children while all Child references remain valid.
+- Generated datasets, persisted relationship validation evidence and population allocation outcomes were verified through the Playwright E2E workflow.
 
 ##### MS15: Field constraints
 Status: [pending]
