@@ -23,6 +23,15 @@ interface Scenario {
   modelName: string;
 }
 
+interface RelationshipSpecificationOptions {
+  childFirst?: boolean;
+  parentPopulationCount?: number;
+  childPopulationCount?: number;
+  parentPopulationScaling?: 'FIXED' | 'SCALABLE';
+  childPopulationScaling?: 'FIXED' | 'SCALABLE';
+  sourceParticipation?: 'OPTIONAL' | 'MANDATORY';
+}
+
 interface GenerationJob {
   data_model_id: string;
   job_id: string;
@@ -77,20 +86,29 @@ function generationUrl(modelId: string): string {
 async function getApiAuthorizationHeaders(
   page: Page,
 ): Promise<Record<string, string>> {
-  const session = await page.evaluate(() => {
-    const stored = localStorage.getItem('forge.auth.session');
-    if (!stored) return null;
+  const storageState = await page.context().storageState();
 
-    try {
-      const parsed = JSON.parse(stored);
-      return {
-        accessToken: parsed.accessToken,
-        tokenType: parsed.tokenType,
-      };
-    } catch {
-      return null;
-    }
-  });
+  const matchingEntries = storageState.origins.flatMap(
+    (origin) => origin.localStorage.filter(
+      (entry) => entry.name === 'forge.auth.session',
+    ),
+  );
+
+  expect(
+    matchingEntries,
+    'Browser context should contain exactly one FORGE authentication session',
+  ).toHaveLength(1);
+
+  let session: {
+    accessToken?: string;
+    tokenType?: string;
+  } | null = null;
+
+  try {
+    session = JSON.parse(matchingEntries[0].value);
+  } catch {
+    session = null;
+  }
 
   expect(
     session?.accessToken,
@@ -229,6 +247,7 @@ async function importRelationshipSpecification(
   modelId: string,
   childForeignKeyType: string = 'IDENTIFIER',
   expectReplacementToBeBlocked: boolean = false,
+  options: RelationshipSpecificationOptions = {},
 ): Promise<void> {
   await page.getByRole('button', {
     name: /CSV Specification/,
@@ -244,10 +263,23 @@ async function importRelationshipSpecification(
     exact: true,
   }).click();
 
+  const parentEntityRow =
+    `${PARENT_ENTITY},MS14 parent entity,` +
+    `${options.parentPopulationCount ?? TARGET_ROWS},` +
+    `${options.parentPopulationScaling ?? 'FIXED'}`;
+
+  const childEntityRow =
+    `${CHILD_ENTITY},MS14 child entity,` +
+    `${options.childPopulationCount ?? TARGET_ROWS},` +
+    `${options.childPopulationScaling ?? 'FIXED'}`;
+
+  const entityRows = options.childFirst
+    ? [childEntityRow, parentEntityRow]
+    : [parentEntityRow, childEntityRow];
+
   await page.locator('#csv-section-input').fill([
     'entity,description,population_count,population_scaling',
-    `${PARENT_ENTITY},MS14 parent entity,${TARGET_ROWS},FIXED`,
-    `${CHILD_ENTITY},MS14 child entity,${TARGET_ROWS},FIXED`,
+    ...entityRows,
   ].join('\n'));
 
   // Fields and keys
@@ -361,7 +393,7 @@ async function importRelationshipSpecification(
 
   await page.locator('#csv-section-input').fill([
     'source_entity,target_entity,type,source_participation,target_participation',
-    `${PARENT_ENTITY},${CHILD_ENTITY},ONE_TO_MANY,OPTIONAL,MANDATORY`,
+    `${PARENT_ENTITY},${CHILD_ENTITY},ONE_TO_MANY,${options.sourceParticipation ?? 'OPTIONAL'},MANDATORY`,
   ].join('\n'));
 
   // No additional business constraints in this scenario.
@@ -439,7 +471,11 @@ async function importRelationshipSpecification(
   );
 }
 
-async function prepareScenario(browser: Browser): Promise<void> {
+async function prepareScenario(
+  browser: Browser,
+  mandatorySourceParticipationScenario: boolean = false,
+  optionalParentCoverageScenario: boolean = false,
+): Promise<void> {
   setupContext = await browser.newContext({
     baseURL: environment.frontendBaseURL,
     storageState: environment.authStatePath,
@@ -450,7 +486,29 @@ async function prepareScenario(browser: Browser): Promise<void> {
   const model = await createScenarioModel(page);
   createdModelName = model.modelName;
 
-  await importRelationshipSpecification(page, model.modelId);
+  await importRelationshipSpecification(
+    page,
+    model.modelId,
+    'IDENTIFIER',
+    false,
+    mandatorySourceParticipationScenario
+      ? {
+          childFirst: true,
+          parentPopulationCount: TARGET_ROWS,
+          parentPopulationScaling: 'FIXED',
+          childPopulationCount: TARGET_ROWS,
+          childPopulationScaling: 'SCALABLE',
+          sourceParticipation: 'MANDATORY',
+        }
+      : optionalParentCoverageScenario
+        ? {
+            parentPopulationCount: TARGET_ROWS * 2,
+            parentPopulationScaling: 'FIXED',
+            childPopulationCount: TARGET_ROWS,
+            childPopulationScaling: 'FIXED',
+          }
+        : {},
+  );
 
   await page.getByRole('button', {
     name: 'Continue to Validation',
@@ -485,15 +543,17 @@ async function prepareScenario(browser: Browser): Promise<void> {
 
   await expect(page.locator('#population-target')).toBeVisible();
 
-  await page.getByRole('button', {
-    name: 'Review & Accept Plan',
-    exact: true,
-  }).click();
+  if (!mandatorySourceParticipationScenario) {
+    await page.getByRole('button', {
+      name: 'Review & Accept Plan',
+      exact: true,
+    }).click();
 
-  await expect(page).toHaveURL(
-    new RegExp(`/workspace/${model.modelId}/data-model/generate$`),
-    { timeout: 60_000 },
-  );
+    await expect(page).toHaveURL(
+      new RegExp(`/workspace/${model.modelId}/data-model/generate$`),
+      { timeout: 60_000 },
+    );
+  }
 
   scenario = model;
 }
@@ -587,12 +647,21 @@ async function attachEvidence(
 test.describe('MS14 - Relationship constraints', () => {
   test.describe.configure({ timeout: 600_000 });
 
-  test.beforeEach(async ({ browser }) => {
+  test.beforeEach(async ({ browser }, testInfo) => {
     scenario = undefined;
     createdModelName = undefined;
     setupContext = undefined;
 
-    await prepareScenario(browser);
+    const mandatorySourceParticipationScenario =
+      testInfo.title.includes('MS14-06');
+    const optionalParentCoverageScenario =
+      testInfo.title.includes('MS14-08');
+
+    await prepareScenario(
+      browser,
+      mandatorySourceParticipationScenario,
+      optionalParentCoverageScenario,
+    );
   });
 
   test.afterEach(async () => {
@@ -915,7 +984,7 @@ test.describe('MS14 - Relationship constraints', () => {
 
     await attachEvidence(
       testInfo,
-      'ms14-07-edited-source-participation-evidence.json',
+      'ms14-03-edited-source-participation-evidence.json',
       {
         model_id: current.modelId,
         job_id: jobId,
@@ -1623,5 +1692,407 @@ test.describe('MS14 - Relationship constraints', () => {
       'ONE_TO_ONE',
     );
   });
+
+
+  test(
+    'MS14-07: Verify mandatory target participation against generated data',
+    async ({ page }, testInfo) => {
+      const current = requireScenario();
+
+      // Generate through the actual UI workflow.
+      await page.goto(generationUrl(current.modelId));
+      await page.getByRole('button', {
+        name: 'Start Generation',
+        exact: true,
+      }).click();
+
+      await expect(
+        page.getByText('Generation completed', {
+          exact: true,
+        }),
+      ).toBeVisible({ timeout: 240_000 });
+
+      const match = page.url().match(
+        /\/data-model\/generate\/([^/]+)$/,
+      );
+      expect(
+        match,
+        'Expected job ID after generation',
+      ).not.toBeNull();
+
+      const jobId = match![1];
+      const job = await getGenerationJob(
+        page,
+        current.modelId,
+        jobId,
+      );
+
+      expect(job.status).toBe('COMPLETED');
+      expect(job.total_target_rows).toBe(TARGET_ROWS * 2);
+      expect(job.total_generated_rows).toBe(TARGET_ROWS * 2);
+
+      // Verify persisted relationship validation evidence.
+      const ruleResults = job.validation?.evidence?.rule_results ?? [];
+      const relationshipRules = ruleResults.filter(
+        (rule) => rule.category === 'RELATIONSHIP_CARDINALITY',
+      );
+
+      expect(relationshipRules).toHaveLength(1);
+      const relationshipRule = relationshipRules[0];
+
+      expect(relationshipRule.status).toBe('PASSED');
+      expect(relationshipRule.evaluated).not.toBe(false);
+      expect(relationshipRule.details?.['target_participation']).toBe(
+        'MANDATORY',
+      );
+      expect(
+        relationshipRule.details?.['child_null_count'],
+      ).toBe(0);
+
+      expect(
+        relationshipRule.details?.['dangling_reference_count'],
+      ).toBe(0);
+
+      // Verify the actual generated Parent and Child datasets.
+      const parentData = await getGeneratedArtifact(
+        page,
+        current.modelId,
+        jobId,
+        PARENT_ENTITY,
+      );
+      const childData = await getGeneratedArtifact(
+        page,
+        current.modelId,
+        jobId,
+        CHILD_ENTITY,
+      );
+
+      expect(parentData.rows).toHaveLength(TARGET_ROWS);
+      expect(childData.rows).toHaveLength(TARGET_ROWS);
+
+      const parentKeys = parentData.rows.map(
+        (row) => row[PARENT_FIELD],
+      );
+      const validParentKeys = parentKeys.filter(
+        (key): key is string =>
+          typeof key === 'string' && key !== '',
+      );
+
+      expect(validParentKeys).toHaveLength(TARGET_ROWS);
+      expect(new Set(validParentKeys).size).toBe(TARGET_ROWS);
+
+      const childReferences = childData.rows.map(
+        (row) => row[CHILD_FK_FIELD],
+      );
+      const validChildReferences = childReferences.filter(
+        (reference): reference is string =>
+          typeof reference === 'string' && reference !== '',
+      );
+
+      expect(
+        validChildReferences,
+        'Every Child must reference a Parent',
+      ).toHaveLength(TARGET_ROWS);
+
+      const parentKeySet = new Set(validParentKeys);
+
+      for (const reference of validChildReferences) {
+        expect(
+          parentKeySet.has(reference),
+          `Child references unknown Parent key: ${reference}`,
+        ).toBe(true);
+      }
+
+      // Source participation is OPTIONAL, so unreferenced Parents are valid.
+      const referencedParentKeys = new Set(validChildReferences);
+      const parentsWithoutChildren = validParentKeys.filter(
+        (key) => !referencedParentKeys.has(key),
+      );
+
+      await attachEvidence(
+        testInfo,
+        'ms14-07-mandatory-target-participation-evidence.json',
+        {
+          model_id: current.modelId,
+          job_id: jobId,
+          relationship: {
+            source_entity: PARENT_ENTITY,
+            target_entity: CHILD_ENTITY,
+            type: 'ONE_TO_MANY',
+            source_participation: 'OPTIONAL',
+            target_participation: 'MANDATORY',
+          },
+          populations: {
+            parent_rows: parentData.total_rows,
+            child_rows: childData.total_rows,
+          },
+          coverage: {
+            distinct_parent_keys: new Set(validParentKeys).size,
+            distinct_referenced_parent_keys: referencedParentKeys.size,
+            parents_without_children: parentsWithoutChildren.length,
+            child_rows_without_parent_reference: childReferences.filter(
+              (reference) =>
+                reference === null ||
+                reference === undefined ||
+                reference === '',
+            ).length,
+          },
+          relationship_rule: relationshipRule,
+          generation_status: job.status,
+        },
+      );
+    },
+  );
+
+  test(
+    'MS14-08: Allow optional participation when Parents have no Children',
+    async ({ page }, testInfo) => {
+      const current = requireScenario();
+
+      await page.goto(generationUrl(current.modelId));
+
+      await page.getByRole('button', {
+        name: 'Start Generation',
+        exact: true,
+      }).click();
+
+      await expect(
+        page.getByText('Generation completed', { exact: true }),
+      ).toBeVisible({ timeout: 240_000 });
+
+      const match = page.url().match(
+        /\/data-model\/generate\/([^/]+)$/,
+      );
+      expect(match, 'Expected job ID after generation').not.toBeNull();
+
+      const jobId = match![1];
+      const job = await getGenerationJob(page, current.modelId, jobId);
+
+      expect(job.status).toBe('COMPLETED');
+      expect(job.total_target_rows).toBe(TARGET_ROWS * 3);
+      expect(job.total_generated_rows).toBe(TARGET_ROWS * 3);
+
+      const ruleResults = job.validation?.evidence?.rule_results ?? [];
+      const relationshipRules = ruleResults.filter(
+        (rule) => rule.category === 'RELATIONSHIP_CARDINALITY',
+      );
+
+      expect(relationshipRules).toHaveLength(1);
+
+      const relationshipRule = relationshipRules[0];
+      expect(relationshipRule.status).toBe('PASSED');
+      expect(relationshipRule.evaluated).not.toBe(false);
+      expect(relationshipRule.details?.['source_participation']).toBe(
+        'OPTIONAL',
+      );
+      expect(relationshipRule.details?.['target_participation']).toBe(
+        'MANDATORY',
+      );
+      expect(
+        relationshipRule.details?.['parents_without_children'],
+      ).toBeGreaterThanOrEqual(TARGET_ROWS);
+
+      const parentData = await getGeneratedArtifact(
+        page, current.modelId, jobId, PARENT_ENTITY,
+      );
+      const childData = await getGeneratedArtifact(
+        page, current.modelId, jobId, CHILD_ENTITY,
+      );
+
+      expect(parentData.rows).toHaveLength(TARGET_ROWS * 2);
+      expect(childData.rows).toHaveLength(TARGET_ROWS);
+
+      const parentKeys = parentData.rows
+        .map((row) => row[PARENT_FIELD])
+        .filter(
+          (key): key is string =>
+            typeof key === 'string' && key !== '',
+        );
+
+      expect(parentKeys).toHaveLength(TARGET_ROWS * 2);
+      expect(new Set(parentKeys).size).toBe(TARGET_ROWS * 2);
+
+      const parentKeySet = new Set(parentKeys);
+      const childReferences = childData.rows.map(
+        (row) => row[CHILD_FK_FIELD],
+      );
+
+      const validChildReferences = childReferences.filter(
+        (reference): reference is string =>
+          typeof reference === 'string' && reference !== '',
+      );
+
+      expect(
+        validChildReferences,
+        'Every Child must reference a Parent',
+      ).toHaveLength(TARGET_ROWS);
+
+      for (const reference of validChildReferences) {
+        expect(parentKeySet.has(reference)).toBe(true);
+      }
+
+      const referencedParentKeys = new Set(validChildReferences);
+      const parentsWithoutChildren = parentKeys.filter(
+        (key) => !referencedParentKeys.has(key),
+      );
+
+      expect(parentsWithoutChildren.length).toBeGreaterThanOrEqual(
+        TARGET_ROWS,
+      );
+
+      await attachEvidence(
+        testInfo,
+        'ms14-08-optional-participation-evidence.json',
+        {
+          model_id: current.modelId,
+          job_id: jobId,
+          relationship: {
+            source_entity: PARENT_ENTITY,
+            target_entity: CHILD_ENTITY,
+            type: 'ONE_TO_MANY',
+            source_participation: 'OPTIONAL',
+            target_participation: 'MANDATORY',
+          },
+          populations: {
+            parent_rows: parentData.total_rows,
+            child_rows: childData.total_rows,
+          },
+          coverage: {
+            distinct_parent_keys: parentKeySet.size,
+            distinct_referenced_parent_keys: referencedParentKeys.size,
+            parents_without_children: parentsWithoutChildren.length,
+          },
+          relationship_rule: relationshipRule,
+          generation_status: job.status,
+        },
+      );
+    },
+  );
+
+  test(
+    'MS14-06: Reject allocation that cannot satisfy mandatory source participation',
+    async ({ page }, testInfo) => {
+      const current = requireScenario();
+
+      await page.goto(
+        `/workspace/${current.modelId}/data-model/population`,
+      );
+
+      await expect(page).toHaveURL(
+        new RegExp(
+          `/workspace/${current.modelId}/data-model/population$`,
+        ),
+      );
+
+      await expect(
+        page.getByRole('heading', {
+          name: 'Population Plan',
+          exact: true,
+        }),
+      ).toBeVisible();
+
+      const targetInput = page.locator('#population-target');
+      await expect(targetInput).toBeVisible();
+
+      // Child is first in the imported specification and is SCALABLE.
+      // Parent is FIXED at 12. Mandatory source participation requires
+      // at least 12 Child rows, making the minimum combined total 24.
+      await targetInput.fill('23');
+
+      await page.locator('.population-target-button').click();
+
+      const candidateHeading = page.locator(
+        '.candidate-decision-header strong',
+      );
+
+      await expect(candidateHeading).toBeVisible({
+        timeout: 60_000,
+      });
+
+      await expect(candidateHeading).toHaveText(
+        'Target cannot be achieved with this driver',
+      );
+
+      const candidateStatus = page.locator(
+        '.candidate-decision-status',
+      );
+
+      await expect(candidateStatus).toHaveText('INFEASIBLE');
+
+      const candidateReason = page.locator(
+        '.candidate-decision-reason',
+      ).first();
+
+      await expect(candidateReason).toBeVisible();
+
+      const expectedReason =
+        'Target 23 is below the minimum required population of 24.';
+
+      await expect(candidateReason).toContainText(expectedReason);
+
+      // Confirm the intended entity was selected as the population driver.
+      const candidateCard = page.locator(
+        '.candidate-decision-card',
+      );
+
+      await expect(candidateCard).toContainText(CHILD_ENTITY);
+      await expect(candidateCard).toContainText('23');
+
+      await attachEvidence(
+        testInfo,
+        'ms14-06-mandatory-source-participation-evidence.json',
+        {
+          model_id: current.modelId,
+          relationship: {
+            source_entity: PARENT_ENTITY,
+            target_entity: CHILD_ENTITY,
+            type: 'ONE_TO_MANY',
+            source_participation: 'MANDATORY',
+            target_participation: 'MANDATORY',
+          },
+          populations: {
+            parent: {
+              entity: PARENT_ENTITY,
+              count: TARGET_ROWS,
+              scaling: 'FIXED',
+            },
+            child: {
+              entity: CHILD_ENTITY,
+              baseline_count: TARGET_ROWS,
+              scaling: 'SCALABLE',
+              minimum_required: TARGET_ROWS,
+            },
+          },
+          allocation: {
+            requested_target: 23,
+            selected_driver: CHILD_ENTITY,
+            minimum_required_total: 24,
+            status: 'INFEASIBLE',
+            reason: expectedReason,
+          },
+          generation_blocked: true,
+        },
+      );
+
+      // An infeasible candidate must not be accepted into generation.
+      await page.getByRole('button', {
+        name: 'Review & Accept Plan',
+        exact: true,
+      }).click();
+
+      await expect(page).toHaveURL(
+        new RegExp(
+          `/workspace/${current.modelId}/data-model/population$`,
+        ),
+      );
+
+      await expect(
+        page.getByRole('heading', {
+          name: 'Population Plan',
+          exact: true,
+        }),
+      ).toBeVisible();
+    },
+  );
 
 });
