@@ -1,6 +1,8 @@
 {
   "allowed_domains": [
-    "collins.com"
+    "collins.com",
+    "prattwhitney.com",
+    "rtx.com"
   ],
   "development_token": {
     "algorithm": "HS256",
