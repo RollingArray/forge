@@ -1266,7 +1266,6 @@ class GenerationExecutor:
                             group.child_entity == entity_name
                             and group.resolution_status == "MAPPED"
                             and group.relationship_type.upper() == "ONE_TO_ONE"
-                            and group.child_participation.upper() == "MANDATORY"
                         )
                     ],
                     chunk_size=chunk_size,

@@ -2,7 +2,15 @@ from __future__ import annotations
 
 import csv
 import hashlib
+from contextlib import contextmanager
+from copy import deepcopy
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
 import pytest
+
+from app.models.specification_relationship_model import CreateRelationshipRequest
+from app.services.specification_service import SpecificationService
 
 from app.constants.generation import GENERATION_ALGORITHM_VERSION
 from pathlib import Path
@@ -1104,6 +1112,10 @@ def _run_foreign_key_nullability_case(
     parent_rows: list[dict[str, str | None]],
     child_rows: list[dict[str, str | None]],
     child_participation: str,
+    relationship_type: str = "MANY_TO_ONE",
+    source_participation: str | None = None,
+    target_participation: str = "OPTIONAL",
+    reverse_relationship: bool = False,
 ):
     job_id = "JOB-FK-NULLABILITY"
 
@@ -1143,17 +1155,43 @@ def _run_foreign_key_nullability_case(
         ],
         "relationships": [
             {
-                "source": {
-                    "entity": "CHILD",
-                    "fields": child_reference_fields,
-                },
-                "target": {
-                    "entity": "PARENT",
-                    "fields": parent_fields,
-                },
-                "type": "MANY_TO_ONE",
-                "source_participation": child_participation,
-                "target_participation": "OPTIONAL",
+                "source": (
+                    {
+                        "entity": "PARENT",
+                        "fields": parent_fields,
+                    }
+                    if reverse_relationship
+                    else {
+                        "entity": "CHILD",
+                        "fields": child_reference_fields,
+                    }
+                ),
+                "target": (
+                    {
+                        "entity": "CHILD",
+                        "fields": child_reference_fields,
+                    }
+                    if reverse_relationship
+                    else {
+                        "entity": "PARENT",
+                        "fields": parent_fields,
+                    }
+                ),
+                "type": relationship_type,
+                "source_participation": (
+                    source_participation
+                    if source_participation is not None
+                    else (
+                        "OPTIONAL"
+                        if reverse_relationship
+                        else child_participation
+                    )
+                ),
+                "target_participation": (
+                    target_participation
+                    if not reverse_relationship
+                    else child_participation
+                ),
             },
         ],
     }
@@ -1185,6 +1223,157 @@ def _run_foreign_key_nullability_case(
     )
 
 
+
+def test_service_updated_relationship_participation_is_enforced_by_validator(
+    tmp_path: Path,
+) -> None:
+    class Repository:
+        def __init__(self, specification):
+            self.specification = deepcopy(specification)
+            self.saved = []
+
+        @contextmanager
+        def transaction(self, data_model_id):
+            yield
+
+        def get_or_create(self, **kwargs):
+            return deepcopy(self.specification)
+
+        def save(self, *, data_model_id, specification):
+            self.specification = deepcopy(specification)
+            self.saved.append(deepcopy(specification))
+
+    specification = {
+        "name": "Relationship Participation Integration",
+        "version": "1.0",
+        "entities": [
+            {
+                "name": "CUSTOMER",
+                "population": {"count": 2},
+                "fields": [{"name": "CUSTOMER_ID", "type": "INTEGER"}],
+                "identity": {"fields": ["CUSTOMER_ID"]},
+            },
+            {
+                "name": "ORDER",
+                "population": {"count": 1},
+                "fields": [
+                    {"name": "ORDER_ID", "type": "INTEGER"},
+                    {"name": "CUSTOMER_ID", "type": "INTEGER"},
+                ],
+                "identity": {"fields": ["ORDER_ID"]},
+            },
+        ],
+        "foreign_keys": [
+            {
+                "name": "FK_ORDER_CUSTOMER",
+                "source": {
+                    "entity": "ORDER",
+                    "fields": ["CUSTOMER_ID"],
+                },
+                "target": {
+                    "entity": "CUSTOMER",
+                    "fields": ["CUSTOMER_ID"],
+                },
+            },
+        ],
+        "relationships": [
+            {
+                "source": {
+                    "entity": "CUSTOMER",
+                    "fields": ["CUSTOMER_ID"],
+                },
+                "target": {
+                    "entity": "ORDER",
+                    "fields": ["CUSTOMER_ID"],
+                },
+                "type": "ONE_TO_MANY",
+                "source_participation": "MANDATORY",
+                "target_participation": "OPTIONAL",
+            },
+        ],
+    }
+
+    repository = Repository(specification)
+    validation_service = MagicMock()
+    validation_service.validate.return_value = {
+        "can_continue": True,
+    }
+
+    service = SpecificationService(
+        data_model_repository=MagicMock(),
+        specification_repository=repository,
+        activity_service=MagicMock(),
+        specification_validation_service=validation_service,
+    )
+
+    existing_relationship = deepcopy(specification["relationships"][0])
+
+    updated_relationship = service.update_relationship(
+        data_model_id="TEST-MODEL",
+        actor_user_id="TEST-USER",
+        existing_relationship=existing_relationship,
+        request=CreateRelationshipRequest.model_validate({
+            "source_entity": "CUSTOMER",
+            "target_entity": "ORDER",
+            "type": "ONE_TO_MANY",
+            "source_participation": "MANDATORY",
+            "target_participation": "MANDATORY",
+        }),
+    )
+
+    assert updated_relationship is not None
+    assert updated_relationship["target_participation"] == "MANDATORY"
+    assert len(repository.saved) == 1
+
+    saved_specification = repository.saved[0]
+    assert saved_specification["relationships"] == [updated_relationship]
+
+    job_id = "JOB-UPDATED-RELATIONSHIP-PARTICIPATION"
+
+    _write_chunk(
+        root=tmp_path,
+        job_id=job_id,
+        entity_name="CUSTOMER",
+        chunk_number=1,
+        rows=[
+            {"CUSTOMER_ID": "1"},
+            {"CUSTOMER_ID": "2"},
+        ],
+    )
+    _write_chunk(
+        root=tmp_path,
+        job_id=job_id,
+        entity_name="ORDER",
+        chunk_number=1,
+        rows=[
+            {"ORDER_ID": "101", "CUSTOMER_ID": "1"},
+        ],
+    )
+
+    _commit_chunks(
+        root=tmp_path,
+        job_id=job_id,
+        specification=saved_specification,
+    )
+
+    result = _validator(tmp_path).validate(
+        specification=saved_specification,
+        data_model_id="TEST-MODEL",
+        job_id=job_id,
+    )
+
+    relationship_rule = _relationship_rule(result)
+
+    assert not result.valid
+    assert relationship_rule["status"] == "FAILED"
+    assert relationship_rule["evaluated"] is True
+    assert relationship_rule["details"]["target_participation"] == "MANDATORY"
+    assert relationship_rule["details"]["parents_without_children"] == 1
+    assert any(
+        "Mandatory parent-side participation" in error
+        for error in result.errors
+    )
+
 def test_validation_accepts_null_optional_single_column_foreign_key(
     tmp_path: Path,
 ) -> None:
@@ -1200,9 +1389,19 @@ def test_validation_accepts_null_optional_single_column_foreign_key(
     assert result.valid
     assert result.errors == []
 
+    relationship_rule = _relationship_rule(result)
+    assert relationship_rule["status"] == "PASSED"
+    assert relationship_rule["details"]["child_null_count"] == 1
 
+
+@pytest.mark.parametrize(
+    "reverse_relationship",
+    [False, True],
+    ids=["forward-fk-direction", "reverse-fk-direction"],
+)
 def test_validation_rejects_null_mandatory_single_column_foreign_key(
     tmp_path: Path,
+    reverse_relationship: bool,
 ) -> None:
     result = _run_foreign_key_nullability_case(
         tmp_path=tmp_path,
@@ -1211,6 +1410,14 @@ def test_validation_rejects_null_mandatory_single_column_foreign_key(
         parent_rows=[{"PARENT_ID": "1"}],
         child_rows=[{"ID": "101", "PARENT_REF": None}],
         child_participation="MANDATORY",
+        source_participation=(
+            "OPTIONAL" if reverse_relationship else "MANDATORY"
+        ),
+        target_participation="MANDATORY" if reverse_relationship else "OPTIONAL",
+        reverse_relationship=reverse_relationship,
+        relationship_type=(
+            "ONE_TO_MANY" if reverse_relationship else "MANY_TO_ONE"
+        ),
     )
 
     assert not result.valid
@@ -1218,6 +1425,14 @@ def test_validation_rejects_null_mandatory_single_column_foreign_key(
         "null or blank reference despite MANDATORY child participation"
         in error
         for error in result.errors
+    )
+
+    relationship_rule = _relationship_rule(result)
+    assert relationship_rule["status"] == "FAILED"
+    assert relationship_rule["details"]["child_null_count"] == 1
+    assert any(
+        "Mandatory child-side participation" in reason
+        for reason in relationship_rule["details"]["reasons"]
     )
 
 
@@ -1780,3 +1995,183 @@ def test_validation_detects_duplicate_composite_identity(
 
     assert len(duplicate_errors) == 1
     assert "('T1', 'O1')" in duplicate_errors[0]
+
+
+def _relationship_rule(result):
+    return next(
+        rule
+        for rule in result.evidence.rule_results
+        if rule["category"] == "RELATIONSHIP_CARDINALITY"
+    )
+
+
+@pytest.mark.parametrize(
+    "reverse_relationship",
+    [False, True],
+    ids=["forward-fk-direction", "reverse-fk-direction"],
+)
+def test_validation_rejects_parent_without_child_for_mandatory_parent_participation(
+    tmp_path: Path,
+    reverse_relationship: bool,
+) -> None:
+    result = _run_foreign_key_nullability_case(
+        tmp_path=tmp_path,
+        parent_fields=["PARENT_ID"],
+        child_reference_fields=["PARENT_REF"],
+        parent_rows=[
+            {"PARENT_ID": "1"},
+            {"PARENT_ID": "2"},
+        ],
+        child_rows=[
+            {"ID": "101", "PARENT_REF": "1"},
+        ],
+        child_participation="OPTIONAL",
+        source_participation=(
+            "MANDATORY" if reverse_relationship else "OPTIONAL"
+        ),
+        target_participation="MANDATORY",
+        reverse_relationship=reverse_relationship,
+        relationship_type=(
+            "ONE_TO_MANY" if reverse_relationship else "MANY_TO_ONE"
+        ),
+    )
+
+    rule = _relationship_rule(result)
+
+    assert not result.valid
+    assert rule["status"] == "FAILED"
+    assert rule["details"]["parents_without_children"] == 1
+    assert any(
+        "Mandatory parent-side participation" in reason
+        for reason in rule["details"]["reasons"]
+    )
+    assert any(
+        "Mandatory parent-side participation" in error
+        for error in result.errors
+    )
+
+
+
+def test_validation_enforces_updated_mandatory_parent_participation(
+    tmp_path: Path,
+) -> None:
+    # Begin with an optional relationship.
+    updated_relationship = {
+        "source": {"entity": "CHILD", "fields": ["PARENT_REF"]},
+        "target": {"entity": "PARENT", "fields": ["PARENT_ID"]},
+        "type": "MANY_TO_ONE",
+        "source_participation": "OPTIONAL",
+        "target_participation": "OPTIONAL",
+    }
+
+    # Simulate the persisted participation edit.
+    updated_relationship["target_participation"] = "MANDATORY"
+
+    result = _run_foreign_key_nullability_case(
+        tmp_path=tmp_path,
+        parent_fields=["PARENT_ID"],
+        child_reference_fields=["PARENT_REF"],
+        parent_rows=[
+            {"PARENT_ID": "1"},
+            {"PARENT_ID": "2"},
+        ],
+        child_rows=[
+            {"ID": "101", "PARENT_REF": "1"},
+        ],
+        child_participation="OPTIONAL",
+        target_participation=updated_relationship["target_participation"],
+        relationship_type=updated_relationship["type"],
+    )
+
+    rule = _relationship_rule(result)
+
+    assert not result.valid
+    assert rule["status"] == "FAILED"
+    assert rule["details"]["parents_without_children"] == 1
+    assert any(
+        "Mandatory parent-side participation" in reason
+        for reason in rule["details"]["reasons"]
+    )
+
+
+def test_validation_accepts_unreferenced_parent_with_optional_parent_participation(
+    tmp_path: Path,
+) -> None:
+    result = _run_foreign_key_nullability_case(
+        tmp_path=tmp_path,
+        parent_fields=["PARENT_ID"],
+        child_reference_fields=["PARENT_REF"],
+        parent_rows=[
+            {"PARENT_ID": "1"},
+            {"PARENT_ID": "2"},
+        ],
+        child_rows=[
+            {"ID": "101", "PARENT_REF": "1"},
+        ],
+        child_participation="OPTIONAL",
+        target_participation="OPTIONAL",
+    )
+
+    rule = _relationship_rule(result)
+
+    assert result.valid
+    assert rule["status"] == "PASSED"
+    assert rule["details"]["parents_without_children"] == 1
+    assert rule["details"]["dangling_reference_count"] == 0
+
+
+def test_validation_rejects_duplicate_child_references_for_one_to_one_relationship(
+    tmp_path: Path,
+) -> None:
+    result = _run_foreign_key_nullability_case(
+        tmp_path=tmp_path,
+        parent_fields=["PARENT_ID"],
+        child_reference_fields=["PARENT_REF"],
+        parent_rows=[
+            {"PARENT_ID": "1"},
+            {"PARENT_ID": "2"},
+        ],
+        child_rows=[
+            {"ID": "101", "PARENT_REF": "1"},
+            {"ID": "102", "PARENT_REF": "1"},
+        ],
+        child_participation="OPTIONAL",
+        relationship_type="ONE_TO_ONE",
+    )
+
+    rule = _relationship_rule(result)
+
+    assert not result.valid
+    assert rule["status"] == "FAILED"
+    assert rule["details"]["duplicate_child_reference_rows"] == 1
+    assert any(
+        "ONE_TO_ONE cardinality is violated" in reason
+        for reason in rule["details"]["reasons"]
+    )
+
+
+def test_validation_rejects_dangling_child_reference(
+    tmp_path: Path,
+) -> None:
+    result = _run_foreign_key_nullability_case(
+        tmp_path=tmp_path,
+        parent_fields=["PARENT_ID"],
+        child_reference_fields=["PARENT_REF"],
+        parent_rows=[
+            {"PARENT_ID": "1"},
+        ],
+        child_rows=[
+            {"ID": "101", "PARENT_REF": "999"},
+        ],
+        child_participation="OPTIONAL",
+    )
+
+    rule = _relationship_rule(result)
+
+    assert not result.valid
+    assert rule["status"] == "FAILED"
+    assert rule["details"]["dangling_reference_count"] == 1
+    assert any(
+        "child references do not match a parent endpoint" in reason
+        for reason in rule["details"]["reasons"]
+    )

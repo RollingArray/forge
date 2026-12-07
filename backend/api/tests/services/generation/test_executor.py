@@ -1907,7 +1907,7 @@ def test_executor_enforces_one_to_one_with_optional_parent_participation(
                 "source": {"entity": "CHILD", "fields": ["PARENT_ID"]},
                 "target": {"entity": "PARENT", "fields": ["PARENT_ID"]},
                 "type": "ONE_TO_ONE",
-                "source_participation": "MANDATORY",
+                "source_participation": "OPTIONAL",
                 "target_participation": "OPTIONAL",
             },
         ],
@@ -1927,7 +1927,7 @@ def test_executor_enforces_one_to_one_with_optional_parent_participation(
     assert len(mapped_groups) == 1
     assert mapped_groups[0].child_entity == "CHILD"
     assert mapped_groups[0].parent_entity == "PARENT"
-    assert mapped_groups[0].child_participation.upper() == "MANDATORY"
+    assert mapped_groups[0].child_participation.upper() == "OPTIONAL"
     assert mapped_groups[0].parent_participation.upper() == "OPTIONAL"
 
     data_model_id = "ONE-TO-ONE-OPTIONAL-PARENT-TEST"
