@@ -1367,4 +1367,261 @@ test.describe('MS14 - Relationship constraints', () => {
     await expect(relationshipTable).toContainText(CHILD_ENTITY);
     await expect(relationshipTable).toContainText('ONE_TO_MANY');
   });
+
+  test('MS14-05: Verify ONE_TO_ONE cardinality against generated data', async ({
+    page,
+  }, testInfo) => {
+    const current = requireScenario();
+
+    // Open Parent and its relationship inspector.
+    await page.goto(`/workspace/${current.modelId}/model-studio`);
+
+    const parentNode = page
+      .locator('app-model-studio-entity-node')
+      .filter({ hasText: PARENT_ENTITY });
+
+    await expect(parentNode).toHaveCount(1);
+    await parentNode.click();
+
+    const inspector = page.locator(
+      'app-model-studio-entity-inspector',
+    );
+
+    await inspector.getByRole('button', {
+      name: 'Foreign Keys',
+      exact: true,
+    }).click();
+
+    await inspector.getByRole('button', {
+      name: /Relationships/,
+    }).click();
+
+    const relationshipInspector = inspector.locator(
+      'app-inspector-relationships',
+    );
+
+    const relationshipRow = relationshipInspector.locator(
+      'app-inspector-row',
+    );
+
+    await expect(relationshipRow).toHaveCount(1);
+
+    // Change the relationship from ONE_TO_MANY to ONE_TO_ONE.
+    await relationshipRow.locator(
+      'button.inspector-row-edit',
+    ).click();
+
+    const dialog = page.getByRole('dialog', {
+      name: 'Edit Relationship',
+      exact: true,
+    });
+
+    await expect(dialog).toBeVisible();
+
+    const oneToOneOption = dialog.locator(
+      'button.relationship-option',
+    ).filter({
+      hasText: 'One-to-One',
+    });
+
+    await expect(oneToOneOption).toBeVisible();
+    await oneToOneOption.click();
+
+    await expect(oneToOneOption).toHaveClass(
+      /relationship-option--selected/,
+    );
+
+    await dialog.locator('button.save-button').click();
+
+    await expect(dialog).toBeHidden();
+
+    await expect(
+      page.getByText('Relationship updated'),
+    ).toBeVisible({ timeout: 30_000 });
+
+    // Verify the saved relationship type.
+    const specification = await getCanonicalSpecification(
+      page,
+      current.modelId,
+    );
+
+    const relationships = specification[
+      'relationships'
+    ] as Array<Record<string, unknown>>;
+
+    expect(relationships).toHaveLength(1);
+    expect(relationships[0]['type']).toBe('ONE_TO_ONE');
+
+    // Generate through the actual UI workflow.
+    await page.goto(generationUrl(current.modelId));
+
+    await page.getByRole('button', {
+      name: 'Start Generation',
+      exact: true,
+    }).click();
+
+    await expect(
+      page.getByText('Generation completed', {
+        exact: true,
+      }),
+    ).toBeVisible({ timeout: 240_000 });
+
+    const match = page.url().match(
+      /\/data-model\/generate\/([^/]+)$/,
+    );
+
+    expect(
+      match,
+      'Expected job ID after generation',
+    ).not.toBeNull();
+
+    const jobId = match![1];
+
+    const job = await getGenerationJob(
+      page,
+      current.modelId,
+      jobId,
+    );
+
+    expect(job.status).toBe('COMPLETED');
+    expect(job.total_target_rows).toBe(TARGET_ROWS * 2);
+    expect(job.total_generated_rows).toBe(TARGET_ROWS * 2);
+
+    // Inspect relationship cardinality validation evidence.
+    const ruleResults =
+      job.validation?.evidence?.rule_results ?? [];
+
+    const relationshipRules = ruleResults.filter(
+      (rule) =>
+        rule.category === 'RELATIONSHIP_CARDINALITY',
+    );
+
+    expect(relationshipRules).toHaveLength(1);
+
+    const relationshipRule = relationshipRules[0];
+
+    expect(relationshipRule.status).toBe('PASSED');
+    expect(relationshipRule.evaluated).not.toBe(false);
+    expect(relationshipRule.details?.['type']).toBe(
+      'ONE_TO_ONE',
+    );
+    expect(
+      relationshipRule.details?.[
+        'duplicate_child_reference_rows'
+      ],
+    ).toBe(0);
+
+    // Inspect the actual generated datasets.
+    const parentData = await getGeneratedArtifact(
+      page,
+      current.modelId,
+      jobId,
+      PARENT_ENTITY,
+    );
+
+    const childData = await getGeneratedArtifact(
+      page,
+      current.modelId,
+      jobId,
+      CHILD_ENTITY,
+    );
+
+    expect(parentData.rows).toHaveLength(TARGET_ROWS);
+    expect(childData.rows).toHaveLength(TARGET_ROWS);
+
+    const parentKeys = parentData.rows.map(
+      (row) => row[PARENT_FIELD],
+    );
+
+    const childReferences = childData.rows.map(
+      (row) => row[CHILD_FK_FIELD],
+    );
+
+    // Every child must reference an existing parent.
+    expect(
+      childReferences.every(
+        (reference) =>
+          reference !== null &&
+          reference !== undefined &&
+          reference !== '',
+      ),
+    ).toBe(true);
+
+    expect(
+      childReferences.every(
+        (reference) => parentKeys.includes(reference),
+      ),
+    ).toBe(true);
+
+    // ONE_TO_ONE: no parent may be referenced by multiple children.
+    const uniqueChildReferences = new Set(childReferences);
+
+    expect(
+      uniqueChildReferences.size,
+      'ONE_TO_ONE requires each generated child reference to be unique',
+    ).toBe(childReferences.length);
+
+    await attachEvidence(
+      testInfo,
+      'ms14-05-one-to-one-cardinality-evidence.json',
+      {
+        model_id: current.modelId,
+        job_id: jobId,
+        relationship_type: 'ONE_TO_ONE',
+        parent_rows: parentData.total_rows,
+        child_rows: childData.total_rows,
+        distinct_parent_keys: new Set(parentKeys).size,
+        child_references: childReferences.length,
+        distinct_child_references: uniqueChildReferences.size,
+        duplicate_child_references:
+          childReferences.length - uniqueChildReferences.size,
+        dangling_references: childReferences.filter(
+          (reference) => !parentKeys.includes(reference),
+        ).length,
+        relationship_rule: relationshipRule,
+      },
+    );
+
+    // Verify the Results workflow.
+    await page.getByRole('button', {
+      name: 'Continue to Results',
+      exact: true,
+    }).click();
+
+    await expect(page).toHaveURL(
+      new RegExp(
+        `/workspace/${current.modelId}/data-model/results/${jobId}$`,
+      ),
+      { timeout: 60_000 },
+    );
+
+    const validationButton = page.getByRole('button', {
+      name: 'Detailed validation analysis',
+    });
+
+    await expect(validationButton).toBeVisible();
+    await validationButton.click();
+
+    await expect(page).toHaveURL(/\/validation-analysis$/);
+
+    const relationshipSection = page.locator(
+      'details.category-panel',
+    ).filter({
+      hasText: 'Relationship cardinality',
+    });
+
+    await expect(relationshipSection).toBeVisible();
+    await relationshipSection.locator('summary').click();
+
+    await expect(
+      relationshipSection.getByText('Passed', {
+        exact: true,
+      }).first(),
+    ).toBeVisible();
+
+    await expect(relationshipSection).toContainText(
+      'ONE_TO_ONE',
+    );
+  });
+
 });

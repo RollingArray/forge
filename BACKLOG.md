@@ -494,16 +494,22 @@ Validation evidence:
 - No production application code was modified.
 
 ##### MS14: Relationship constraints
-Status: [pending]
+Status: [in progress]
 Objective: Verify relationship-level restrictions and consistency.
-- [pending] **MS14-01**: Create relationship with valid FK. Expected result: Relationship is accepted.
-- [pending] **MS14-02**: Create relationship with incompatible FK. Expected result: Validation rejects it.
-- [pending] **MS14-03**: Verify relationship cardinality against generated data. Expected result: Cardinality violations are detected.
-- [pending] **MS14-04**: Verify mandatory source participation. Expected result: Missing required participation is detected.
-- [pending] **MS14-05**: Verify mandatory target participation. Expected result: Missing required participation is detected.
-- [pending] **MS14-06**: Verify optional participation. Expected result: Missing optional participation is not treated as mandatory failure.
-- [pending] **MS14-07**: Edit relationship participation. Expected result: Updated rule is applied.
-- [pending] **MS14-08**: Delete relationship. Expected result: Dependent FK can subsequently be removed.
+
+- [done] **MS14-01**: Create relationship with valid FK and verify acceptance. Expected result: Relationship is accepted.
+- [done] **MS14-02**: Reject relationship with incompatible FK field types. Expected result: Incompatible field mappings are rejected.
+- [done] **MS14-03**: Edit source participation and enforce the updated rule during generation. Expected result: Generated data follows the updated participation rule.
+- [done] **MS14-04**: Delete relationship and release dependent foreign key. Expected result: The dependent foreign key can subsequently be removed.
+- [done] **MS14-05**: Verify relationship cardinality against generated data. Expected result: Generated ONE_TO_ONE data satisfies cardinality and validation passes.
+- [pending] **MS14-06**: Verify mandatory source participation. Expected result: Missing required source participation is detected.
+- [pending] **MS14-07**: Verify mandatory target participation. Expected result: Missing required target participation is detected.
+- [pending] **MS14-08**: Verify optional participation. Expected result: Missing optional participation is not treated as a mandatory failure.
+
+Validation evidence:
+- MS14 Playwright E2E: 5/5 relationship constraint scenarios passed.
+- Passing scenarios: MS14-01, MS14-02, MS14-03, MS14-04 and MS14-05.
+- MS14-05 verified ONE_TO_ONE cardinality against generated Parent and Child artifacts and validation evidence.
 
 ##### MS15: Field constraints
 Status: [pending]
