@@ -1,18 +1,126 @@
 # FORGE Knowledge Guide
 
-## Understanding specification-driven synthetic data generation
+**Framework for Observed Rules, Generation & Engineered Data**
 
-FORGE (Framework for Observed Rules, Generation & Engineered Data) uses an explicit specification to describe the structure, identity, relationships, constraints and population requirements of a dataset.
-
-The specification is the engineering blueprint used to plan and generate synthetic data while preserving the rules defined by the user.
-
-This guide explains FORGE concepts for both technical and business users.
-
-**Example convention:** The worked examples in this guide use the supplied aerospace sample wherever a matching example exists. When the sample does not contain a clean example of a concept, that limitation is stated rather than introducing an unrelated example. The sample files are located at `frontend/public/assets/forge-samples/aerospace/`.
+# Understanding, Modelling and Generating Synthetic Enterprise Data
 
 ---
 
-# 1. Foundations
+**Author:** Ranjoy Sen
+
+---
+
+## Welcome to FORGE
+
+FORGE is a platform designed to transform enterprise data specifications into realistic, structured and relationally consistent synthetic datasets.
+
+It enables users to describe how enterprise data is structured, define the rules that govern it, and generate datasets that preserve those rules without relying on actual production data.
+
+Whether you are exploring data modelling, preparing datasets for application testing, validating business rules or creating representative enterprise data, FORGE provides a structured environment to accomplish these tasks.
+
+## What will you learn?
+
+This guide introduces the concepts and capabilities of FORGE, helping you understand:
+
+- How to describe enterprise data using entities and fields.
+- How to define identifiers, keys and relationships.
+- How to specify data formats, patterns and constraints.
+- How to use AI-assisted capabilities to generate meaningful data.
+- How to plan record populations across related entities.
+- How to generate synthetic datasets.
+- How to validate the structure, consistency and quality of generated data.
+
+## Understanding the FORGE approach
+
+Traditional test data preparation often involves manually creating records, copying production data or maintaining isolated sample datasets.
+
+FORGE takes a specification-driven approach.
+
+Instead of simply generating collections of random values, FORGE uses the structure and rules defined in a data model to produce datasets that reflect how enterprise information is organized and related.
+
+**The objective is not merely to generate data. It is to generate data that makes sense within the context of the enterprise it represents.**
+
+## Who is this guide for?
+
+This guide is intended for anyone working with FORGE, including:
+
+- Business analysts defining data requirements.
+- Data architects designing enterprise data structures.
+- Application testers preparing representative test datasets.
+- Developers working with generated data.
+- Data professionals exploring synthetic data generation.
+
+No prior knowledge of the FORGE implementation or underlying technology is required.
+
+## Understanding specification-driven synthetic data generation
+
+FORGE uses an explicit specification to describe the structure, identity, relationships, constraints and population requirements of a dataset.
+
+The specification acts as the blueprint for synthetic data generation. It captures not only what information needs to be generated, but also how that information should be structured, identified, connected and constrained.
+
+This distinction is fundamental to FORGE: generated data is expected to reflect the rules of the model, rather than simply populate fields with arbitrary values.
+
+# The FORGE generation concept
+
+At a conceptual level, the process can be understood through three elements:
+
+**1. Data Model**
+
+Describes the enterprise information structure, including entities, fields, keys and relationships.
+
+**2. Specification**
+
+Captures the generation requirements, rules, constraints and population expectations associated with the model.
+
+**3. Generated Dataset**
+
+The resulting synthetic data, constructed in accordance with the defined specification.
+
+These elements work together to transform a description of enterprise data into a usable synthetic dataset.
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│                         DATA MODEL                           │
+│                                                              │
+│              What does the enterprise data look like?        │
+│                                                              │
+│       Entities  ·  Fields  ·  Keys  ·  Relationships         │
+└──────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────┐
+│                       SPECIFICATION                          │
+│                                                              │
+│              How should the data be generated?               │
+│                                                              │
+│       Rules  ·  Constraints  ·  Patterns  ·  Population      │
+└──────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌──────────────────────────────────────────────────────────────┐
+│                     SYNTHETIC DATASET                        │
+│                                                              │
+│                What does FORGE produce?                      │
+│                                                              │
+│       Structured  ·  Consistent  ·  Relationally Valid       │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### Examples used throughout this guide
+
+The worked examples in this guide primarily use the Aerospace Enterprise Model supplied with FORGE.
+
+This provides a consistent enterprise context for understanding concepts such as customers, aircraft programmes, products, revisions, relationships and constraints.
+
+Where the Aerospace sample provides a suitable example, it is used to illustrate the concept. Where it does not, the limitation is explicitly stated rather than introducing an unrelated example.
+
+The Aerospace sample is available through the FORGE sample models.
+
+---
+
+# Foundations
+
+This section introduces the fundamental concepts required to understand how FORGE represents enterprise data and translates those representations into synthetic datasets.
 
 ## Data Model
 
