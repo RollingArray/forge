@@ -61,6 +61,8 @@ class OllamaAIProvider(AIProvider):
     def __init__(self, configuration: AIConfiguration) -> None:
         self._base_url = configuration.base_url.rstrip("/")
         self._model = configuration.model
+        self._thinking_level = configuration.thinking_level
+        self._keep_alive = configuration.keep_alive
         self._capability_timeout_seconds = configuration.capability_timeout_seconds
         self._generation_timeout_seconds = configuration.generation_timeout_seconds
 
@@ -2125,6 +2127,8 @@ class OllamaAIProvider(AIProvider):
 
             request_payload = {
                 "model": self._model,
+                "think": self._thinking_level,
+                "keep_alive": self._keep_alive,
                 "messages": [
                     {
                         "role": "system",

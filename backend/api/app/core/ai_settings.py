@@ -26,6 +26,8 @@ class AIConfiguration(BaseModel):
     provider: str
     base_url: str
     model: str
+    thinking_level: str = "low"
+    keep_alive: str = "30m"
     capability_timeout_seconds: float
     generation_timeout_seconds: float
 

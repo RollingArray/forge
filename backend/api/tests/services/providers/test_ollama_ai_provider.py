@@ -5,7 +5,12 @@ import pytest
 from app.services.ollama_ai_provider import OllamaAIProvider
 
 
-def _provider(monkeypatch, responses):
+def _provider(
+    monkeypatch,
+    responses,
+    thinking_level="low",
+    keep_alive="30m",
+):
     class FakeResponse:
         def __init__(self, content):
             self.content = content.encode()
@@ -47,6 +52,8 @@ def _provider(monkeypatch, responses):
             provider="ollama",
             base_url="http://localhost:11434",
             model="gpt-oss:20b",
+            thinking_level=thinking_level,
+            keep_alive=keep_alive,
             capability_timeout_seconds=2.0,
             generation_timeout_seconds=180.0,
         )
@@ -100,6 +107,41 @@ def test_get_status_uses_configured_capability_timeout(monkeypatch):
     assert calls == [
         ("http://localhost:11434/api/tags", 10.0)
     ]
+
+
+def test_semantic_generation_uses_configured_ollama_settings(monkeypatch):
+    provider, calls = _provider(monkeypatch, [["Alpha"]])
+
+    result = provider.generate_semantic_values(
+        description="Aerospace product name",
+        mode="UNIQUE",
+        count=1,
+    )
+
+    assert result == ["Alpha"]
+    assert len(calls) == 1
+    assert calls[0]["think"] == "low"
+    assert calls[0]["keep_alive"] == "30m"
+
+
+def test_semantic_generation_supports_ollama_setting_overrides(monkeypatch):
+    provider, calls = _provider(
+        monkeypatch,
+        [["Alpha"]],
+        thinking_level="medium",
+        keep_alive="5m",
+    )
+
+    result = provider.generate_semantic_values(
+        description="Aerospace product name",
+        mode="UNIQUE",
+        count=1,
+    )
+
+    assert result == ["Alpha"]
+    assert len(calls) == 1
+    assert calls[0]["think"] == "medium"
+    assert calls[0]["keep_alive"] == "5m"
 
 
 def test_semantic_generation_trims_excess_values(monkeypatch):
