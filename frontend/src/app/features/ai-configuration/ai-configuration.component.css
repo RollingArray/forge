@@ -1,0 +1,479 @@
+/*
+ai-configuration.component.css
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the presentation styles for the AI generation configuration dialog.
+
+Responsibilities:
+------------------
+- Style the configuration dialog and its page layout.
+- Define visual states for settings, loading, and errors.
+- Provide responsive layout and form presentation.
+*/
+
+/* Keep the modal host outside the workflow document layout. */
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+
+.ai-configuration-page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px;
+  box-sizing: border-box;
+}
+
+.page-header,
+.section-heading,
+.setting-row,
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page-header { margin-bottom: 32px; }
+.page-heading { min-width: 0; }
+
+.eyebrow,
+.field-label,
+.read-only-label,
+.override-label,
+.default-label,
+.input-hint {
+  color: var(--forge-text-secondary);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.page-heading h1 {
+  margin: 8px 0;
+  color: var(--forge-text);
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.page-heading p,
+.section-heading p,
+.setting-description p,
+.information-note p,
+.state-card p {
+  margin: 6px 0 0;
+  color: var(--forge-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.page-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border: 1px solid var(--forge-border);
+  border-radius: 14px;
+  color: var(--forge-text);
+  font-size: 25px;
+}
+
+.configuration-section {
+  margin-bottom: 24px;
+  padding: 24px;
+  border: 1px solid var(--forge-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--forge-surface) 28%, transparent)
+}
+
+.section-heading { margin-bottom: 22px; }
+
+.section-heading h2,
+.state-card h2 {
+  margin: 0;
+  color: var(--forge-text);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.read-only-label,
+.default-label,
+.override-label { white-space: nowrap; }
+
+.configuration-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.configuration-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--forge-border);
+  border-radius: 10px;
+}
+
+.configuration-card strong {
+  overflow-wrap: anywhere;
+  color: var(--forge-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settings-form { display: flex; flex-direction: column; }
+
+.setting-row {
+  align-items: flex-start;
+  padding: 20px 0;
+  border-top: 1px solid var(--forge-border);
+}
+
+.setting-description {
+  flex: 0 0 220px;
+  min-width: 0;
+}
+
+.setting-description label {
+  color: var(--forge-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.setting-control {
+  display: flex;
+  width: min(100%, 460px);
+  flex: 1 1 460px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setting-control input,
+.setting-control select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--forge-border);
+  border-radius: 8px;
+  background: var(--forge-background, var(--forge-surface));
+  color: var(--forge-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.setting-control input:focus,
+.setting-control select:focus {
+  outline: 2px solid var(--forge-accent, var(--forge-border));
+  outline-offset: 1px;
+}
+
+.input-hint {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.form-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  border-top: 1px solid var(--forge-border);
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid var(--forge-border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button {
+  border-color: var(--forge-accent, var(--forge-border));
+  background: var(--forge-accent, var(--forge-text));
+  color: white;
+}
+
+.secondary-button {
+  background: var(--forge-surface);
+  color: var(--forge-text);
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.information-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--forge-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--forge-surface) 28%, transparent);
+}
+
+.information-note p { margin: 0; }
+
+.note-symbol,
+.state-symbol {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  place-items: center;
+  border: 1px solid var(--forge-border);
+  border-radius: 50%;
+  color: var(--forge-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.state-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 28px;
+  border: 1px solid var(--forge-border);
+  border-radius: 14px;
+  background: var(--forge-surface);
+}
+
+.error-state { align-items: flex-start; }
+.error-state .secondary-button { margin-top: 16px; }
+
+.loading-indicator {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border: 3px solid var(--forge-border);
+  border-top-color: var(--forge-text-secondary);
+  border-radius: 50%;
+  animation: configuration-spin 0.8s linear infinite;
+}
+
+@keyframes configuration-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 700px) {
+  .ai-configuration-page { padding: 20px; }
+  .configuration-grid { grid-template-columns: 1fr; }
+  .setting-row { flex-direction: column; gap: 12px; }
+  .setting-description { flex: 1 1 auto; width: 100%; }
+  .setting-control { width: 100%; flex-basis: auto; }
+  .section-heading { align-items: flex-start; }
+}
+
+
+
+
+.ai-configuration-page {
+  max-width: none;
+  padding: 24px;
+}
+
+.form-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding: 0;
+  border-top: 0;
+}
+
+
+
+/* Footer follows the Add Field dialog conventions. */
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 76px;
+  padding: 16px 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cancel-button,
+.save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease,
+    box-shadow 140ms ease, transform 140ms ease;
+}
+
+.cancel-button {
+  border: 1px solid #d8d1cb;
+  background: #faf8f6;
+  color: #464550;
+}
+
+.cancel-button:hover:not(:disabled) {
+  border-color: #c9c0b9;
+  background: #fff;
+}
+
+.save-button {
+  min-width: 150px;
+  border: 1px solid #7657d9;
+  background: #7657d9;
+  color: #fff;
+  box-shadow: 0 4px 10px rgb(118 87 217 / 18%);
+}
+
+.save-button:hover:not(:disabled) {
+  border-color: #684bc9;
+  background: #684bc9;
+  box-shadow: 0 6px 14px rgb(118 87 217 / 22%);
+  transform: translateY(-1px);
+}
+
+.cancel-button:disabled,
+.save-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .dialog-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .cancel-button,
+  .save-button {
+    width: 100%;
+  }
+}
+
+
+/* AI generation controls aligned with the Add Field choice-card pattern. */
+.thinking-level-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1 1 460px;
+  gap: 10px;
+  width: min(100%, 460px);
+  min-width: 0;
+}
+
+.slider-control {
+  gap: 10px;
+}
+
+.slider-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.slider-value strong {
+  color: var(--forge-text);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.forge-range {
+  width: 100%;
+  height: 6px;
+  margin: 9px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #e1dfe7;
+  accent-color: #7657d9;
+  cursor: pointer;
+}
+
+.forge-range:focus-visible {
+  outline: 2px solid #7657d9;
+  outline-offset: 5px;
+}
+
+.slider-endpoints {
+  display: flex;
+  justify-content: space-between;
+  color: var(--forge-text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px) {
+  .thinking-level-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Provider configuration: FORGE AI visual treatment */
+.provider-configuration-section {
+  padding: 24px;
+  background: #f2edff;
+  border: 1px solid #d9ccf5;
+  border-radius: 14px;
+}
+
+.provider-configuration-section .configuration-card {
+  background: #ffffff;
+  border-color: #e1d7f7;
+  box-shadow: 0 2px 8px rgb(93 65 160 / 6%);
+}
+
+.provider-configuration-section .field-label {
+  color: #7050b8;
+}
+
+.provider-configuration-section .admin-managed-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  color: #6545ad;
+  background: #e9e0ff;
+  border: 1px solid #d3c2f5;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 640px) {
+  .provider-configuration-section {
+    padding: 16px;
+  }
+}

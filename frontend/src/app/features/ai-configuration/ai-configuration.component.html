@@ -1,0 +1,301 @@
+<!--
+ai-configuration.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the user interface for configuring AI generation settings.
+
+Responsibilities:
+------------------
+- Display effective provider and generation configuration.
+- Present editable generation parameters and configuration states.
+- Provide save, reset, retry, and dialog actions.
+-->
+
+<app-form-dialog
+  title="AI Generation Configuration"
+  subtitle="Configure how AI generates semantic values for this data model."
+  icon="tune"
+  width="900px"
+  (closed)="closed.emit()"
+>
+  <div dialog-body>
+    <main class="ai-configuration-page">
+      @if (loading()) {
+        <section class="state-card" aria-live="polite">
+          <div class="loading-indicator"></div>
+          <div>
+            <h2>Loading configuration</h2>
+            <p>Retrieving the effective AI generation settings.</p>
+          </div>
+        </section>
+      } @else if (error()) {
+        <section class="state-card error-state" role="alert">
+          <div class="state-symbol">!</div>
+          <div>
+            <h2>Configuration unavailable</h2>
+            <p>{{ error() }}</p>
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="loadConfiguration()"
+            >
+              Try again
+            </button>
+          </div>
+        </section>
+      } @else if (configuration(); as config) {
+        <section class="configuration-section provider-configuration-section">
+          <div class="section-heading">
+            <div>
+              <h2>Provider configuration</h2>
+              <p>Managed by the FORGE administrator.</p>
+            </div>
+            <span class="read-only-label admin-managed-label">ADMIN MANAGED</span>
+          </div>
+
+          <div class="configuration-grid">
+            <article class="configuration-card">
+              <span class="field-label">AI provider</span>
+              <strong>{{ config.effective.provider }}</strong>
+            </article>
+            <article class="configuration-card">
+              <span class="field-label">Model</span>
+              <strong>{{ config.effective.model }}</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="configuration-section">
+          <div class="section-heading">
+            <div>
+              <h2>Generation behaviour</h2>
+              <p>These settings apply to future generation jobs created for this data model.</p>
+            </div>
+            @if (hasOverrides()) {
+              <span class="override-label">CUSTOM SETTINGS</span>
+            } @else {
+              <span class="default-label">SYSTEM DEFAULTS</span>
+            }
+          </div>
+
+          @if (canEdit()) {
+            <form
+              id="ai-configuration-form"
+              class="settings-form"
+              (ngSubmit)="save()"
+            >
+              <div class="setting-row">
+                <div class="setting-description">
+                  <label for="thinking-level">Thinking level</label>
+                  <p>Controls the reasoning effort used during semantic value generation.</p>
+                </div>
+                <div class="thinking-level-grid">
+                  <app-choice-card
+                    icon="bolt"
+                    title="Low"
+                    description="Faster responses with lighter reasoning effort."
+                    example="Best for routine generation"
+                    [selected]="draft.thinking_level === 'low'"
+                    (selectedChange)="draft.thinking_level = 'low'"
+                  />
+                  <app-choice-card
+                    icon="psychology"
+                    title="Medium"
+                    description="Balanced reasoning effort and response time."
+                    example="Balanced generation"
+                    [selected]="draft.thinking_level === 'medium'"
+                    (selectedChange)="draft.thinking_level = 'medium'"
+                  />
+                  <app-choice-card
+                    icon="neurology"
+                    title="High"
+                    description="More reasoning effort for complex semantic values."
+                    example="Higher latency"
+                    [selected]="draft.thinking_level === 'high'"
+                    (selectedChange)="draft.thinking_level = 'high'"
+                  />
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-description">
+                  <label for="temperature">Temperature</label>
+                  <p>Controls variation in generated semantic values. Leave blank to use the provider default.</p>
+                </div>
+                <div class="setting-control slider-control">
+                  <div class="slider-value">
+                    <strong>{{ draft.temperature === null ? 'Provider default' : draft.temperature.toFixed(1) }}</strong>
+                    <span class="input-hint">0.0 to 2.0</span>
+                  </div>
+                  <input
+                    id="temperature"
+                    name="temperature"
+                    class="forge-range"
+                    type="range"
+                    min="0"
+                    max="2"
+                    step="0.1"
+                    [ngModel]="draft.temperature ?? 0.7"
+                    (ngModelChange)="draft.temperature = $event"
+                  />
+                  <div class="slider-endpoints">
+                    <span>0.0</span>
+                    <span>2.0</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-description">
+                  <label for="top-k">Top K</label>
+                  <p>Limits token selection to the K most likely candidates. Leave unchanged to use the provider default.</p>
+                </div>
+                <div class="setting-control slider-control">
+                  <div class="slider-value">
+                    <strong>{{ draft.top_k === null ? 'Provider default' : draft.top_k }}</strong>
+                    <span class="input-hint">1 to 100</span>
+                  </div>
+                  <input
+                    id="top-k"
+                    name="topK"
+                    class="forge-range"
+                    type="range"
+                    min="1"
+                    max="100"
+                    step="1"
+                    [ngModel]="draft.top_k ?? 40"
+                    (ngModelChange)="draft.top_k = +$event"
+                  />
+                  <div class="slider-endpoints">
+                    <span>1</span>
+                    <span>100</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-description">
+                  <label for="top-p">Top P</label>
+                  <p>Controls the cumulative probability range used for token selection. Leave blank to use the provider default.</p>
+                </div>
+                <div class="setting-control slider-control">
+                  <div class="slider-value">
+                    <strong>{{ draft.top_p === null ? 'Provider default' : draft.top_p.toFixed(2) }}</strong>
+                    <span class="input-hint">0.0 to 1.0</span>
+                  </div>
+                  <input
+                    id="top-p"
+                    name="topP"
+                    class="forge-range"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    [ngModel]="draft.top_p ?? 1.0"
+                    (ngModelChange)="draft.top_p = $event"
+                  />
+                  <div class="slider-endpoints">
+                    <span>0.0</span>
+                    <span>1.0</span>
+                  </div>
+                </div>
+              </div>
+            </form>
+          } @else {
+            <div class="settings-form read-only-settings">
+              <div class="setting-row">
+                <div class="setting-description">
+                  <strong>Thinking level</strong>
+                  <p>Reasoning effort used during semantic value generation.</p>
+                </div>
+                <div class="setting-control">
+                  <strong>{{ config.effective.thinking_level | titlecase }}</strong>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-description">
+                  <strong>Temperature</strong>
+                  <p>Variation in generated semantic values.</p>
+                </div>
+                <div class="setting-control">
+                  <strong>{{ config.effective.temperature ?? 'Provider default' }}</strong>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-description">
+                  <strong>Top K</strong>
+                  <p>Limits token selection to the K most likely candidates.</p>
+                </div>
+                <div class="setting-control">
+                  <strong>{{ config.effective.top_k ?? 'Provider default' }}</strong>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-description">
+                  <strong>Top P</strong>
+                  <p>Cumulative probability range used for token selection.</p>
+                </div>
+                <div class="setting-control">
+                  <strong>{{ config.effective.top_p ?? 'Provider default' }}</strong>
+                </div>
+              </div>
+
+              <p class="input-hint">
+                You have read-only access to this data model's AI configuration.
+              </p>
+            </div>
+          }
+        </section>
+
+        <section class="information-note">
+          <span class="note-symbol" aria-hidden="true">i</span>
+          <p>
+            Configuration changes affect new generation jobs only. Existing jobs
+            retain the configuration snapshot captured when they were created.
+            Entity identities, relationships, foreign keys and deterministic
+            validation are not controlled by these AI settings.
+          </p>
+        </section>
+      }
+    </main>
+  </div>
+
+  <div dialog-footer class="dialog-footer">
+    @if (configuration() && canEdit()) {
+      <button
+        type="button"
+        class="cancel-button"
+        [disabled]="saving() || !hasOverrides()"
+        (click)="reset()"
+      >
+        Restore system defaults
+      </button>
+    }
+    <button
+      type="button"
+      class="cancel-button"
+      (click)="closed.emit()"
+    >
+      Close
+    </button>
+    @if (configuration() && canEdit()) {
+      <button
+        type="submit"
+        form="ai-configuration-form"
+        class="save-button"
+        [disabled]="loading() || saving() || !!error()"
+      >
+        <span class="material-symbols-outlined">tune</span>
+        {{ saving() ? 'Saving…' : 'Save configuration' }}
+      </button>
+    }
+  </div>
+</app-form-dialog>

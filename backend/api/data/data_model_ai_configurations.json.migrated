@@ -1,0 +1,15 @@
+{
+  "configurations": [
+    {
+      "data_model_id": "fb9497d5-240a-4b21-9c2c-3daa89aa2521",
+      "updated_by_user_id": "158d59f5-db76-40e1-bb7c-e2875963bd20",
+      "updated_at": "2026-12-11T14:19:15.996145Z",
+      "overrides": {
+        "thinking_level": "low",
+        "temperature": 0.8,
+        "top_p": 0.95,
+        "top_k": 61
+      }
+    }
+  ]
+}
