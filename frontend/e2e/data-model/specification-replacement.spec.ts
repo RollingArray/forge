@@ -1,3 +1,21 @@
+/**
+ * specification-replacement.spec.ts
+ * 
+ * Author:
+ * -------
+ * FORGE Project
+ * 
+ * Purpose:
+ * --------
+ * Validates specification replacement workflows through the FORGE UI.
+ * 
+ * Responsibilities:
+ * ------------------
+ * - Exercise replacement of specification CSV sections.
+ * - Verify validation, preview, and application behaviour.
+ * - Check preservation of canonical specification content and data integrity.
+ */
+
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect } from '../workspace/workspace.fixtures';
@@ -42,6 +60,7 @@ function readCanonicalCsv(fileName: string): string {
     ),
     'utf8',
   )
+    .replace(/^\uFEFF/, '')
     .replace(/\r\n/g, '\n')
     .trimEnd();
 }

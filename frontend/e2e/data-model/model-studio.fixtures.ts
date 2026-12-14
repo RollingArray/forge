@@ -1,4 +1,28 @@
-import { test as workspaceTest, expect, Page } from '../workspace/workspace.fixtures';
+/**
+ * model-studio.fixtures.ts
+ * 
+ * Author:
+ * -------
+ * FORGE Project
+ * 
+ * Purpose:
+ * --------
+ * Provides reusable Playwright fixtures and helpers for Data Model Studio E2E tests.
+ * 
+ * Responsibilities:
+ * ------------------
+ * - Create and prepare test data models and specifications.
+ * - Provide reusable CSV import and model configuration workflows.
+ * - Support generation scenarios with configurable entity populations.
+ */
+
+import {
+  test as workspaceTest,
+  expect,
+  Page,
+  createWorkspaceModel,
+  deleteWorkspaceModel,
+} from '../workspace/workspace.fixtures';
 
 export interface ModelStudioContext {
   id: string;
@@ -25,6 +49,9 @@ async function importPopulatedSpecification(
   includeRelationship = true,
   includeNoIdentityEntity = false,
   compositeForeignKey = false,
+  includeSemanticField = false,
+  customerPopulationCount = 100,
+  orderPopulationCount = 200,
 ): Promise<void> {
   await page
     .getByRole('button', {
@@ -46,8 +73,8 @@ async function importPopulatedSpecification(
     'Entities',
     [
       'entity,description,population_count,population_scaling',
-      'Customer,Customer master record,100,FIXED',
-      'Order,Customer order record,200,FIXED',
+      `Customer,Customer master record,${customerPopulationCount},FIXED`,
+      `Order,Customer order record,${orderPopulationCount},FIXED`,
       ...(compositeForeignKey
         ? [
             'Supplier,Supplier master record,50,FIXED',
@@ -84,7 +111,9 @@ async function importPopulatedSpecification(
         : [
             'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
             'Customer,CUSTOMER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+            includeSemanticField
+              ? 'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,SEMANTIC,,,,,,,Customer legal or trading name,VOCABULARY,'
+              : 'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
             'Order,ORDER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
             'Order,CUSTOMER_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
             compositeIdentity
@@ -183,6 +212,9 @@ async function importPopulatedSpecification(
 export const test = workspaceTest.extend<{
   modelStudio: ModelStudioContext;
   populatedModelStudio: ModelStudioContext;
+  semanticModelStudio: ModelStudioContext;
+  multiChunkSemanticModelStudio: ModelStudioContext;
+  secondSemanticModelStudio: ModelStudioContext;
   compositeIdentityModelStudio: ModelStudioContext;
   foreignKeyCreateModelStudio: ModelStudioContext;
   foreignKeyNoIdentityModelStudio: ModelStudioContext;
@@ -215,6 +247,50 @@ export const test = workspaceTest.extend<{
   populatedModelStudio: async ({ page, modelStudio }, use) => {
     await importPopulatedSpecification(page, modelStudio);
     await use(modelStudio);
+  },
+
+  semanticModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(
+      page, modelStudio, false, true, true, false, false, true,
+    );
+    await use(modelStudio);
+  },
+
+  multiChunkSemanticModelStudio: async ({ page, modelStudio }, use) => {
+    await importPopulatedSpecification(
+      page, modelStudio, false, true, true, false, false, true, 1200, 1200,
+    );
+    await use(modelStudio);
+  },
+
+  secondSemanticModelStudio: async ({ page, semanticModelStudio }, use) => {
+    const secondModel = await createWorkspaceModel(page);
+
+    try {
+      await secondModel.card.click();
+
+      await expect(page).toHaveURL(
+        /\/workspace\/[^/]+\/model-studio$/,
+        { timeout: 30_000 },
+      );
+
+      const match = page.url().match(/\/workspace\/([^/]+)\/model-studio$/);
+      expect(match, 'Expected to extract the second Data Model ID').not.toBeNull();
+
+      const secondContext: ModelStudioContext = {
+        id: match![1],
+        name: secondModel.name,
+        url: page.url(),
+      };
+
+      await importPopulatedSpecification(
+        page, secondContext, false, true, true, false, false, true,
+      );
+
+      await use(secondContext);
+    } finally {
+      await deleteWorkspaceModel(page, secondModel.name);
+    }
   },
 
   compositeIdentityModelStudio: async ({ page, modelStudio }, use) => {

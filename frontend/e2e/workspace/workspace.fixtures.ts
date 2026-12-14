@@ -1,3 +1,21 @@
+/**
+ * workspace.fixtures.ts
+ * 
+ * Author:
+ * -------
+ * FORGE Project
+ * 
+ * Purpose:
+ * --------
+ * Provides reusable Playwright fixtures for workspace-level E2E tests.
+ * 
+ * Responsibilities:
+ * ------------------
+ * - Create uniquely identifiable workspace test models.
+ * - Locate and verify test-owned model cards.
+ * - Clean up models created during test execution.
+ */
+
 import { test as base, expect, Page, Locator } from '@playwright/test';
 
 export interface WorkspaceTestModel {
@@ -26,7 +44,7 @@ async function findUniqueModelCard(
   return card;
 }
 
-async function createWorkspaceModel(
+export async function createWorkspaceModel(
   page: Page,
 ): Promise<WorkspaceTestModel> {
   const uniqueId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -64,7 +82,7 @@ async function createWorkspaceModel(
   return { name, description, card, deletedByTest: false };
 }
 
-async function deleteWorkspaceModel(
+export async function deleteWorkspaceModel(
   page: Page,
   modelName: string,
 ): Promise<void> {
