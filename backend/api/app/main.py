@@ -1,9 +1,19 @@
 """
-File: main.py
-Purpose: FastAPI application entry point for the FORGE backend.
+main.py
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Initializes and configures the FORGE FastAPI application.
+
+Responsibilities:
+------------------
+- Create the FastAPI application and configure middleware.
+- Register application API routers.
+- Recover persisted generation jobs during application startup.
 """
 
 from fastapi import FastAPI
@@ -19,6 +29,7 @@ from app.api.generation import generation_service, router as generation_router
 from app.api.workspace import router as workspace_router
 from app.api.users import router as users_router
 from app.api.favorites import router as favorites_router
+from app.api.ai_generation_configuration import router as ai_generation_configuration_router
 
 
 app = FastAPI(
@@ -100,5 +111,10 @@ app.include_router(
 
 app.include_router(
     patterns_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    ai_generation_configuration_router,
     prefix="/api/v1",
 )

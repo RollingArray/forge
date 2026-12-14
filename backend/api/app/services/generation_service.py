@@ -1,6 +1,19 @@
 """
-File: generation_service.py
-Purpose: FORGE generation planning and readiness service.
+generation_service.py
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Coordinates generation planning, readiness, execution, and job lifecycle management.
+
+Responsibilities:
+------------------
+- Prepare and validate generation plans and job configuration.
+- Coordinate generation workers, checkpoints, and persisted job state.
+- Manage pause, resume, cancellation, recovery, and generation events.
 """
 
 from datetime import datetime, timezone
@@ -44,6 +57,9 @@ from app.models.generation_model import (
     GenerationResumeIntent,
 )
 from app.services.ai_service import AIService
+from app.core.ai_settings import AIConfiguration, load_ai_configuration
+from app.services.ai_generation_configuration_service import AIGenerationConfigurationService
+from app.services.ollama_ai_provider import OllamaAIProvider
 from app.services.generation_planner import GenerationPlanner
 from app.services.generation.executor import GenerationExecutor
 from app.services.generation.validator import GenerationValidator
@@ -157,6 +173,7 @@ class GenerationService:
         generation_planner: GenerationPlanner | None = None,
         generation_run_service: GenerationRunService | None = None,
         ai_service: AIService | None = None,
+        ai_generation_configuration_service: AIGenerationConfigurationService | None = None,
         checkpoint_store: GenerationCheckpointStore | None = None,
         event_broker: GenerationEventBroker | None = None,
         generation_log_store: GenerationLogStore | None = None,
@@ -179,6 +196,7 @@ class GenerationService:
         )
         self._generation_run_service = generation_run_service
         self._ai_service = ai_service
+        self._ai_generation_configuration_service = ai_generation_configuration_service
         self._job_store = GenerationJobStore()
         self._control_store = GenerationJobControlStore()
         self._quality_store = GenerationQualityStore()
@@ -687,6 +705,42 @@ class GenerationService:
         if not result.get("can_continue", False):
             raise SpecificationValidationError(result)
 
+    def _get_job_ai_service(self, job: GenerationJobRecord) -> AIService | None:
+        """Build an isolated AI service from this job's immutable snapshot."""
+        if self._ai_generation_configuration_service is None:
+            return self._ai_service
+
+        snapshot = job.ai_generation_configuration
+        if snapshot is None:
+            configuration = load_ai_configuration()
+            temperature = None
+            top_p = None
+            top_k = None
+        else:
+            if snapshot.provider.strip().lower() != "ollama":
+                raise RuntimeError(
+                    f"Unsupported AI provider for generation: {snapshot.provider!r}."
+                )
+            configuration = AIConfiguration(
+                provider=snapshot.provider,
+                base_url=snapshot.base_url,
+                model=snapshot.model,
+                thinking_level=snapshot.thinking_level,
+                keep_alive=snapshot.keep_alive,
+                capability_timeout_seconds=snapshot.capability_timeout_seconds,
+                generation_timeout_seconds=snapshot.generation_timeout_seconds,
+            )
+            temperature = snapshot.temperature
+            top_p = snapshot.top_p
+            top_k = snapshot.top_k
+
+        return AIService(provider=OllamaAIProvider(
+            configuration=configuration,
+            temperature=temperature,
+            top_p=top_p,
+            top_k=top_k,
+        ))
+
     def create_job(
         self,
         data_model_id: str,
@@ -730,8 +784,15 @@ class GenerationService:
             for entity_name in plan.generation_order
         ]
 
+        ai_configuration_snapshot = (
+            self._ai_generation_configuration_service.resolve_configuration(data_model_id)
+            if self._ai_generation_configuration_service is not None
+            else None
+        )
+
         job = GenerationJobRecord(
             data_model_id=data_model_id,
+            ai_generation_configuration=ai_configuration_snapshot,
             job_id=job_id,
             status=GenerationJobStatus.CREATED,
             created_at=now,
@@ -1604,7 +1665,7 @@ class GenerationService:
             run_service = GenerationRunService(
                 executor=GenerationExecutor(
                     seed=seed,
-                    ai_service=self._ai_service,
+                    ai_service=self._get_job_ai_service(job),
                     checkpoint_store=self._checkpoint_store,
                     event_broker=self._event_broker,
                     generation_log_store=self._generation_log_store,

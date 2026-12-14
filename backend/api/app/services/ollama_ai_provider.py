@@ -1,15 +1,19 @@
 """
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
+ollama_ai_provider.py
 
-File: ollama_ai_provider.py
-Purpose: Provides FORGE AI capabilities through a local Ollama instance.
+Author:
+-------
+Ranjoy Sen
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Purpose:
+--------
+Implements the FORGE AI provider integration using a local Ollama service.
 
-============================================================================
+Responsibilities:
+------------------
+- Send configured prompts and generation requests to Ollama.
+- Support AI-assisted specification, entity, field, and identity workflows.
+- Handle semantic generation, provider responses, and request failures.
 """
 
 from __future__ import annotations
@@ -58,11 +62,21 @@ from app.prompts.foreign_key_proposal_prompt import FORGE_FOREIGN_KEY_PROPOSAL_S
 class OllamaAIProvider(AIProvider):
     """Provides FORGE AI capabilities through Ollama."""
 
-    def __init__(self, configuration: AIConfiguration) -> None:
+    def __init__(
+        self,
+        configuration: AIConfiguration,
+        *,
+        temperature: float | None = None,
+        top_p: float | None = None,
+        top_k: int | None = None,
+    ) -> None:
         self._base_url = configuration.base_url.rstrip("/")
         self._model = configuration.model
         self._thinking_level = configuration.thinking_level
         self._keep_alive = configuration.keep_alive
+        self._temperature = temperature
+        self._top_p = top_p
+        self._top_k = top_k
         self._capability_timeout_seconds = configuration.capability_timeout_seconds
         self._generation_timeout_seconds = configuration.generation_timeout_seconds
 
@@ -2169,6 +2183,16 @@ class OllamaAIProvider(AIProvider):
                     "required": ["values"],
                 },
             }
+
+            options: dict[str, float | int] = {}
+            if self._temperature is not None:
+                options["temperature"] = self._temperature
+            if self._top_p is not None:
+                options["top_p"] = self._top_p
+            if self._top_k is not None:
+                options["top_k"] = self._top_k
+            if options:
+                request_payload["options"] = options
 
             request = Request(
                 f"{self._base_url}/api/chat",

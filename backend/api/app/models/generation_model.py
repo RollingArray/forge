@@ -1,6 +1,19 @@
 """
-File: generation_model.py
-Purpose: FORGE generation API models.
+generation_model.py
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the data models used by generation planning, execution, and API workflows.
+
+Responsibilities:
+------------------
+- Represent generation readiness, jobs, entities, and chunk progress.
+- Define generation lifecycle, status, and control-related data structures.
+- Validate generation API payloads and persisted job records.
 """
 
 import math
@@ -13,6 +26,8 @@ from pydantic import (
     computed_field,
     model_validator,
 )
+
+from app.models.ai_generation_configuration_model import EffectiveAIGenerationConfiguration
 
 from app.constants.generation import DEFAULT_GENERATION_CHUNK_SIZE
 
@@ -293,6 +308,7 @@ class GenerationJobRecord(GenerationJobResponse):
     """Internal persisted representation of a generation job."""
 
     model_config = ConfigDict(extra="forbid")
+    ai_generation_configuration: EffectiveAIGenerationConfiguration | None = None
 
     @model_validator(mode="before")
     @classmethod

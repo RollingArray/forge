@@ -1,6 +1,19 @@
 """
-File: generation.py
-Purpose: FORGE generation API endpoints.
+generation.py
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Exposes the API for synthetic data generation workflows.
+
+Responsibilities:
+------------------
+- Provide generation readiness, planning, and job lifecycle endpoints.
+- Handle generation controls, status, logs, and event streaming.
+- Expose generated artifacts, validation results, and quality information.
 """
 
 import asyncio
@@ -42,6 +55,7 @@ from app.models.generation_log_model import GenerationLogEntryResponse, Generati
 from app.models.generation_persistence import GenerationCheckpointManifest
 from app.core.ai_settings import load_ai_configuration
 from app.services.ai_service import AIService
+from app.services.ai_generation_configuration_service import AIGenerationConfigurationService
 from app.services.data_model_access_service import DataModelAccessService
 from app.services.generation_service import GenerationService
 from app.services.generation_event_broker import (
@@ -103,12 +117,15 @@ ai_service = AIService(
     ),
 )
 
+ai_generation_configuration_service = AIGenerationConfigurationService()
+
 generation_event_broker = GenerationEventBroker(
     diagnostics_enabled=SSE_DIAGNOSTICS_ENABLED,
 )
 
 generation_service = GenerationService(
     ai_service=ai_service,
+    ai_generation_configuration_service=ai_generation_configuration_service,
     event_broker=generation_event_broker,
 )
 

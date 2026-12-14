@@ -1,3 +1,21 @@
+"""
+test_job_store.py
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies persistence and reliability behaviour of the generation job store.
+
+Responsibilities:
+------------------
+- Test job creation, retrieval, updates, and deletion.
+- Verify validation and handling of corrupt or invalid persisted records.
+- Exercise concurrent access and persistence failure scenarios.
+"""
+
 from concurrent.futures import ThreadPoolExecutor
 import json
 from datetime import datetime, timezone
@@ -6,6 +24,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from app.models.ai_generation_configuration_model import EffectiveAIGenerationConfiguration
 from app.models.generation_model import (
     GenerationJobRecord,
     GenerationJobResponse,
@@ -498,3 +517,93 @@ def test_job_store_still_rejects_unrelated_legacy_fields(
 
     with pytest.raises(JobRecordValidationError):
         store.get("MODEL-TEST", "JOB-UNKNOWN-LEGACY-FIELD")
+
+
+def test_job_store_round_trips_ai_generation_configuration_snapshot(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    store = _store(tmp_path, monkeypatch)
+
+    snapshot = EffectiveAIGenerationConfiguration(
+        provider="ollama",
+        base_url="http://localhost:11434",
+        model="gpt-oss:20b",
+        thinking_level="medium",
+        keep_alive="30m",
+        capability_timeout_seconds=10.0,
+        generation_timeout_seconds=300.0,
+        temperature=0.4,
+        top_p=0.9,
+    )
+
+    job = _job("JOB-AI-SNAPSHOT").model_copy(
+        update={"ai_generation_configuration": snapshot}
+    )
+
+    store.save(job)
+    loaded = store.get("MODEL-TEST", "JOB-AI-SNAPSHOT")
+
+    assert loaded is not None
+    assert loaded.ai_generation_configuration is not None
+    assert loaded.ai_generation_configuration.model == "gpt-oss:20b"
+    assert loaded.ai_generation_configuration.thinking_level == "medium"
+    assert loaded.ai_generation_configuration.temperature == 0.4
+    assert loaded.ai_generation_configuration.top_p == 0.9
+
+
+def test_job_store_loads_legacy_job_without_ai_configuration_snapshot(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    store = _store(tmp_path, monkeypatch)
+    legacy_job = _job("JOB-LEGACY")
+
+    payload = legacy_job.model_dump(
+        mode="json",
+        exclude={
+            "throughput_rows_per_second",
+            "ai_generation_configuration",
+        },
+    )
+
+    path = store._job_path("MODEL-TEST", "JOB-LEGACY")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    loaded = store.get("MODEL-TEST", "JOB-LEGACY")
+
+    assert loaded is not None
+    assert loaded.job_id == "JOB-LEGACY"
+    assert loaded.ai_generation_configuration is None
+
+
+def test_ai_generation_configuration_snapshot_is_not_exposed_publicly(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    store = _store(tmp_path, monkeypatch)
+
+    snapshot = EffectiveAIGenerationConfiguration(
+        provider="ollama",
+        base_url="http://localhost:11434",
+        model="gpt-oss:20b",
+        thinking_level="low",
+        keep_alive="30m",
+        capability_timeout_seconds=10.0,
+        generation_timeout_seconds=300.0,
+    )
+
+    job = _job("JOB-AI-PRIVATE").model_copy(
+        update={"ai_generation_configuration": snapshot}
+    )
+    store.save(job)
+
+    persisted = store.get("MODEL-TEST", "JOB-AI-PRIVATE")
+    assert persisted is not None
+
+    public_response = GenerationJobResponse.model_validate(
+        persisted.model_dump()
+    )
+
+    assert "ai_generation_configuration" not in public_response.model_dump()
