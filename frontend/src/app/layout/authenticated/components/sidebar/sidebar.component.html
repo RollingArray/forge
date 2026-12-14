@@ -1,3 +1,21 @@
+<!--
+sidebar.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the authenticated application sidebar and its navigation layout.
+
+Responsibilities:
+------------------
+- Render workspace and application navigation elements.
+- Display branding and organization information.
+- Present navigation according to the current application context.
+-->
+
 <aside class="sidebar">
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">
@@ -88,16 +106,16 @@
           [group]="dataModelNavigationGroup"
           [activeAction]="
             isActive('model-studio')
-              ? 'model-studio'
-              : isActive('validation')
+                ? 'model-studio'
+                : isActive('validation')
                 ? 'validation'
                 : isActive('population')
                   ? 'population'
                   : isActive('generate')
-                    ? 'generate'
-                    : isActive('results')
-                      ? 'results'
-                      : null
+                      ? 'generate'
+                      : isActive('results')
+                        ? 'results'
+                        : null
           "
           (selected)="select($event)"
         />
@@ -142,4 +160,7 @@
   }
 
   <app-user-profile [open]="isProfileModalOpen()" (closed)="isProfileModalOpen.set(false)" />
+
+
+
 </aside>

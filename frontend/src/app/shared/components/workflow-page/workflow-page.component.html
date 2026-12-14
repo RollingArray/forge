@@ -1,3 +1,21 @@
+<!--
+workflow-page.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the shared layout template for FORGE workflow pages.
+
+Responsibilities:
+------------------
+- Render the workflow stepper and page header.
+- Provide the content projection area for workflow-specific content.
+- Display the shared workflow action bar.
+-->
+
 <section class="workflow-page">
   <app-workflow-stepper
     [steps]="steps()"
@@ -25,11 +43,14 @@
     [contextualActionLabel]="contextualActionLabel()"
     [contextualActionIcon]="contextualActionIcon()"
     [contextualActionDisabled]="contextualActionDisabled()"
+    [auxiliaryLabel]="auxiliaryLabel()"
+    [auxiliaryIcon]="auxiliaryIcon()"
     [primaryLabel]="primaryLabel()"
     [primaryIcon]="primaryIcon()"
     [primaryDisabled]="primaryDisabled()"
     (secondaryAction)="secondaryAction.emit()"
     (contextualAction)="contextualAction.emit()"
+    (auxiliaryAction)="auxiliaryAction.emit()"
     (primaryAction)="primaryAction.emit()"
   />
 </section>

@@ -1,4 +1,22 @@
 /**
+ * workflow-action-bar.component.ts
+ * 
+ * Author:
+ * -------
+ * Ranjoy Sen
+ * 
+ * Purpose:
+ * --------
+ * Provides the reusable action bar component for FORGE workflow pages.
+ * 
+ * Responsibilities:
+ * ------------------
+ * - Expose configurable action labels, icons, and disabled states.
+ * - Render workflow actions through the shared button component.
+ * - Emit user actions to the containing workflow page.
+ */
+
+/**
  * ============================================================================
  * FORGE — Framework for Observed Rules & Engineered Data
  * ============================================================================
@@ -40,12 +58,17 @@ export class WorkflowActionBarComponent {
   readonly contextualActionIcon = input('pause');
   readonly contextualActionDisabled = input(false);
 
+  // Optional workflow-specific action, displayed immediately before primary.
+  readonly auxiliaryLabel = input('');
+  readonly auxiliaryIcon = input('tune');
+
   readonly primaryLabel = input.required<string>();
   readonly primaryIcon = input('arrow_forward');
   readonly primaryDisabled = input(false);
 
   readonly secondaryAction = output<void>();
   readonly contextualAction = output<void>();
+  readonly auxiliaryAction = output<void>();
   readonly primaryAction = output<void>();
 
   handleSecondaryAction(): void {
@@ -58,6 +81,14 @@ export class WorkflowActionBarComponent {
     }
 
     this.contextualAction.emit();
+  }
+
+  handleAuxiliaryAction(): void {
+    if (!this.auxiliaryLabel()) {
+      return;
+    }
+
+    this.auxiliaryAction.emit();
   }
 
   handlePrimaryAction(): void {

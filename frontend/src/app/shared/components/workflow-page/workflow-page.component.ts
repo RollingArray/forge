@@ -1,3 +1,21 @@
+/**
+ * workflow-page.component.ts
+ * 
+ * Author:
+ * -------
+ * FORGE Project
+ * 
+ * Purpose:
+ * --------
+ * Provides a reusable page structure for multi-step FORGE workflows.
+ * 
+ * Responsibilities:
+ * ------------------
+ * - Expose workflow steps, active step, and page metadata.
+ * - Coordinate workflow navigation and action events.
+ * - Compose the shared header, content, stepper, and action bar components.
+ */
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -47,6 +65,9 @@ export class WorkflowPageComponent {
   readonly contextualActionIcon = input('pause');
   readonly contextualActionDisabled = input(false);
 
+  readonly auxiliaryLabel = input('');
+  readonly auxiliaryIcon = input('tune');
+
   readonly primaryLabel = input.required<string>();
   readonly primaryIcon = input('arrow_forward');
   readonly primaryDisabled = input(false);
@@ -54,5 +75,6 @@ export class WorkflowPageComponent {
   readonly stepSelected = output<WorkflowStep>();
   readonly secondaryAction = output<void>();
   readonly contextualAction = output<void>();
+  readonly auxiliaryAction = output<void>();
   readonly primaryAction = output<void>();
 }

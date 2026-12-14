@@ -1,3 +1,21 @@
+<!--
+generate.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the user interface template for the synthetic data generation workflow.
+
+Responsibilities:
+------------------
+- Present generation readiness, progress, and execution status.
+- Display generation activity and checkpoint information.
+- Render workflow actions and generation configuration controls.
+-->
+
 <app-workflow-page
   class="generate-workflow-page"
   [class.activity-panel-visible]="showLiveGenerationActivity()"
@@ -105,6 +123,9 @@
   (stepSelected)="selectStep($event)"
   (secondaryAction)="backToPopulation()"
   (primaryAction)="handlePrimaryAction()"
+  [auxiliaryLabel]="hasSemanticFields() ? 'AI Configuration' : ''"
+  [auxiliaryIcon]="'tune'"
+  (auxiliaryAction)="openAIConfiguration()"
 >
   <section class="generate-shell">
     <app-workflow-row [columns]="1">
@@ -210,3 +231,10 @@
     }
   </section>
 </app-workflow-page>
+
+@if (isAIConfigurationOpen()) {
+  <app-ai-configuration
+    [dataModelId]="dataModelId"
+    (closed)="isAIConfigurationOpen.set(false)"
+  />
+}

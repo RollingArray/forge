@@ -1,3 +1,21 @@
+/**
+ * generate.component.ts
+ * 
+ * Author:
+ * -------
+ * FORGE Project
+ * 
+ * Purpose:
+ * --------
+ * Controls the frontend synthetic data generation workflow.
+ * 
+ * Responsibilities:
+ * ------------------
+ * - Load generation readiness, plans, jobs, and execution state.
+ * - Coordinate generation actions and job lifecycle controls.
+ * - Present progress, activity, checkpoints, and AI configuration.
+ */
+
 import { formatStatusLabel } from '../../shared/utils/status-label.util';
 import {
   ChangeDetectionStrategy,
@@ -31,6 +49,9 @@ import { EntityGenerationProgressComponent } from './components/entity-generatio
 import { GenerationCheckpointComponent } from './components/generation-checkpoint/generation-checkpoint.component';
 import { GenerationActivityComponent } from '../../shared/components/generation-activity/generation-activity.component';
 import { GenerationJobResponse, GenerationReadiness } from './models/generation.models';
+import { AIConfigurationComponent } from '../ai-configuration/ai-configuration.component';
+import { SpecificationService } from '../../core/services/specification.service';
+import { ForgeSpecification } from '../../core/interfaces/forge-specification.interface';
 
 @Component({
   selector: 'app-generate',
@@ -47,6 +68,7 @@ import { GenerationJobResponse, GenerationReadiness } from './models/generation.
     GenerationCheckpointComponent,
     GenerationActivityComponent,
     StatusCardComponent,
+    AIConfigurationComponent,
   ],
   templateUrl: './generate.component.html',
   styleUrl: './generate.component.css',
@@ -61,6 +83,7 @@ export class GenerateComponent {
   private readonly generationService = inject(GenerationService);
   private readonly executionStore = inject(GenerationExecutionStore);
   private readonly pipelineMapper = inject(GenerationPipelineMapper);
+  private readonly specificationService = inject(SpecificationService);
 
   dataModelId = '';
   jobId = '';
@@ -74,6 +97,8 @@ export class GenerateComponent {
   ];
 
   readonly activeStep: WorkflowStep = 'generate';
+  readonly isAIConfigurationOpen = signal(false);
+  readonly hasSemanticFields = signal(false);
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -85,12 +110,20 @@ export class GenerateComponent {
     });
   }
 
+  openAIConfiguration(): void {
+    if (this.dataModelId) {
+      this.isAIConfigurationOpen.set(true);
+    }
+  }
+
   private handleRouteParameters(dataModelId: string, jobId: string): void {
     this.dataModelId = dataModelId;
     this.jobId = jobId;
 
     // Reset component-local state for every route context.
     this.generationReadiness.set(null);
+    this.hasSemanticFields.set(false);
+    this.isAIConfigurationOpen.set(false);
     this.generationLoading.set(true);
     this.generationError.set(null);
     this.generationCheckpointLoading.set(false);
@@ -112,6 +145,7 @@ export class GenerateComponent {
       : this.executionStore.beginNewExecution(dataModelId);
 
     this.loadGenerationReadiness(dataModelId, revision);
+    this.loadSemanticCapability(dataModelId, revision);
 
     if (jobId) {
       this.loadExistingGenerationJob(dataModelId, jobId, revision);
@@ -155,6 +189,36 @@ export class GenerateComponent {
           this.generationError.set(
             error?.error?.detail ?? error?.message ?? 'Generation job could not be loaded.',
           );
+        },
+      });
+  }
+
+  private loadSemanticCapability(dataModelId: string, revision: number): void {
+    this.specificationService
+      .getSpecification(dataModelId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (specification: ForgeSpecification) => {
+          if (!this.executionStore.isCurrentContext(dataModelId, null, revision)) {
+            return;
+          }
+
+          const hasSemanticFields = specification.entities.some((entity) =>
+            entity.fields.some(
+              (field) => field.generation?.generator?.toUpperCase() === 'SEMANTIC',
+            ),
+          );
+
+          this.hasSemanticFields.set(hasSemanticFields);
+        },
+        error: () => {
+          if (!this.executionStore.isCurrentContext(dataModelId, null, revision)) {
+            return;
+          }
+
+          // Fail closed: do not expose AI Configuration when the
+          // specification could not be inspected.
+          this.hasSemanticFields.set(false);
         },
       });
   }

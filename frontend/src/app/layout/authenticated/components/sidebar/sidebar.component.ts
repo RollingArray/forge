@@ -1,4 +1,22 @@
 /**
+ * sidebar.component.ts
+ * 
+ * Author:
+ * -------
+ * FORGE Project
+ * 
+ * Purpose:
+ * --------
+ * Implements the shared, route-aware authenticated navigation sidebar.
+ * 
+ * Responsibilities:
+ * ------------------
+ * - Coordinate navigation based on the active route and workspace context.
+ * - Integrate user profile, workspace, and quick-action elements.
+ * - Manage navigation state and route change subscriptions.
+ */
+
+/**
  * File: sidebar.component.ts
  * Purpose: Shared, route-aware FORGE authenticated navigation sidebar.
  */
@@ -241,6 +259,7 @@ export class SidebarComponent {
       return;
     }
 
+
     this.workspaceService.getDataModels().subscribe({
       next: (models) => {
         const model = models.find((item) => item.dataModelId === dataModelId);
@@ -424,8 +443,7 @@ export class SidebarComponent {
           void this.router.navigate(['/workspace', dataModelId, 'data-model', 'population']);
         }
         break;
-
-      case 'generate':
+case 'generate':
         if (dataModelId && dataModelId !== 'ui-kit-design-system') {
           void this.router.navigate(['/workspace', dataModelId, 'data-model', 'generate']);
         }

@@ -1,3 +1,21 @@
+<!--
+workflow-action-bar.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the reusable workflow action bar template.
+
+Responsibilities:
+------------------
+- Display workflow context, title, and description.
+- Render secondary, contextual, auxiliary, and primary actions.
+- Bind action controls to the component inputs and outputs.
+-->
+
 <footer class="workflow-action-bar">
 
   <div class="action-context">
@@ -38,6 +56,15 @@
         variant="primary"
         [disabled]="contextualActionDisabled()"
         (clicked)="handleContextualAction()"
+      />
+    }
+
+    @if (auxiliaryLabel()) {
+      <app-forge-button
+        [label]="auxiliaryLabel()"
+        [icon]="auxiliaryIcon()"
+        variant="secondary"
+        (clicked)="handleAuxiliaryAction()"
       />
     }
 

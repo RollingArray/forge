@@ -1,4 +1,22 @@
 /**
+ * api-loading-message.enum.ts
+ * 
+ * Author:
+ * -------
+ * Ranjoy Sen
+ * 
+ * Purpose:
+ * --------
+ * Defines user-facing loading messages for FORGE API operations.
+ * 
+ * Responsibilities:
+ * ------------------
+ * - Provide consistent messages for API loading and saving states.
+ * - Describe generation, workspace, and specification operations.
+ * - Centralize loading text used by the frontend.
+ */
+
+/**
  * ============================================================================
  * FORGE — Framework for Observed Rules, Generation & Engineered Data
  * ============================================================================
@@ -13,6 +31,10 @@
  */
 
 export enum ApiLoadingMessage {
+  LoadingAIGenerationConfiguration = 'Loading AI generation configuration...',
+  SavingAIGenerationConfiguration = 'Saving AI generation configuration...',
+  RestoringAIGenerationConfigurationDefaults = 'Restoring AI generation defaults...',
+
   LoadingWorkspace = 'Loading workspace...',
   ExportingSpecificationReplacement = 'Loading specification CSV...',
   PreviewingSpecificationReplacement = 'Previewing specification replacement...',
