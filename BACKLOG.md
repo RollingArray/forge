@@ -1,3 +1,21 @@
+<!--
+BACKLOG.md
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Maintains the authoritative engineering backlog and ordered release plan for FORGE.
+
+Responsibilities:
+------------------
+- Record engineering findings, risks, decisions, and test gaps.
+- Track implementation status and acceptance criteria.
+- Maintain release priorities and execution guidance.
+-->
+
 # FORGE Engineering Backlog
 
 This file is the authoritative engineering register for FORGE audit findings,
@@ -810,6 +828,43 @@ Completion evidence:
 - Latest isolated deployment release candidate `20261201T084419Z-509adffa-efa66d` passed candidate archive validation and release eligibility checks.
 - Backend regression suite: 1051/1051 passed.
 - Isolated deployment Playwright E2E: 150/150 automated tests passed; real-email E2E: 1/1 passed.
+##### MS32: AI Generation Configuration
+Status: [done]
+Objective: Verify that AI generation settings can be viewed, configured and persisted independently for each data model, and that generation jobs use an immutable snapshot of the effective configuration.
+
+Visibility and access:
+- [done] **MS32-01**: Open Generate for a model containing semantic fields. Expected result: AI Configuration is displayed beside Start Generation.
+- [done] **MS32-02**: Open Generate for a deterministic-only model. Expected result: AI Configuration is not displayed.
+- [done] **MS32-03**: Open AI Configuration. Expected result: Configuration modal opens for the selected data model.
+- [done] **MS32-04**: Verify provider configuration. Expected result: Administrator-managed provider and model information is displayed read-only.
+- [done] **MS32-05**: Open configuration as a viewer. Expected result: Settings are visible but cannot be modified or saved.
+- [done] **MS32-06**: Open configuration as an owner or contributor. Expected result: Permitted generation settings can be modified.
+
+Configuration editing and persistence:
+- [done] **MS32-07**: Change thinking level. Expected result: Low, Medium and High selection cards work correctly.
+- [done] **MS32-08**: Change temperature. Expected result: Slider updates the selected value within its supported range.
+- [done] **MS32-09**: Change Top P. Expected result: Slider updates the selected value within its supported range.
+- [done] **MS32-10**: Change Top K. Expected result: Optional Top K value is configured correctly.
+- [done] **MS32-11**: Save configuration. Expected result: Overrides are persisted against the selected data model.
+- [done] **MS32-12**: Reload configuration. Expected result: Saved values are restored from persisted configuration.
+- [done] **MS32-13**: Restore defaults. Expected result: Data-model overrides are removed and effective system defaults are restored.
+- [done] **MS32-14**: Close without saving. Expected result: Unsaved changes are discarded.
+
+Data-model isolation:
+- [done] **MS32-15**: Configure two different data models. Expected result: Each model retains its own independent configuration.
+- [done] **MS32-16**: Update one model's configuration. Expected result: The other model's settings remain unchanged.
+
+Generation integration and snapshot:
+- [done] **MS32-17**: Start generation with saved AI configuration. Expected result: The generation job captures the effective configuration at creation.
+- [done] **MS32-18**: Change configuration after job creation. Expected result: Existing job retains its original configuration snapshot.
+- [done] **MS32-19**: Resume an interrupted generation job. Expected result: Original configuration snapshot is reused rather than loading current model settings.
+- [done] **MS32-20**: Start a subsequent generation after changing configuration. Expected result: New job captures the newly saved effective configuration.
+
+Verification evidence:
+- [done] Record UI, API, persistence and job-snapshot evidence through the MS32 Playwright acceptance suite.
+- [pending] Verify that configuration changes do not affect deterministic generation, identity allocation, relationships, foreign keys or validation.
+- [done] Full MS32 Playwright run: 21/21 tests passed (20 MS32 acceptance cases plus local authentication setup); completed in 2.5 minutes using one worker.
+
 - Overall release validation: 1202/1202 tests passed.
 
 Execution order and restart plan:
@@ -824,6 +879,8 @@ Execution order and restart plan:
   - Verify dependent Model Studio and generation E2E suites continue to pass.
 - [pending] Continue MS10-MS27 in the established order, subject to investigation findings and agreed priorities.
 - [done] Implement MS29 generation navigation and job context isolation coverage. MS31-01 through MS31-06 generation event-stream and recovery coverage is implemented and verified. MS30 retains its outstanding cases.
+- [done] Implement and verify MS32 AI Generation Configuration E2E coverage. All 20 acceptance cases passed in the full Playwright run (21/21 including authentication setup).
+
 - [pending] Complete MS28 integrated Aerospace Enterprise Model v2 acceptance after its prerequisite capabilities and lifecycle coverage are validated.
 
 Additional suite-specific acceptance checks and implementation notes:
@@ -871,9 +928,14 @@ Aerospace Enterprise Model v2 output verification:
 - [pending] For statistical distributions, use sufficiently large populations and tolerances rather than expecting a particular random sequence.
 
 Exit criteria:
-- [pending] All 31 suites and their listed test cases are implemented and passing.
+- [pending] All 32 suites and their listed test cases are implemented and passing.
 - [pending] UI behavior and applicable API/specification persistence outcomes are verified.
 - [pending] AI proposal, apply, review, save and reload stages are independently verified.
+- [done] AI generation configuration visibility, permissions, model isolation,
+  persistence, defaults and editing behavior are verified.
+- [done] Generation jobs retain their captured AI configuration through
+  configuration changes, interruption and resume.
+
 - [pending] CSV structural validation, candidate preparation, canonical validation, replacement confirmation, persistence and stale-state protection are verified.
 - [pending] Aerospace Enterprise Model v2 integrated workflows are executed successfully.
 - [pending] Generated datasets and output files are checked for schema, types, formats, record counts, identities, foreign keys, relationships, constraints and semantic behavior.
@@ -1032,6 +1094,32 @@ prevention, composite identities, chunk boundaries, recovery and quality
 reporting.
 
 ---
+
+### 7.7 AI Generation Configuration scenario
+
+Use a data model containing semantic generation fields and a separate
+deterministic-only model.
+
+Scenario:
+- Verify AI Configuration visibility and modal access.
+- Verify administrator-managed provider and model information.
+- Verify viewer and owner/contributor permissions.
+- Change and save generation settings through the UI.
+- Reload and verify persisted configuration.
+- Restore system defaults and verify the effective configuration.
+- Verify independent configurations across two data models.
+- Start generation and verify the effective configuration snapshot.
+- Modify model configuration after job creation and verify the existing job
+  remains unchanged.
+- Interrupt and resume a job and verify its original snapshot is retained.
+- Start a new job and verify it uses the newly saved configuration.
+
+Verify:
+- UI state and user-visible feedback.
+- Applicable API requests and response statuses.
+- Persisted model-specific configuration.
+- Effective configuration captured by each generation job.
+- Snapshot stability after configuration changes and during job recovery.
 
 ## 8. Engineering principles
 
