@@ -1,3 +1,21 @@
+/**
+ * results-quality-analysis.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Coordinates independent quality analysis for a generation job.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Load analysis status and quality report data.
+ * - Subscribe to live analysis progress and manage user actions.
+ * - Present quality metrics and evidence from the completed analysis.
+ */
+
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -8,19 +26,23 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { WorkflowPageComponent } from '../../shared/components/workflow-page/workflow-page.component';
 import { WorkflowRowComponent } from '../../shared/components/workflow-row/workflow-row.component';
+import { AnalysisProgressComponent } from '../../shared/components/analysis-progress/analysis-progress.component';
+import { AnalysisLifecycleStateComponent } from '../../shared/components/analysis-lifecycle-state/analysis-lifecycle-state.component';
 import {
   WorkflowStep,
   WorkflowStepItem,
 } from '../../shared/components/workflow-stepper/workflow-stepper.component';
 import { MetricCardData } from '../../shared/components/metric-grid/metric-card-data';
 
-import { GenerationJobResponse } from '../generate/models/generation.models';
+import type { GenerationAnalysisStatusResponse } from '../../core/interfaces/generation-analysis-status-response.interface';
+import type { GenerationQualityDimensions } from '../../core/interfaces/generation-quality-dimensions.interface';
 import { GenerationService } from '../generate/services/generation.service';
-import { GenerationQualityProfile } from '../results/results.models';
+import { GenerationAnalysisStreamService } from '../generate/services/generation-analysis-stream.service';
 import { ForgeSpecification } from '../../core/interfaces/forge-specification.interface';
 import { SpecificationService } from '../../core/services/specification.service';
 import { QualityEvidenceItem } from '../../core/interfaces/quality-evidence-item.interface';
@@ -36,6 +58,8 @@ import { QualityEvidenceComponent } from './components/quality-evidence/quality-
     CommonModule,
     WorkflowPageComponent,
     WorkflowRowComponent,
+    AnalysisProgressComponent,
+    AnalysisLifecycleStateComponent,
     ResultsQualityAnalysisSummaryComponent,
     QualityEvidenceComponent,
   ],
@@ -47,8 +71,10 @@ export class ResultsQualityAnalysisComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly generationService = inject(GenerationService);
+  private readonly analysisStream = inject(GenerationAnalysisStreamService);
   private readonly specificationService = inject(SpecificationService);
   private readonly destroyRef = inject(DestroyRef);
+  private analysisStreamSubscription: Subscription | null = null;
 
   readonly dataModelId = this.route.snapshot.paramMap.get('dataModelId') ?? '';
   readonly jobId = this.route.snapshot.paramMap.get('jobId') ?? '';
@@ -63,15 +89,18 @@ export class ResultsQualityAnalysisComponent {
 
   readonly activeStep: WorkflowStep = 'results';
 
-  readonly job = signal<GenerationJobResponse | null>(null);
+  readonly analysisStatus = signal<GenerationAnalysisStatusResponse | null>(null);
+  readonly qualityReport = signal<GenerationQualityDimensions | null>(null);
+  readonly actionLoading = signal(false);
+  readonly actionError = signal<string | null>(null);
   readonly specification = signal<ForgeSpecification | null>(null);
   readonly modelName = computed(() => this.specification()?.model.name ?? 'Data Model');
   readonly modelDescription = computed(() => this.specification()?.model.description ?? '');
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
 
-  readonly quality = computed<GenerationQualityProfile | null>(
-    () => this.job()?.quality ?? null,
+  readonly quality = computed<GenerationQualityDimensions | null>(
+    () => this.qualityReport(),
   );
 
   readonly populationFidelityProfile = computed<Record<string, unknown>>(
@@ -152,7 +181,7 @@ export class ResultsQualityAnalysisComponent {
       statistical_fidelity: 'Statistical analysis of numeric fields.',
     };
 
-    const dimensions: (keyof GenerationQualityProfile)[] = [
+    const dimensions: (keyof GenerationQualityDimensions)[] = [
       'population_fidelity',
       'distribution_fidelity',
       'relationship_fidelity',
@@ -174,7 +203,7 @@ export class ResultsQualityAnalysisComponent {
 
   constructor() {
     this.loadSpecification();
-    this.loadGenerationJob();
+    this.loadQualityStatus();
   }
 
   private loadSpecification(): void {
@@ -227,32 +256,101 @@ export class ResultsQualityAnalysisComponent {
     ]);
   }
 
-  private loadGenerationJob(): void {
+  private loadQualityStatus(): void {
     if (!this.dataModelId || !this.jobId) {
       this.loadError.set('The data model ID or generation job ID is missing.');
       this.loading.set(false);
       return;
     }
 
-    this.generationService
-      .getGenerationJob(this.dataModelId, this.jobId)
+    this.watchQualityStatus();
+  }
+
+  private watchQualityStatus(): void {
+    this.analysisStreamSubscription?.unsubscribe();
+
+    this.analysisStreamSubscription = this.analysisStream
+      .watch(this.dataModelId, this.jobId, 'quality')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (job) => {
-          this.job.set(job);
+        next: (status) => {
+          this.analysisStatus.set(status);
           this.loading.set(false);
+
+          if (status.status === 'COMPLETED') {
+            this.actionError.set(null);
+            this.loadQualityReport();
+          } else if (status.status === 'FAILED') {
+            this.actionError.set(
+              status.error || 'Quality analysis failed. You can retry the analysis.',
+            );
+          }
         },
-        error: () => {
+        error: (error: unknown) => {
+          console.error('[FORGE][Quality Status] Stream failed:', error);
           this.loadError.set(
-            'Quality analysis could not be loaded for this generation job.',
+            'Quality analysis status could not be retrieved for this generation job.',
           );
           this.loading.set(false);
         },
       });
   }
 
+  runQualityAnalysis(): void {
+    if (!this.dataModelId || !this.jobId || this.actionLoading()) {
+      return;
+    }
+
+    this.actionLoading.set(true);
+    this.actionError.set(null);
+    this.qualityReport.set(null);
+
+    this.generationService
+      .runGenerationQuality(this.dataModelId, this.jobId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (status) => {
+          this.analysisStatus.set(status);
+          this.actionLoading.set(false);
+
+          if (status.status === 'QUEUED' || status.status === 'RUNNING') {
+            this.watchQualityStatus();
+          } else if (status.status === 'COMPLETED') {
+            this.loadQualityReport();
+          } else if (status.status === 'FAILED') {
+            this.actionError.set(
+              status.error || 'Quality analysis failed. You can retry the analysis.',
+            );
+          }
+        },
+        error: (error) => {
+          this.actionLoading.set(false);
+          this.actionError.set(
+            error?.error?.detail || 'Quality analysis could not be started. Please try again.',
+          );
+        },
+      });
+  }
+
+  private loadQualityReport(): void {
+    this.generationService
+      .getGenerationQuality(this.dataModelId, this.jobId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.qualityReport.set(response.quality);
+          this.actionError.set(null);
+        },
+        error: () => {
+          this.loadError.set(
+            'Quality analysis completed, but its report could not be retrieved.',
+          );
+        },
+      });
+  }
+
   private metricValue(
-    dimension: keyof GenerationQualityProfile,
+    dimension: keyof GenerationQualityDimensions,
     metric: string,
     format?: (value: number) => string,
   ): number | string {

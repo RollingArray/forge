@@ -1,3 +1,21 @@
+/**
+ * results-validation-analysis.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Coordinates independent validation analysis for a generation job.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Load analysis status and validation report data.
+ * - Subscribe to live analysis progress and manage user actions.
+ * - Present validation checks, findings and evidence.
+ */
+
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -8,6 +26,7 @@ import {
   computed,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ForgeSpecification } from '../../core/interfaces/forge-specification.interface';
 import { ValidationCheck } from '../../core/interfaces/validation-check.interface';
@@ -15,14 +34,17 @@ import { SpecificationService } from '../../core/services/specification.service'
 import { CheckStatus } from '../../core/types/check-status.type';
 import { WorkflowPageComponent } from '../../shared/components/workflow-page/workflow-page.component';
 import { WorkflowRowComponent } from '../../shared/components/workflow-row/workflow-row.component';
+import { AnalysisProgressComponent } from '../../shared/components/analysis-progress/analysis-progress.component';
+import { AnalysisLifecycleStateComponent } from '../../shared/components/analysis-lifecycle-state/analysis-lifecycle-state.component';
 import {
   WorkflowStepItem,
   WorkflowStep,
 } from '../../shared/components/workflow-stepper/workflow-stepper.component';
 import type { WorkspaceToolbarFilter } from '../../shared/components/workspace-table-toolbar/workspace-table-toolbar.component';
-import { GenerationJobResponse } from '../generate/models/generation.models';
+import type { GenerationAnalysisStatusResponse } from '../../core/interfaces/generation-analysis-status-response.interface';
 import { GenerationService } from '../generate/services/generation.service';
-import { GenerationValidationSummary } from '../results/results.models';
+import { GenerationAnalysisStreamService } from '../generate/services/generation-analysis-stream.service';
+import type { GenerationValidationSummary } from '../../core/interfaces/generation-validation-summary.interface';
 import { ResultsValidationSummaryComponent } from './components/results-validation-summary/results-validation-summary.component';
 import { ValidationEvidenceComponent } from './components/validation-evidence/validation-evidence.component';
 import { ValidationRuleResultsComponent } from './components/validation-rule-results/validation-rule-results.component';
@@ -37,6 +59,8 @@ import type { ValidationFinding } from '../../core/interfaces/validation-finding
     CommonModule,
     WorkflowPageComponent,
     WorkflowRowComponent,
+    AnalysisProgressComponent,
+    AnalysisLifecycleStateComponent,
     ResultsValidationSummaryComponent,
     ValidationEvidenceComponent,
     ValidationRuleResultsComponent,
@@ -50,8 +74,10 @@ export class ResultsValidationAnalysisComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly generationService = inject(GenerationService);
+  private readonly analysisStream = inject(GenerationAnalysisStreamService);
   private readonly specificationService = inject(SpecificationService);
   private readonly destroyRef = inject(DestroyRef);
+  private analysisStreamSubscription: Subscription | null = null;
 
   readonly steps: readonly WorkflowStepItem[] = [
     { id: 'model', number: 1, label: 'Model' },
@@ -66,7 +92,10 @@ export class ResultsValidationAnalysisComponent {
   readonly dataModelId = this.route.snapshot.paramMap.get('dataModelId') ?? '';
   readonly jobId = this.route.snapshot.paramMap.get('jobId') ?? '';
 
-  readonly job = signal<GenerationJobResponse | null>(null);
+  readonly analysisStatus = signal<GenerationAnalysisStatusResponse | null>(null);
+  readonly validationReport = signal<GenerationValidationSummary | null>(null);
+  readonly actionLoading = signal(false);
+  readonly actionError = signal<string | null>(null);
   readonly specification = signal<ForgeSpecification | null>(null);
   readonly modelName = computed(() => this.specification()?.model.name ?? 'Data Model');
   readonly modelDescription = computed(() => this.specification()?.model.description ?? '');
@@ -76,7 +105,7 @@ export class ResultsValidationAnalysisComponent {
   readonly activeFindingFilter = signal<'all' | 'error' | 'warning'>('all');
 
   readonly validation = computed<GenerationValidationSummary | null>(
-    () => this.job()?.validation ?? null,
+    () => this.validationReport(),
   );
 
   readonly evidenceSections = computed<ValidationCheck[]>(() => {
@@ -267,192 +296,9 @@ export class ResultsValidationAnalysisComponent {
     });
   });
 
-  readonly relationshipEvidenceCheck = computed<ValidationCheck | null>(() => {
-    const quality = this.asRecord(this.job()?.quality);
-    const evidence = this.asRecord(quality['relationship_fidelity']);
-    const groups = this.asRecord(evidence['relationships']);
-    const entries = Object.entries(groups);
-
-    if (entries.length === 0) {
-      return null;
-    }
-
-    const counts = {
-      measured: 0,
-      inconclusive: 0,
-      not_measurable: 0,
-      legacy: 0,
-    };
-
-    const readString = (value: unknown, fallback: string): string =>
-      typeof value === 'string' && value.trim() ? value : fallback;
-
-    const readFields = (value: unknown): string[] =>
-      Array.isArray(value)
-        ? value.filter((item): item is string => typeof item === 'string')
-        : [];
-
-    const records: ValidationCheck['records'] = entries.map(([key, raw]) => {
-      const group = this.asRecord(raw);
-      const relationshipType = readString(
-        group['relationship_type'],
-        'Unspecified',
-      );
-      const rawStatus = readString(group['measurement_status'], 'legacy');
-      const status = rawStatus in counts
-        ? rawStatus as keyof typeof counts
-        : 'legacy';
-
-      counts[status] += 1;
-
-      const source = readString(
-        group['source_entity'] ?? group['parent_entity'],
-        'Unknown entity',
-      );
-      const target = readString(
-        group['target_entity'] ?? group['child_entity'],
-        'Unknown entity',
-      );
-      const sourceFields = readFields(
-        group['source_fields'] ?? group['parent_fields'],
-      );
-      const targetFields = readFields(
-        group['target_fields'] ?? group['child_fields'],
-      );
-
-      const details: ValidationCheck['records'][number]['details'] = [
-        { label: 'Relationship type', value: relationshipType },
-        {
-          label: 'Source',
-          value: sourceFields.length
-            ? `${source} · ${sourceFields.join(', ')}`
-            : source,
-        },
-        {
-          label: 'Target',
-          value: targetFields.length
-            ? `${target} · ${targetFields.join(', ')}`
-            : target,
-        },
-        {
-          label: 'Evidence status',
-          value: status === 'measured'
-            ? 'Measured'
-            : status === 'inconclusive'
-              ? 'Inconclusive'
-              : status === 'not_measurable'
-                ? 'Not measurable'
-                : 'Saved legacy evidence',
-        },
-      ];
-
-      const suppressLegacyMetrics =
-        status === 'legacy' &&
-        ['MANY_TO_ONE', 'MANY_TO_MANY'].includes(
-          relationshipType.toUpperCase(),
-        );
-
-      if (suppressLegacyMetrics) {
-        details.push({
-          label: 'Measurement note',
-          value:
-            'Saved legacy evidence. Direction-sensitive orphan and cardinality metrics are suppressed; this job has not been remeasured.',
-        });
-      } else {
-        const metricKeys = [
-          'parent_rows_checked',
-          'parent_rows_with_null_key',
-          'parent_keys',
-          'duplicate_parent_key_rows',
-          'child_rows_checked',
-          'matched_child_rows',
-          'orphan_child_rows',
-          'null_reference_rows',
-          'partial_null_reference_rows',
-          'mandatory_child_reference_violations',
-          'participating_parent_keys',
-          'parents_without_children',
-          'parent_participation_rate',
-          'mandatory_parent_participation_violations',
-          'minimum_children_per_parent',
-          'maximum_children_per_parent',
-          'average_children_per_participating_parent',
-          'one_to_one_cardinality_violations',
-        ];
-
-        for (const key of metricKeys) {
-          const value = group[key];
-
-          if (
-            value === null ||
-            value === undefined ||
-            !['string', 'number', 'boolean'].includes(typeof value)
-          ) {
-            continue;
-          }
-
-          const formattedValue =
-            key === 'parent_participation_rate' && typeof value === 'number'
-              ? new Intl.NumberFormat('en', {
-                  style: 'percent',
-                  maximumFractionDigits: 2,
-                }).format(value)
-              : typeof value === 'boolean'
-                ? value ? 'Yes' : 'No'
-                : typeof value === 'number' && !Number.isInteger(value)
-                  ? value.toFixed(3)
-                  : String(value);
-
-          details.push({
-            label: this.friendlyLabel(key),
-            value: formattedValue,
-          });
-        }
-
-        const note = group['measurement_note'];
-        if (typeof note === 'string' && note.trim()) {
-          details.push({ label: 'Measurement note', value: note });
-        }
-      }
-
-      return {
-        label: key.replaceAll('_', ' ').replace(/\b\w/g, (character) =>
-          character.toUpperCase(),
-        ),
-        details,
-      };
-    });
-
-    const metrics: ValidationCheck['metrics'] = [
-      { label: 'Relationships analyzed', value: entries.length },
-      { label: 'Measured', value: counts.measured },
-      { label: 'Inconclusive', value: counts.inconclusive },
-      { label: 'Not measurable', value: counts.not_measurable },
-      { label: 'Saved legacy evidence', value: counts.legacy },
-    ];
-
-    const allMeasured = counts.measured === entries.length;
-
-    return {
-      key: 'relationship_fidelity',
-      title: 'Relationship Fidelity',
-      description:
-        'Reviews relationship measurements and per-relationship evidence saved with this generation job.',
-      status: allMeasured ? 'passed' : 'not-checked',
-      statusLabel: allMeasured
-        ? 'Measurements available'
-        : 'Evidence requires review',
-      issueCount: null,
-      metrics,
-      records,
-    };
-  });
-
-  readonly allEvidenceSections = computed<ValidationCheck[]>(() => {
-    const checks = this.evidenceSections();
-    const relationshipCheck = this.relationshipEvidenceCheck();
-    return relationshipCheck ? [...checks, relationshipCheck] : checks;
-  });
+  readonly allEvidenceSections = computed<ValidationCheck[]>(
+    () => this.evidenceSections(),
+  );
 
   readonly toolbarFilters = computed<WorkspaceToolbarFilter[]>(() => [
     {
@@ -531,7 +377,7 @@ export class ResultsValidationAnalysisComponent {
 
   constructor() {
     this.loadSpecification();
-    this.loadGenerationJob();
+    this.loadValidationStatus();
   }
 
   updateSearch(value: string): void {
@@ -592,24 +438,95 @@ export class ResultsValidationAnalysisComponent {
       });
   }
 
-  private loadGenerationJob(): void {
+  private loadValidationStatus(): void {
     if (!this.dataModelId || !this.jobId) {
       this.loadError.set('The data model ID or generation job ID is missing.');
       this.loading.set(false);
       return;
     }
 
-    this.generationService
-      .getGenerationJob(this.dataModelId, this.jobId)
+    this.watchValidationStatus();
+  }
+
+  private watchValidationStatus(): void {
+    this.analysisStreamSubscription?.unsubscribe();
+
+    this.analysisStreamSubscription = this.analysisStream
+      .watch(this.dataModelId, this.jobId, 'validation')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (job) => {
-          this.job.set(job);
+        next: (status) => {
+          this.analysisStatus.set(status);
+          this.loading.set(false);
+
+          if (status.status === 'COMPLETED') {
+            this.actionError.set(null);
+            this.loadValidationReport();
+          } else if (status.status === 'FAILED') {
+            this.actionError.set(
+              status.error || 'Validation failed. You can retry the analysis.',
+            );
+          }
+        },
+        error: (error: unknown) => {
+          console.error('[FORGE][Validation Status] Stream failed:', error);
+          this.loadError.set(
+            'Validation status could not be retrieved for this generation job.',
+          );
           this.loading.set(false);
         },
+      });
+  }
+
+  runValidation(): void {
+    if (!this.dataModelId || !this.jobId || this.actionLoading()) {
+      return;
+    }
+
+    this.actionLoading.set(true);
+    this.actionError.set(null);
+    this.validationReport.set(null);
+
+    this.generationService
+      .runGenerationValidation(this.dataModelId, this.jobId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (status) => {
+          this.analysisStatus.set(status);
+          this.actionLoading.set(false);
+
+          if (status.status === 'QUEUED' || status.status === 'RUNNING') {
+            this.watchValidationStatus();
+          } else if (status.status === 'COMPLETED') {
+            this.loadValidationReport();
+          } else if (status.status === 'FAILED') {
+            this.actionError.set(
+              status.error || 'Validation failed. You can retry the analysis.',
+            );
+          }
+        },
+        error: (error) => {
+          this.actionLoading.set(false);
+          this.actionError.set(
+            error?.error?.detail || 'Validation could not be started. Please try again.',
+          );
+        },
+      });
+  }
+
+  private loadValidationReport(): void {
+    this.generationService
+      .getGenerationValidation(this.dataModelId, this.jobId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.validationReport.set(response.validation);
+          this.actionError.set(null);
+        },
         error: () => {
-          this.loadError.set('Validation analysis could not be loaded for this generation job.');
-          this.loading.set(false);
+          this.loadError.set(
+            'Validation completed, but its report could not be retrieved.',
+          );
         },
       });
   }

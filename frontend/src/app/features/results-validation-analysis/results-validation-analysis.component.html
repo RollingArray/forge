@@ -1,3 +1,21 @@
+<!--
+results-validation-analysis.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the detailed validation analysis page and its lifecycle states.
+
+Responsibilities:
+-----------------
+- Present the validation analysis workflow navigation.
+- Display loading, error, queued, running and completed states.
+- Compose validation summaries, findings and evidence sections.
+-->
+
 <app-workflow-page
   [steps]="steps"
   [activeStep]="activeStep"
@@ -19,23 +37,54 @@
   <app-workflow-row [columns]="1"> </app-workflow-row>
 
   @if (loading()) {
-    <section class="state-card loading-state">
-      <div class="loading-spinner"></div>
-      <div class="state-content">
-        <span class="state-eyebrow">LOADING VALIDATION</span>
-        <h2>Loading validation analysis</h2>
-        <p>Retrieving the validation evidence saved with this generation job.</p>
-      </div>
-    </section>
+    <app-analysis-lifecycle-state
+      state="loading"
+      eyebrow="LOADING VALIDATION"
+      title="Checking validation status"
+      description="Retrieving the independent validation analysis status for this generation job."
+    />
   } @else if (loadError()) {
-    <section class="state-card error-state">
-      <div class="state-icon">!</div>
-      <div class="state-content">
-        <span class="state-eyebrow">VALIDATION ERROR</span>
-        <h2>Analysis could not be loaded</h2>
-        <p>{{ loadError() }}</p>
-      </div>
-    </section>
+    <app-analysis-lifecycle-state
+      state="error"
+      eyebrow="VALIDATION ERROR"
+      title="Analysis could not be loaded"
+      [description]="loadError()!"
+    />
+  } @else if (analysisStatus()?.status === 'NOT_RUN') {
+    <app-analysis-lifecycle-state
+      state="ready"
+      eyebrow="OPTIONAL ANALYSIS"
+      title="Validation has not been run"
+      description="Run deterministic checks against the generated dataset when you need a validation report. This will not change the generation result."
+      [detail]="actionError()"
+      actionLabel="Run validation"
+      [actionLoading]="actionLoading()"
+      (action)="runValidation()"
+    />
+  } @else if (
+    analysisStatus()?.status === 'QUEUED' ||
+    analysisStatus()?.status === 'RUNNING'
+  ) {
+    <app-analysis-lifecycle-state
+      state="running"
+      [eyebrow]="analysisStatus()?.status === 'QUEUED' ? 'VALIDATION QUEUED' : 'VALIDATION RUNNING'"
+      [title]="analysisStatus()?.status === 'QUEUED' ? 'Validation is queued' : 'Validation is in progress'"
+      description="The analysis runs independently of generation. Live progress is shown below."
+    >
+      @if (analysisStatus()?.progress; as progress) {
+        <app-analysis-progress [progress]="progress" />
+      }
+    </app-analysis-lifecycle-state>
+  } @else if (analysisStatus()?.status === 'FAILED') {
+    <app-analysis-lifecycle-state
+      state="error"
+      eyebrow="VALIDATION FAILED"
+      title="Validation could not be completed"
+      [description]="analysisStatus()?.error || actionError() || 'The validation worker reported an error.'"
+      actionLabel="Retry validation"
+      [actionLoading]="actionLoading()"
+      (action)="runValidation()"
+    />
   } @else if (validation(); as result) {
     <app-workflow-row [columns]="1">
       <app-results-validation-summary
@@ -49,8 +98,6 @@
     <app-validation-evidence [checks]="allEvidenceSections()" />
 
     <app-validation-rule-results [rules]="ruleResults()" />
-
-
 
     <app-workflow-row [columns]="1">
       <app-validation-findings
@@ -66,12 +113,12 @@
       <span><strong>Generation job</strong> {{ jobId }}</span>
       <span><strong>Validation checks</strong> {{ evidenceSections().length }} categories</span>
     </div>
-  } @else {
-    <section class="state-card error-state">
-      <div class="state-content">
-        <h2>Validation summary unavailable</h2>
-        <p>This generation job does not contain a validation summary.</p>
-      </div>
-    </section>
+} @else {
+    <app-analysis-lifecycle-state
+      state="unavailable"
+      eyebrow="VALIDATION UNAVAILABLE"
+      title="Validation report unavailable"
+      description="The validation status is complete, but no report content is available."
+    />
   }
 </app-workflow-page>

@@ -1,3 +1,21 @@
+/**
+ * results-quality.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Coordinates the quality results view for a generation execution.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Load quality summary information for the selected job.
+ * - Manage loading, error and results presentation state.
+ * - Coordinate navigation to the detailed quality analysis workflow.
+ */
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +28,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { GenerationService } from '../generate/services/generation.service';
-import { GenerationJobResponse } from '../generate/models/generation.models';
+import type { GenerationJobResponse } from '../../core/interfaces/generation-job-response.interface';
 import { WorkspaceService } from '../../core/services/workspace.service';
 
 @Component({

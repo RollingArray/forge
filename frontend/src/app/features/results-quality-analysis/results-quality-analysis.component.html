@@ -1,3 +1,21 @@
+<!--
+results-quality-analysis.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the detailed quality analysis page and its lifecycle states.
+
+Responsibilities:
+-----------------
+- Present the quality analysis workflow navigation.
+- Display loading, error, queued, running and completed states.
+- Compose quality summaries, progress and evidence sections.
+-->
+
 <app-workflow-page
   [steps]="steps"
   [activeStep]="activeStep"
@@ -17,23 +35,54 @@
   (primaryAction)="backToResults()"
 >
   @if (loading()) {
-    <section class="state-card loading-state">
-      <div class="loading-spinner"></div>
-      <div class="state-content">
-        <span class="state-eyebrow">LOADING QUALITY</span>
-        <h2>Loading quality analysis</h2>
-        <p>Retrieving the quality profile saved with this generation job.</p>
-      </div>
-    </section>
+    <app-analysis-lifecycle-state
+      state="loading"
+      eyebrow="LOADING QUALITY STATUS"
+      title="Checking quality analysis status"
+      description="Retrieving the independent quality analysis status for this generation job."
+    />
   } @else if (loadError()) {
-    <section class="state-card error-state">
-      <div class="state-icon">!</div>
-      <div class="state-content">
-        <span class="state-eyebrow">QUALITY ERROR</span>
-        <h2>Analysis could not be loaded</h2>
-        <p>{{ loadError() }}</p>
-      </div>
-    </section>
+    <app-analysis-lifecycle-state
+      state="error"
+      eyebrow="QUALITY ERROR"
+      title="Analysis could not be loaded"
+      [description]="loadError()!"
+    />
+  } @else if (analysisStatus()?.status === 'NOT_RUN') {
+    <app-analysis-lifecycle-state
+      state="ready"
+      eyebrow="OPTIONAL ANALYSIS"
+      title="Quality analysis has not been run"
+      description="Run quality measurements against the generated dataset when you need detailed fidelity and statistical evidence. This will not change the generation result."
+      [detail]="actionError()"
+      actionLabel="Run quality analysis"
+      [actionLoading]="actionLoading()"
+      (action)="runQualityAnalysis()"
+    />
+  } @else if (
+    analysisStatus()?.status === 'QUEUED' ||
+    analysisStatus()?.status === 'RUNNING'
+  ) {
+    <app-analysis-lifecycle-state
+      state="running"
+      [eyebrow]="analysisStatus()?.status === 'QUEUED' ? 'QUALITY QUEUED' : 'QUALITY RUNNING'"
+      [title]="analysisStatus()?.status === 'QUEUED' ? 'Quality analysis is queued' : 'Quality analysis is in progress'"
+      description="The analysis runs independently of generation. Live progress is shown below."
+    >
+      @if (analysisStatus()?.progress; as progress) {
+        <app-analysis-progress [progress]="progress" />
+      }
+    </app-analysis-lifecycle-state>
+  } @else if (analysisStatus()?.status === 'FAILED') {
+    <app-analysis-lifecycle-state
+      state="error"
+      eyebrow="QUALITY FAILED"
+      title="Quality analysis could not be completed"
+      [description]="analysisStatus()?.error || actionError() || 'The quality worker reported an error.'"
+      actionLabel="Retry quality analysis"
+      [actionLoading]="actionLoading()"
+      (action)="runQualityAnalysis()"
+    />
   } @else if (quality()) {
     <app-workflow-row [columns]="1">
       <app-results-quality-analysis-summary
@@ -54,13 +103,15 @@
       <span><strong>Generation job</strong> {{ jobId }}</span>
       <span><strong>Quality dimensions</strong> {{ evidenceSections().length }}</span>
     </div>
-  } @else {
-    <section class="state-card error-state">
-      <div class="state-content">
-        <span class="state-eyebrow">QUALITY UNAVAILABLE</span>
-        <h2>No quality profile available</h2>
-        <p>This generation job does not contain a quality profile. Other generation results remain available.</p>
-      </div>
-    </section>
+} @else {
+    <app-analysis-lifecycle-state
+      state="unavailable"
+      eyebrow="QUALITY UNAVAILABLE"
+      title="No quality report available"
+      description="The quality status is complete, but no report content is available. You can retry the analysis."
+      actionLabel="Retry quality analysis"
+      [actionLoading]="actionLoading()"
+      (action)="runQualityAnalysis()"
+    />
   }
 </app-workflow-page>
