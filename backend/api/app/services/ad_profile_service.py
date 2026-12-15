@@ -1,7 +1,18 @@
-"""
-File: ad_profile_service.py
-Purpose: Retrieve and validate corporate employee profiles from AD.
-"""
+"""AD Profile Service
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Retrieve and validate corporate employee profiles from the configured Active Directory user API.
+
+Responsibilities:
+-----------------
+- Retrieve employee profiles using normalized corporate email addresses.
+- Establish TLS-secured HTTP connections to the configured directory endpoint.
+- Validate directory responses and reject incomplete, invalid, or mismatched profiles."""
 
 import os
 import ssl
@@ -9,24 +20,10 @@ from typing import Any
 
 import httpx
 import truststore
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from app.models.ad_user_profile_model import ADUserProfile
+from pydantic import ValidationError
 
 
-class ADUserProfile(BaseModel):
-    """Validated corporate employee profile returned by AD."""
-
-    model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
-
-    user_id: str = Field(alias="userId", min_length=1)
-    first_name: str = Field(alias="firstName", min_length=1)
-    last_name: str = Field(alias="lastName", min_length=1)
-    full_name: str = Field(alias="fullName", min_length=1)
-    designation: str = Field(min_length=1)
-    department: str = Field(min_length=1)
-    email: str = Field(min_length=3)
-    country: str = Field(min_length=1)
-    company: str = Field(min_length=1)
-    manager: str = Field(min_length=1)
 
 
 class ADProfileLookupError(RuntimeError):
