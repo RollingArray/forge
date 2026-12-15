@@ -1,0 +1,131 @@
+/*
+analysis-progress.component.css
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the visual presentation of live analysis progress.
+
+Responsibilities:
+-----------------
+- Style the progress indicator, activity message and details.
+- Present progress information with responsive layout behavior.
+- Respect reduced-motion preferences for animated indicators.
+*/
+
+.analysis-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--forge-glass-border);
+  border-radius: 10px;
+  background: var(--forge-glass-surface-end);
+  box-sizing: border-box;
+}
+
+.analysis-progress-spinner {
+  display: block;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--forge-spinner-track);
+  border-top-color: var(--forge-primary);
+  border-radius: 50%;
+  animation: analysis-progress-spin 800ms linear infinite;
+}
+
+.analysis-progress-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.analysis-progress-heading,
+.analysis-progress-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.analysis-progress-label {
+  color: var(--forge-text-eyebrow);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.analysis-progress-stage {
+  color: var(--forge-text-heading);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  text-transform: capitalize;
+}
+
+.analysis-progress-message {
+  margin: 0;
+  color: var(--forge-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.analysis-progress-detail {
+  padding-top: 8px;
+  border-top: 1px solid var(--forge-glass-border);
+  color: var(--forge-text-secondary);
+  font-size: 12px;
+}
+
+.analysis-progress-detail strong {
+  color: var(--forge-text-heading);
+  font-weight: 650;
+  text-align: right;
+}
+
+@keyframes analysis-progress-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .analysis-progress {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .analysis-progress-spinner {
+    flex-basis: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .analysis-progress-heading,
+  .analysis-progress-detail {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .analysis-progress-stage,
+  .analysis-progress-detail strong {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-progress-spinner {
+    animation-duration: 2s;
+  }
+}

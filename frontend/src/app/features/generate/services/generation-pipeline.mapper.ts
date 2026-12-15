@@ -1,5 +1,24 @@
+/**
+ * generation-pipeline.mapper.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Maps generation readiness and job data into pipeline graph structures.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Convert readiness information into pipeline nodes and edges.
+ * - Map generation job state to the corresponding pipeline representation.
+ * - Provide a consistent graph model for pipeline presentation.
+ */
+
 import { Injectable } from '@angular/core';
-import { GenerationReadiness, GenerationJobResponse } from '../models/generation.models';
+import type { GenerationJobResponse } from '../../../core/interfaces/generation-job-response.interface';
+import type { GenerationReadiness } from '../../../core/interfaces/generation-readiness.interface';
 import { GenerationPipelineNode } from '../../../core/interfaces/generation-pipeline-node.interface';
 import { GenerationPipelineGraph } from '../../../core/interfaces/generation-pipeline-graph.interface';
 import { GenerationPipelineEdge } from '../../../core/interfaces/generation-pipeline-edge.interface';

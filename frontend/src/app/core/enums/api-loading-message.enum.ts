@@ -16,20 +16,6 @@
  * - Centralize loading text used by the frontend.
  */
 
-/**
- * ============================================================================
- * FORGE — Framework for Observed Rules, Generation & Engineered Data
- * ============================================================================
- *
- * File: api-loading-message.enum.ts
- * Purpose: Defines messages displayed during FORGE API operations.
- *
- * Author: Ranjoy Sen
- * Email: ranjoy.sen@collins.com
- *
- * ============================================================================
- */
-
 export enum ApiLoadingMessage {
   LoadingAIGenerationConfiguration = 'Loading AI generation configuration...',
   SavingAIGenerationConfiguration = 'Saving AI generation configuration...',
@@ -75,7 +61,13 @@ export enum ApiLoadingMessage {
   LoadingGenerationJob = 'Loading generation job...',
   LoadingGenerationExecution = 'Loading generation execution...',
   LoadingGenerationValidation = 'Loading generation validation...',
+  LoadingGenerationValidationStatus = 'Loading validation analysis status...',
+  StartingGenerationValidation = 'Starting validation analysis...',
+  LoadingGenerationValidationReport = 'Loading validation report...',
   LoadingGenerationQuality = 'Loading generation quality...',
+  LoadingGenerationQualityStatus = 'Loading quality analysis status...',
+  StartingGenerationQuality = 'Starting quality analysis...',
+  LoadingGenerationQualityReport = 'Loading quality report...',
   LoadingGenerationCheckpoint = 'Loading generation checkpoint...',
   LoadingGeneratedFiles = 'Loading generated files...',
   LoadingArtifactPreview = 'Loading artifact preview...',

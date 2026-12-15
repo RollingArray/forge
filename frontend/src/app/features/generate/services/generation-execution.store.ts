@@ -1,11 +1,27 @@
+/**
+ * generation-execution.store.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Maintains client-side state for an active generation execution.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Store generation job status, activity and checkpoint information.
+ * - Apply incoming generation events to the execution state.
+ * - Coordinate execution state updates with the generation service.
+ */
+
 import { Injectable, inject, signal } from '@angular/core';
-import {
-  GenerationActivityEvent,
-  GenerationEntityCompletedEvent,
-  GenerationJobResponse,
-  GenerationJobStatus,
-  GenerationSseEvent,
-} from '../models/generation.models';
+import type { GenerationActivityEvent } from '../../../core/interfaces/generation-activity-event.interface';
+import type { GenerationEntityCompletedEvent } from '../../../core/interfaces/generation-entity-completed-event.interface';
+import type { GenerationJobResponse } from '../../../core/interfaces/generation-job-response.interface';
+import type { GenerationJobStatus } from '../../../core/interfaces/generation-job-status.type';
+import type { GenerationSseEvent } from '../../../core/interfaces/generation-sse-event.type';
 import { GenerationService } from './generation.service';
 import {
   GenerationCheckpoint,

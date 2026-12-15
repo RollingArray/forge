@@ -1,3 +1,21 @@
+<!--
+results.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the generation results page layout and content.
+
+Responsibilities:
+-----------------
+- Present the results workflow navigation and page actions.
+- Display the generated dataset and execution outcome.
+- Compose the results summary and analysis sections.
+-->
+
 <app-workflow-page
   [steps]="steps"
   [activeStep]="activeStep"
@@ -22,14 +40,51 @@
     [dataModelName]="dataModelName()"
   />
 
-  <app-results-validation
-    [validation]="generationValidation()"
-    (viewDetails)="viewValidationDetails()"
-  />
-  <app-results-quality-summary
-    [quality]="generationQualitySummary()"
-    (viewDetails)="viewQualityDetails()"
-  />
+  <app-workspace-section>
+    <app-workspace-header
+      eyebrow="OPTIONAL ANALYSIS"
+      title="Explore generated data"
+      summary="Validation and quality analysis are independent activities. Run either one when you need its report."
+    />
+
+    <div class="analysis-actions">
+      <app-content-card padding="18px">
+        <article class="analysis-action-card">
+          <div class="analysis-action-content">
+            <span class="analysis-action-icon material-symbols-outlined">verified</span>
+            <div>
+              <h3>Dataset Validation</h3>
+              <p>Run deterministic checks on generated rows, relationships, and business constraints.</p>
+            </div>
+          </div>
+          <app-forge-button
+            label="Open validation analysis"
+            icon="arrow_forward"
+            variant="secondary"
+            (clicked)="viewValidationDetails()"
+          />
+        </article>
+      </app-content-card>
+
+      <app-content-card padding="18px">
+        <article class="analysis-action-card">
+          <div class="analysis-action-content">
+            <span class="analysis-action-icon material-symbols-outlined">query_stats</span>
+            <div>
+              <h3>Generation Quality</h3>
+              <p>Analyze population fidelity, distributions, relationships, and statistical characteristics.</p>
+            </div>
+          </div>
+          <app-forge-button
+            label="Open quality analysis"
+            icon="arrow_forward"
+            variant="secondary"
+            (clicked)="viewQualityDetails()"
+          />
+        </article>
+      </app-content-card>
+    </div>
+  </app-workspace-section>
 
   <app-workflow-row [columns]="2">
     <app-generated-files

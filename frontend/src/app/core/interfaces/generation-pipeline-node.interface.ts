@@ -1,18 +1,22 @@
 /**
- * ============================================================================
- * FORGE — Framework for Observed Rules, Generation & Engineered Data
- * ============================================================================
+ * generation-pipeline-node.interface.ts
  *
- * File: generation-pipeline-node.interface.ts
- * Purpose: Defines the generation pipeline node contract.
+ * Author:
+ * -------
+ * Ranjoy Sen
  *
- * Author: Ranjoy Sen
- * Email: ranjoy.sen@collins.com
+ * Purpose:
+ * --------
+ * Defines the node contract used to represent a stage in the generation pipeline.
  *
- * ============================================================================
+ * Responsibilities:
+ * -----------------
+ * - Define the node identity, display information and execution state.
+ * - Provide a shared type contract for pipeline graph construction and rendering.
+ * - Keep pipeline node definitions independent of UI implementation details.
  */
 
-import { GenerationEntityStatus } from '../../features/generate/models/generation.models';
+import type { GenerationEntityStatus } from './generation-entity-status.type';
 
 export interface GenerationPipelineNode {
   id: string;

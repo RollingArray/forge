@@ -1,3 +1,21 @@
+/**
+ * artifact-preview.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Presents a preview of a generated artifact.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Display artifact preview content and associated metadata.
+ * - Manage preview state and user interactions.
+ * - Expose preview actions to consuming results components.
+ */
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,10 +26,8 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import {
-  GenerationArtifact,
-  GenerationArtifactPreview,
-} from '../../results.models';
+import type { GenerationArtifactPreview } from '../../../../core/interfaces/generation-artifact-preview.interface';
+import type { GenerationArtifact } from '../../../../core/interfaces/generation-artifact.interface';
 import { WorkspaceSectionComponent } from '../../../../shared/components/workspace-section/workspace-section.component';
 import { WorkspaceHeaderComponent } from '../../../../shared/components/workspace-header/workspace-header.component';
 import { WorkspaceSimpleTableComponent } from '../../../../shared/components/workspace-simple-table/workspace-simple-table.component';

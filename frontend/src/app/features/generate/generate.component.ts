@@ -3,17 +3,17 @@
  * 
  * Author:
  * -------
- * FORGE Project
+ * Ranjoy Sen
  * 
  * Purpose:
  * --------
- * Controls the frontend synthetic data generation workflow.
+ * Coordinates the frontend generation workflow and its user-facing state.
  * 
  * Responsibilities:
- * ------------------
- * - Load generation readiness, plans, jobs, and execution state.
- * - Coordinate generation actions and job lifecycle controls.
- * - Present progress, activity, checkpoints, and AI configuration.
+ * -----------------
+ * - Present the generation workflow and its navigation steps.
+ * - Coordinate readiness, generation execution and progress presentation.
+ * - Handle generation controls and transitions to the results workflow.
  */
 
 import { formatStatusLabel } from '../../shared/utils/status-label.util';
@@ -48,7 +48,8 @@ import { GenerationPipelineComponent } from './components/generation-pipeline/ge
 import { EntityGenerationProgressComponent } from './components/entity-generation-progress/entity-generation-progress.component';
 import { GenerationCheckpointComponent } from './components/generation-checkpoint/generation-checkpoint.component';
 import { GenerationActivityComponent } from '../../shared/components/generation-activity/generation-activity.component';
-import { GenerationJobResponse, GenerationReadiness } from './models/generation.models';
+import type { GenerationJobResponse } from '../../core/interfaces/generation-job-response.interface';
+import type { GenerationReadiness } from '../../core/interfaces/generation-readiness.interface';
 import { AIConfigurationComponent } from '../ai-configuration/ai-configuration.component';
 import { SpecificationService } from '../../core/services/specification.service';
 import { ForgeSpecification } from '../../core/interfaces/forge-specification.interface';

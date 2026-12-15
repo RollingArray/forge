@@ -1,0 +1,81 @@
+/*
+analysis-lifecycle-state.component.css
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Defines the visual presentation of asynchronous analysis lifecycle states.
+
+Responsibilities:
+-----------------
+- Style loading, running, ready, error and unavailable states.
+- Define status icons, progress indicators and responsive layout.
+- Respect reduced-motion preferences for animated indicators.
+*/
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.analysis-lifecycle-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.analysis-lifecycle-status-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.analysis-lifecycle-state-icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--forge-text-secondary);
+  font-size: 26px;
+}
+
+.analysis-lifecycle-detail {
+  margin: 0 0 12px;
+  color: var(--forge-error-strong);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.analysis-lifecycle-spinner {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin: 2px 0 0;
+  border: 3px solid var(--forge-spinner-track);
+  border-top-color: var(--forge-primary);
+  border-radius: 50%;
+  animation: analysis-lifecycle-spin 800ms linear infinite;
+}
+
+.analysis-lifecycle-error .analysis-lifecycle-state-icon,
+.analysis-lifecycle-unavailable .analysis-lifecycle-state-icon {
+  color: var(--forge-error-strong);
+}
+
+.analysis-lifecycle-spinner {
+  display: block;
+}
+
+@keyframes analysis-lifecycle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-lifecycle-spinner {
+    animation-duration: 2s;
+  }
+}

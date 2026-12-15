@@ -1,10 +1,28 @@
+/**
+ * results-validation.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Presents the validation summary associated with generated data.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Display validation metrics and summary information.
+ * - Expose available validation-analysis actions.
+ * - Provide a consistent validation summary for the results workflow.
+ */
+
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ForgeButtonComponent } from '../../../../shared/components/forge-button/forge-button.component';
 
 import { MetricCardData } from '../../../../shared/components/metric-grid/metric-card-data';
 import { MetricGridComponent } from '../../../../shared/components/metric-grid/metric-grid.component';
-import { GenerationValidationSummaryResponse } from '../../results.models';
+import type { GenerationValidationSummaryResponse } from '../../../../core/interfaces/generation-validation-summary-response.interface';
 import { WorkspaceSectionComponent } from '../../../../shared/components/workspace-section/workspace-section.component';
 import { WorkspaceHeaderComponent } from '../../../../shared/components/workspace-header/workspace-header.component';
 

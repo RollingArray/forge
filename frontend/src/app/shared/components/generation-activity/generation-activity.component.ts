@@ -1,9 +1,25 @@
+/**
+ * generation-activity.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Transforms generation activity events into user-facing activity details.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Filter and order the activity events displayed to users.
+ * - Format activity messages, icons and relative timestamps.
+ * - Present semantic and entity generation activity consistently.
+ */
+
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import {
-  GenerationActivityEvent,
-  GenerationSemanticCallProgressEvent,
-} from '../../../features/generate/models/generation.models';
+import type { GenerationActivityEvent } from '../../../core/interfaces/generation-activity-event.interface';
+import type { GenerationSemanticCallProgressEvent } from '../../../core/interfaces/generation-semantic-call-progress-event.interface';
 
 @Component({
   selector: 'app-generation-activity',

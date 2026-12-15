@@ -1,3 +1,21 @@
+/**
+ * entity-generation-progress.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Presents entity-level progress while a generation job is executing.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Display progress information for individual generated entities.
+ * - Manage progress item visibility and scrolling behavior.
+ * - Respond to changes in the generation progress inputs.
+ */
+
 import { formatStatusLabel } from '../../../../shared/utils/status-label.util';
 import { WorkspaceScrollAreaComponent } from '../../../../shared/components/workspace-scroll-area/workspace-scroll-area.component';
 import { WorkspaceSectionComponent } from '../../../../shared/components/workspace-section/workspace-section.component';
@@ -14,11 +32,9 @@ import {
 } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 
-import {
-  GenerationEntityProgress,
-  GenerationChunkProgressEvent,
-  GenerationSemanticCallProgressEvent,
-} from '../../models/generation.models';
+import type { GenerationChunkProgressEvent } from '../../../../core/interfaces/generation-chunk-progress-event.interface';
+import type { GenerationEntityProgress } from '../../../../core/interfaces/generation-entity-progress.interface';
+import type { GenerationSemanticCallProgressEvent } from '../../../../core/interfaces/generation-semantic-call-progress-event.interface';
 
 import { WorkspaceHeaderComponent } from '../../../../shared/components/workspace-header/workspace-header.component';
 import { WorkspaceTableComponent } from '../../../../shared/components/workspace-table/workspace-table.component';

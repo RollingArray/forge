@@ -1,3 +1,21 @@
+/**
+ * results-execution-summary.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Presents summary metrics for a completed generation execution.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Display execution summary information and metrics.
+ * - Format execution data for the results workspace.
+ * - Provide a consistent summary presentation for a generation job.
+ */
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,7 +23,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { GenerationExecutionSummaryResponse } from '../../../generate/models/generation.models';
+import type { GenerationExecutionSummaryResponse } from '../../../../core/interfaces/generation-execution-summary-response.interface';
 import { MetricCardData } from '../../../../shared/components/metric-grid/metric-card-data';
 import { MetricGridComponent } from '../../../../shared/components/metric-grid/metric-grid.component';
 import { WorkspaceHeaderComponent } from '../../../../shared/components/workspace-header/workspace-header.component';

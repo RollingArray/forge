@@ -1,3 +1,21 @@
+/**
+ * results-quality-summary.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Presents the quality summary associated with generated data.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Display quality metrics and summary information.
+ * - Expose available quality-analysis actions.
+ * - Provide a consistent quality summary for the results workflow.
+ */
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,10 +26,8 @@ import { CommonModule } from '@angular/common';
 import { ForgeButtonComponent } from '../../../../shared/components/forge-button/forge-button.component';
 import { MetricCardData } from '../../../../shared/components/metric-grid/metric-card-data';
 import { MetricGridComponent } from '../../../../shared/components/metric-grid/metric-grid.component';
-import {
-  GenerationQualityMetricSummary,
-  GenerationQualitySummary,
-} from '../../results.models';
+import type { GenerationQualityMetricSummary } from '../../../../core/interfaces/generation-quality-metric-summary.interface';
+import type { GenerationQualitySummary } from '../../../../core/interfaces/generation-quality-summary.interface';
 import { WorkspaceSectionComponent } from '../../../../shared/components/workspace-section/workspace-section.component';
 import { WorkspaceHeaderComponent } from '../../../../shared/components/workspace-header/workspace-header.component';
 

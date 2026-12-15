@@ -1,0 +1,70 @@
+<!--
+analysis-lifecycle-state.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Renders the shared lifecycle state presentation for analysis workflows.
+
+Responsibilities:
+-----------------
+- Display the lifecycle heading and status-specific content.
+- Render projected progress or detail content.
+- Present optional actions with loading-state feedback.
+-->
+
+<app-workspace-section>
+  <app-workspace-header
+    [eyebrow]="eyebrow()"
+    [title]="title()"
+    [summary]="description()"
+  />
+
+  <div
+    class="analysis-lifecycle-status"
+    [class.analysis-lifecycle-loading]="state() === 'loading'"
+    [class.analysis-lifecycle-running]="state() === 'running'"
+    [class.analysis-lifecycle-ready]="state() === 'ready'"
+    [class.analysis-lifecycle-error]="state() === 'error'"
+    [class.analysis-lifecycle-unavailable]="state() === 'unavailable'"
+    aria-live="polite"
+  >
+    @if (state() === 'loading') {
+      <span class="analysis-lifecycle-spinner" aria-hidden="true"></span>
+    } @else if (!actionLabel()) {
+      <span class="material-symbols-outlined analysis-lifecycle-state-icon" aria-hidden="true">
+        {{
+          state() === 'ready'
+            ? 'fact_check'
+            : state() === 'error'
+              ? 'error'
+              : 'info'
+        }}
+      </span>
+    }
+
+    <div class="analysis-lifecycle-status-content">
+      @if (detail()) {
+        <p class="analysis-lifecycle-detail">{{ detail() }}</p>
+      }
+
+      <ng-content />
+
+      @if (actionLabel(); as label) {
+        <div class="analysis-lifecycle-actions">
+          <app-forge-button
+            [label]="actionLoading() ? 'Please wait…' : label"
+            [icon]="actionLoading() ? 'hourglass_top' : state() === 'ready' ? 'fact_check' : 'refresh'"
+            variant="primary"
+            [disabled]="actionLoading()"
+            [ariaLabel]="actionLoading() ? 'Please wait' : label"
+            (clicked)="action.emit()"
+          />
+        </div>
+      }
+    </div>
+  </div>
+</app-workspace-section>

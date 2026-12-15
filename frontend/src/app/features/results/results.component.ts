@@ -1,3 +1,21 @@
+/**
+ * results.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Coordinates the generation results page and its displayed data.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Load and manage the selected generation execution context.
+ * - Coordinate results navigation and page-level state.
+ * - Provide data and actions to the results page components.
+ */
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,22 +34,18 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { GenerationService } from '../generate/services/generation.service';
 import { WorkspaceService } from '../../core/services/workspace.service';
-import {
-  GenerationExecutionSummaryResponse,
-} from '../generate/models/generation.models';
-import {
-  GenerationArtifact,
-  GenerationArtifactPreview,
-  GenerationQualitySummary,
-  GenerationValidationSummaryResponse,
-} from './results.models';
+import type { GenerationExecutionSummaryResponse } from '../../core/interfaces/generation-execution-summary-response.interface';
+import type { GenerationArtifactPreview } from '../../core/interfaces/generation-artifact-preview.interface';
+import type { GenerationArtifact } from '../../core/interfaces/generation-artifact.interface';
 
 import { ResultsExecutionSummaryComponent } from './components/results-execution-summary/results-execution-summary.component';
 import { GeneratedFilesComponent } from './components/generated-files/generated-files.component';
 import { ArtifactPreviewComponent } from './components/artifact-preview/artifact-preview.component';
-import { ResultsValidationComponent } from './components/results-validation/results-validation.component';
 import { WorkflowRowComponent } from '../../shared/components/workflow-row/workflow-row.component';
-import { ResultsQualitySummaryComponent } from './components/results-quality-summary/results-quality-summary.component';
+import { WorkspaceSectionComponent } from '../../shared/components/workspace-section/workspace-section.component';
+import { WorkspaceHeaderComponent } from '../../shared/components/workspace-header/workspace-header.component';
+import { ForgeButtonComponent } from '../../shared/components/forge-button/forge-button.component';
+import { ContentCardComponent } from '../../shared/components/content-card/content-card.component';
 
 @Component({
   selector: 'app-results',
@@ -43,8 +57,10 @@ import { ResultsQualitySummaryComponent } from './components/results-quality-sum
     ResultsExecutionSummaryComponent,
     GeneratedFilesComponent,
     ArtifactPreviewComponent,
-    ResultsValidationComponent,
-    ResultsQualitySummaryComponent,
+    WorkspaceSectionComponent,
+    WorkspaceHeaderComponent,
+    ForgeButtonComponent,
+    ContentCardComponent,
   ],
   templateUrl: './results.component.html',
   styleUrl: './results.component.css',
@@ -75,10 +91,6 @@ export class ResultsComponent {
 
   readonly generationExecution =
     signal<GenerationExecutionSummaryResponse | null>(null);
-  readonly generationValidation =
-    signal<GenerationValidationSummaryResponse | null>(null);
-  readonly generationQualitySummary =
-    signal<GenerationQualitySummary | null>(null);
   readonly dataModelName = signal('');
 
   readonly artifacts = signal<GenerationArtifact[]>([]);
@@ -95,8 +107,6 @@ export class ResultsComponent {
 
   constructor() {
     this.loadGenerationExecution();
-    this.loadGenerationValidation();
-    this.loadGenerationQualitySummary();
     this.loadDataModel();
     this.loadArtifacts();
   }
@@ -282,7 +292,7 @@ export class ResultsComponent {
       case 'COMPLETED':
         return 'Generated data is ready for review and download.';
       case 'PARTIALLY_COMPLETED':
-        return 'Generation produced partial results. Review the generated data and validation outcome.';
+        return 'Generation produced partial results. Review the generated data and execution outcome.';
       case 'FAILED':
         return 'Generation did not produce usable output. Review the execution outcome.';
       case 'CANCELLED':
@@ -324,36 +334,6 @@ export class ResultsComponent {
       .subscribe({
         next: (execution) => {
           this.generationExecution.set(execution);
-        },
-      });
-  }
-
-  private loadGenerationValidation(): void {
-    if (!this.dataModelId || !this.jobId) {
-      return;
-    }
-
-    this.generationService
-      .getGenerationValidationSummary(this.dataModelId, this.jobId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (validation) => {
-          this.generationValidation.set(validation);
-        },
-      });
-  }
-
-  private loadGenerationQualitySummary(): void {
-    if (!this.dataModelId || !this.jobId) {
-      return;
-    }
-
-    this.generationService
-      .getGenerationQualitySummary(this.dataModelId, this.jobId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (summary) => {
-          this.generationQualitySummary.set(summary);
         },
       });
   }

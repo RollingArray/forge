@@ -1,3 +1,21 @@
+/**
+ * generated-file-data.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Displays generated dataset records and their associated file data.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Load generated file data using the selected execution context.
+ * - Present record data and loading or error states.
+ * - Coordinate navigation and data retrieval for the selected job.
+ */
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,7 +32,7 @@ import { GenerationService } from '../generate/services/generation.service';
 import { Favorite } from '../../core/interfaces/favorite.interface';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { WorkspaceToolbarAction } from '../../shared/components/workspace-table-toolbar/workspace-table-toolbar.component';
-import { GenerationArtifactDataPage } from '../results/results.models';
+import type { GenerationArtifactDataPage } from '../../core/interfaces/generation-artifact-data-page.interface';
 import { WorkflowPageComponent } from '../../shared/components/workflow-page/workflow-page.component';
 import {
   WorkflowStep,

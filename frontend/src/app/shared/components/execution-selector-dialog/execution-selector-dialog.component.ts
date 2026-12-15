@@ -1,3 +1,21 @@
+/**
+ * execution-selector-dialog.component.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Allows users to select a data model and generation job for a destination.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Load available execution contexts when the dialog opens.
+ * - Manage model and job selection and validate the selection.
+ * - Emit the confirmed execution context and destination.
+ */
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,10 +32,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, of } from 'rxjs';
 
 import { GenerationService } from '../../../features/generate/services/generation.service';
-import {
-  ExecutionContextDataModel,
-  ExecutionContextJob,
-} from '../../../features/generate/models/generation.models';
+import type { ExecutionContextDataModel } from '../../../core/interfaces/execution-context-data-model.interface';
+import type { ExecutionContextJob } from '../../../core/interfaces/execution-context-job.interface';
 import { ContentCardComponent } from '../content-card/content-card.component';
 import { ContentGridComponent } from '../content-grid/content-grid.component';
 import { FormDialogComponent } from '../form-dialog/form-dialog.component';

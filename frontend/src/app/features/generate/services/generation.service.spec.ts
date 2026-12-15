@@ -1,3 +1,21 @@
+/**
+ * generation.service.spec.ts
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Verifies the HTTP operations and behavior of the generation service.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Test generation API requests and response handling.
+ * - Verify request parameters, headers and loading-message behavior.
+ * - Validate service behavior using the Angular HTTP testing utilities.
+ */
+
 import { TestBed } from '@angular/core/testing';
 import {
   provideHttpClient,
@@ -82,7 +100,7 @@ describe('GenerationService dedicated Results APIs', () => {
       },
     });
 
-    const request = http.expectOne(`${baseUrl}/execution`);
+    const request = http.expectOne(`${baseUrl}/execution/summary`);
 
     expect(request.request.method).toBe('GET');
     expect(
@@ -130,8 +148,145 @@ describe('GenerationService dedicated Results APIs', () => {
     expect(request.request.method).toBe('GET');
     expect(
       request.request.context.get(API_LOADING_MESSAGE),
-    ).toBe(ApiLoadingMessage.LoadingGenerationValidation);
+    ).toBe(ApiLoadingMessage.LoadingGenerationValidationReport);
 
+    request.flush(payload);
+
+    expect(actual).toEqual(payload);
+  });
+
+  it('queues validation analysis with POST', () => {
+    const payload = {
+      data_model_id: dataModelId,
+      job_id: jobId,
+      analysis_type: 'validation',
+      status: 'QUEUED',
+      run_id: 'validation-run-1',
+      attempt_count: 1,
+      queued_at: '2026-12-14T16:00:00Z',
+      started_at: null,
+      completed_at: null,
+      error: null,
+    };
+
+    let actual: unknown;
+
+    service.runGenerationValidation(dataModelId, jobId).subscribe({
+      next: (response) => actual = response,
+    });
+
+    const request = http.expectOne(`${baseUrl}/validation`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    request.flush(payload);
+
+    expect(actual).toEqual(payload);
+  });
+
+  it('retrieves validation analysis status', () => {
+    const payload = {
+      data_model_id: dataModelId,
+      job_id: jobId,
+      analysis_type: 'validation',
+      status: 'RUNNING',
+      run_id: 'validation-run-1',
+      attempt_count: 1,
+      queued_at: '2026-12-14T16:00:00Z',
+      started_at: '2026-12-14T16:00:01Z',
+      completed_at: null,
+      error: null,
+    };
+
+    let actual: unknown;
+
+    service.getGenerationValidationStatus(dataModelId, jobId).subscribe({
+      next: (response) => actual = response,
+    });
+
+    const request = http.expectOne(`${baseUrl}/validation/status`);
+    expect(request.request.method).toBe('GET');
+    request.flush(payload);
+
+    expect(actual).toEqual(payload);
+  });
+
+  it('queues quality analysis with POST', () => {
+    const payload = {
+      data_model_id: dataModelId,
+      job_id: jobId,
+      analysis_type: 'quality',
+      status: 'QUEUED',
+      run_id: 'quality-run-1',
+      attempt_count: 1,
+      queued_at: '2026-12-14T16:00:00Z',
+      started_at: null,
+      completed_at: null,
+      error: null,
+    };
+
+    let actual: unknown;
+
+    service.runGenerationQuality(dataModelId, jobId).subscribe({
+      next: (response) => actual = response,
+    });
+
+    const request = http.expectOne(`${baseUrl}/quality`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    request.flush(payload);
+
+    expect(actual).toEqual(payload);
+  });
+
+  it('retrieves quality analysis status', () => {
+    const payload = {
+      data_model_id: dataModelId,
+      job_id: jobId,
+      analysis_type: 'quality',
+      status: 'COMPLETED',
+      run_id: 'quality-run-1',
+      attempt_count: 1,
+      queued_at: '2026-12-14T16:00:00Z',
+      started_at: '2026-12-14T16:00:01Z',
+      completed_at: '2026-12-14T16:00:05Z',
+      error: null,
+    };
+
+    let actual: unknown;
+
+    service.getGenerationQualityStatus(dataModelId, jobId).subscribe({
+      next: (response) => actual = response,
+    });
+
+    const request = http.expectOne(`${baseUrl}/quality/status`);
+    expect(request.request.method).toBe('GET');
+    request.flush(payload);
+
+    expect(actual).toEqual(payload);
+  });
+
+  it('retrieves the independent quality report', () => {
+    const payload = {
+      data_model_id: dataModelId,
+      job_id: jobId,
+      quality: {
+        population_fidelity: { fidelity_rate: 1 },
+        distribution_fidelity: { fields_analyzed: 12 },
+        relationship_fidelity: { relationships_analyzed: 8 },
+        identity_space_utilization: { entities_analyzed: 4 },
+        statistical_fidelity: { numeric_fields_analyzed: 6 },
+        performance: {},
+      },
+    };
+
+    let actual: unknown;
+
+    service.getGenerationQuality(dataModelId, jobId).subscribe({
+      next: (response) => actual = response,
+    });
+
+    const request = http.expectOne(`${baseUrl}/quality`);
+    expect(request.request.method).toBe('GET');
     request.flush(payload);
 
     expect(actual).toEqual(payload);
@@ -146,7 +301,7 @@ describe('GenerationService dedicated Results APIs', () => {
       },
     });
 
-    const request = http.expectOne(`${baseUrl}/execution`);
+    const request = http.expectOne(`${baseUrl}/execution/summary`);
 
     request.flush(
       { detail: 'Execution unavailable' },

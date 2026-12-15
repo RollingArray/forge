@@ -1,0 +1,54 @@
+<!--
+analysis-progress.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Renders the current activity and progress details of an analysis.
+
+Responsibilities:
+-----------------
+- Display the active analysis stage and status message.
+- Show entity and completed-item details when available.
+- Provide an accessible live region for progress updates.
+-->
+
+<div class="analysis-progress" aria-live="polite">
+  <span class="analysis-progress-spinner" aria-hidden="true"></span>
+
+  <div class="analysis-progress-content">
+    <div class="analysis-progress-heading">
+      <span class="analysis-progress-label">CURRENT ACTIVITY</span>
+      <span class="analysis-progress-stage">
+        {{ progress.stage.replaceAll('_', ' ') }}
+      </span>
+    </div>
+
+    <p class="analysis-progress-message">{{ progress.message }}</p>
+
+    @if (progress.entity) {
+      <div class="analysis-progress-detail">
+        <span>Entity</span>
+        <strong>{{ progress.entity }}</strong>
+      </div>
+    }
+
+    @if (
+      progress.completed !== null &&
+      progress.completed !== undefined &&
+      progress.total !== null &&
+      progress.total !== undefined
+    ) {
+      <div class="analysis-progress-detail">
+        <span>Completed</span>
+        <strong>
+          {{ progress.completed | number }} / {{ progress.total | number }}
+          {{ progress.unit || 'items' }}
+        </strong>
+      </div>
+    }
+  </div>
+</div>

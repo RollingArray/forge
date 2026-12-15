@@ -1,9 +1,29 @@
+<!--
+empty-state.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Renders a reusable empty state with an optional action.
+
+Responsibilities:
+-----------------
+- Display an icon, title and explanatory description.
+- Render an optional action when a label is provided.
+- Emit user action events to the consuming component.
+-->
+
 <div class="empty-state">
   <span class="material-symbols-outlined empty-icon">{{ icon() }}</span>
   <strong>{{ title() }}</strong>
   <p>{{ description() }}</p>
-  <button type="button" class="empty-action" (click)="action.emit()">
-    <span class="material-symbols-outlined">add</span>
-    {{ actionLabel() }}
-  </button>
+  @if (actionLabel(); as label) {
+    <button type="button" class="empty-action" (click)="action.emit()">
+      <span class="material-symbols-outlined">add</span>
+      {{ label }}
+    </button>
+  }
 </div>
