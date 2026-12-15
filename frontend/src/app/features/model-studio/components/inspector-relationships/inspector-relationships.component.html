@@ -1,3 +1,21 @@
+<!--
+inspector-relationships.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Renders the relationships inspector for the selected entity.
+
+Responsibilities:
+-----------------
+- Display relationships involving the selected entity.
+- Present an empty state when no relationships are defined.
+- Expose the action for adding a relationship.
+-->
+
 <app-inspector-shell
   title="Relationships"
   description="Connections involving this entity."
@@ -6,7 +24,7 @@
   (action)="addRelationship.emit()"
 >
   @if (relationships().length === 0) {
-    <app-empty-inspector-state
+    <app-empty-state
       icon="account_tree"
       title="No relationships yet"
       description="Connect this entity to another entity to describe how their records belong together."

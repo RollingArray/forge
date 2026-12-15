@@ -1,3 +1,21 @@
+/**
+ * Model Studio Relationship Constraints E2E
+ *
+ * Author:
+ * -------
+ * Ranjoy Sen
+ *
+ * Purpose:
+ * --------
+ * Verify relationship constraint workflows in the FORGE Model Studio through end-to-end browser tests.
+ *
+ * Responsibilities:
+ * -----------------
+ * - Exercise relationship setup and configuration through the application UI.
+ * - Verify generation execution and generated relationship data.
+ * - Validate persisted specifications and generation validation results.
+ */
+
 import {
   test,
   expect,
@@ -40,6 +58,16 @@ interface GenerationJob {
   total_generated_rows: number;
   progress: number;
   validation?: {
+    evidence?: {
+      rule_results?: RelationshipRuleResult[];
+    };
+  } | null;
+}
+
+interface GenerationValidationReport {
+  data_model_id: string;
+  job_id: string;
+  validation: {
     evidence?: {
       rule_results?: RelationshipRuleResult[];
     };
@@ -142,6 +170,86 @@ async function getGenerationJob(
   ).toBe(200);
 
   return await response.json() as GenerationJob;
+}
+
+async function runGenerationValidation(
+  page: Page,
+  modelId: string,
+  jobId: string,
+): Promise<GenerationValidationReport> {
+  const origin = new URL(page.url()).origin;
+  const headers = await getApiAuthorizationHeaders(page);
+  const endpoint =
+    `${origin}/api/v1/data-models/${modelId}/generation/${jobId}/validation`;
+
+  const startResponse = await page.context().request.post(
+    endpoint,
+    {
+      headers,
+      data: {},
+    },
+  );
+
+  expect(
+    startResponse.ok(),
+    `Could not start generation validation: ${await startResponse.text()}`,
+  ).toBe(true);
+
+  let terminalStatus = "";
+
+  await expect.poll(
+    async () => {
+      const statusResponse = await page.context().request.get(
+        `${endpoint}/status`,
+        { headers },
+      );
+
+      expect(
+        statusResponse.status(),
+        `Validation status request failed: ${await statusResponse.text()}`,
+      ).toBe(200);
+
+      const status = await statusResponse.json() as {
+        status: string;
+        error?: string | null;
+      };
+
+      terminalStatus = status.status;
+
+      return terminalStatus;
+    },
+    {
+      message: `Validation analysis did not reach a terminal state for job ${jobId}`,
+      timeout: 240_000,
+      intervals: [1_000, 2_000, 5_000],
+    },
+  ).toMatch(/^(COMPLETED|FAILED)$/);
+
+  expect(
+    terminalStatus,
+    `Generation validation failed for job ${jobId}`,
+  ).toBe("COMPLETED");
+
+  const reportResponse = await page.context().request.get(
+    endpoint,
+    { headers },
+  );
+
+  expect(
+    reportResponse.status(),
+    `Validation report request failed: ${await reportResponse.text()}`,
+  ).toBe(200);
+
+  const report = await reportResponse.json() as GenerationValidationReport;
+
+  expect(report.data_model_id).toBe(modelId);
+  expect(report.job_id).toBe(jobId);
+  expect(
+    report.validation,
+    "Completed validation should have a persisted report",
+  ).not.toBeNull();
+
+  return report;
 }
 
 async function getCanonicalSpecification(
@@ -916,7 +1024,12 @@ test.describe('MS14 - Relationship constraints', () => {
     expect(job.total_target_rows).toBe(TARGET_ROWS * 2);
     expect(job.total_generated_rows).toBe(TARGET_ROWS * 2);
 
-    const ruleResults = job.validation?.evidence?.rule_results ?? [];
+    const validation = await runGenerationValidation(
+      page,
+      current.modelId,
+      jobId,
+    );
+    const ruleResults = validation.validation?.evidence?.rule_results ?? [];
 
     const relationshipRules = ruleResults.filter(
       (rule) => rule.category === 'RELATIONSHIP_CARDINALITY',
@@ -1271,8 +1384,13 @@ test.describe('MS14 - Relationship constraints', () => {
     expect(job.total_generated_rows).toBe(TARGET_ROWS * 2);
     expect(job.progress).toBe(1);
 
+    const validation = await runGenerationValidation(
+      page,
+      current.modelId,
+      jobId,
+    );
     const ruleResults =
-      job.validation?.evidence?.rule_results ?? [];
+      validation.validation?.evidence?.rule_results ?? [];
 
     const relationshipRules = ruleResults.filter(
       (rule) => rule.category === 'RELATIONSHIP_CARDINALITY',
@@ -1390,7 +1508,7 @@ test.describe('MS14 - Relationship constraints', () => {
 
     // Open the dedicated validation analysis from the Results page.
     const validationAnalysisButton = page.getByRole('button', {
-      name: 'Detailed validation analysis',
+      name: 'Open validation analysis',
     });
 
     await expect(validationAnalysisButton).toBeVisible({
@@ -1557,8 +1675,13 @@ test.describe('MS14 - Relationship constraints', () => {
     expect(job.total_generated_rows).toBe(TARGET_ROWS * 2);
 
     // Inspect relationship cardinality validation evidence.
+    const validation = await runGenerationValidation(
+      page,
+      current.modelId,
+      jobId,
+    );
     const ruleResults =
-      job.validation?.evidence?.rule_results ?? [];
+      validation.validation?.evidence?.rule_results ?? [];
 
     const relationshipRules = ruleResults.filter(
       (rule) =>
@@ -1665,7 +1788,7 @@ test.describe('MS14 - Relationship constraints', () => {
     );
 
     const validationButton = page.getByRole('button', {
-      name: 'Detailed validation analysis',
+      name: 'Open validation analysis',
     });
 
     await expect(validationButton).toBeVisible();
@@ -1732,7 +1855,12 @@ test.describe('MS14 - Relationship constraints', () => {
       expect(job.total_generated_rows).toBe(TARGET_ROWS * 2);
 
       // Verify persisted relationship validation evidence.
-      const ruleResults = job.validation?.evidence?.rule_results ?? [];
+      const validation = await runGenerationValidation(
+        page,
+        current.modelId,
+        jobId,
+      );
+      const ruleResults = validation.validation?.evidence?.rule_results ?? [];
       const relationshipRules = ruleResults.filter(
         (rule) => rule.category === 'RELATIONSHIP_CARDINALITY',
       );
@@ -1872,7 +2000,12 @@ test.describe('MS14 - Relationship constraints', () => {
       expect(job.total_target_rows).toBe(TARGET_ROWS * 3);
       expect(job.total_generated_rows).toBe(TARGET_ROWS * 3);
 
-      const ruleResults = job.validation?.evidence?.rule_results ?? [];
+      const validation = await runGenerationValidation(
+        page,
+        current.modelId,
+        jobId,
+      );
+      const ruleResults = validation.validation?.evidence?.rule_results ?? [];
       const relationshipRules = ruleResults.filter(
         (rule) => rule.category === 'RELATIONSHIP_CARDINALITY',
       );

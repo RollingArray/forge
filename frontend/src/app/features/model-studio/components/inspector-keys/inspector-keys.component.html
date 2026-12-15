@@ -1,3 +1,21 @@
+<!--
+inspector-keys.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Renders the identity keys inspector for the selected entity.
+
+Responsibilities:
+-----------------
+- Display the fields used to identify entity records.
+- Present an empty state when no primary identity is defined.
+- Expose the action for editing entity identity.
+-->
+
 <app-inspector-shell
   title="Keys"
   description="Define how each record is uniquely identified."
@@ -7,7 +25,7 @@
   (action)="editIdentity.emit()"
 >
   @if (identityFields().length === 0) {
-    <app-empty-inspector-state
+    <app-empty-state
       icon="key"
       title="No primary identity defined"
       description="Choose the existing field or fields that uniquely identify each record."

@@ -1,18 +1,23 @@
 /**
- * ============================================================================
- * FORGE — Framework for Observed Rules, Generation & Engineered Data
- * ============================================================================
+ * inspector-foreign-keys.component.ts
  *
- * File: inspector-foreign-keys.component.ts
- * Purpose: Presents foreign-key mappings for the selected entity.
+ * Author:
+ * -------
+ * Ranjoy Sen
  *
- * Author: Ranjoy Sen
- * Email: ranjoy.sen@collins.com
+ * Purpose:
+ * --------
+ * Presents foreign-key mappings for a selected entity.
  *
- * ============================================================================
+ * Responsibilities:
+ * -----------------
+ * - Accept entity and foreign-key mapping data.
+ * - Expose actions for creating and managing foreign-key mappings.
+ * - Provide the state and events required by the inspector template.
  */
+
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { EmptyInspectorStateComponent } from '../empty-inspector-state/empty-inspector-state.component';
+import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { InspectorShellComponent } from '../inspector-shell/inspector-shell.component';
 import { InspectorRowComponent } from '../inspector-row/inspector-row.component';
 import { ForgeForeignKey } from '../../../../core/interfaces/forge-foreign-key.interface';
@@ -20,7 +25,7 @@ import { ForgeForeignKey } from '../../../../core/interfaces/forge-foreign-key.i
 @Component({
   selector: 'app-inspector-foreign-keys',
   standalone: true,
-  imports: [EmptyInspectorStateComponent, InspectorShellComponent, InspectorRowComponent],
+  imports: [EmptyStateComponent, InspectorShellComponent, InspectorRowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inspector-foreign-keys.component.html',
   styleUrl: './inspector-foreign-keys.component.css',

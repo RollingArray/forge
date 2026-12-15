@@ -1,19 +1,23 @@
 /**
- * ============================================================================
- * FORGE — Framework for Observed Rules, Generation & Engineered Data
- * ============================================================================
+ * inspector-relationships.component.ts
  *
- * File: inspector-relationships.component.ts
- * Purpose: Displays relationships involving the selected entity.
+ * Author:
+ * -------
+ * Ranjoy Sen
  *
- * Author: Ranjoy Sen
- * Email: ranjoy.sen@collins.com
+ * Purpose:
+ * --------
+ * Presents relationships involving a selected entity.
  *
- * ============================================================================
+ * Responsibilities:
+ * -----------------
+ * - Accept relationship data for the selected entity.
+ * - Expose relationship-management actions to the parent workflow.
+ * - Provide the state required by the inspector template.
  */
 
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { EmptyInspectorStateComponent } from '../empty-inspector-state/empty-inspector-state.component';
+import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { InspectorShellComponent } from '../inspector-shell/inspector-shell.component';
 import { InspectorRowComponent } from '../inspector-row/inspector-row.component';
 import { ForgeSpecificationRelationship } from '../../../../core/interfaces/forge-specification-relationship.interface';
@@ -23,7 +27,7 @@ import { normalizeRelationshipEndpoint } from '../../../../core/utils/relationsh
 @Component({
   selector: 'app-inspector-relationships',
   standalone: true,
-  imports: [EmptyInspectorStateComponent, InspectorShellComponent, InspectorRowComponent],
+  imports: [EmptyStateComponent, InspectorShellComponent, InspectorRowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inspector-relationships.component.html',
   styleUrl: './inspector-relationships.component.css',

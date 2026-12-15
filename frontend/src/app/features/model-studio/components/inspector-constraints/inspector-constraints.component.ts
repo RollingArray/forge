@@ -1,18 +1,23 @@
 /**
- * ============================================================================
- * FORGE — Framework for Observed Rules, Generation & Engineered Data
- * ============================================================================
+ * inspector-constraints.component.ts
  *
- * File: inspector-constraints.component.ts
- * Purpose: Presents constraints for the selected entity.
+ * Author:
+ * -------
+ * Ranjoy Sen
  *
- * Author: Ranjoy Sen
- * Email: ranjoy.sen@collins.com
+ * Purpose:
+ * --------
+ * Presents and manages the constraints inspector for a selected entity.
  *
- * ============================================================================
+ * Responsibilities:
+ * -----------------
+ * - Accept the selected entity's constraint data.
+ * - Expose constraint editing actions to the parent workflow.
+ * - Provide the state and events required by the inspector template.
  */
+
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { EmptyInspectorStateComponent } from '../empty-inspector-state/empty-inspector-state.component';
+import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { InspectorRowComponent } from '../inspector-row/inspector-row.component';
 import { InspectorShellComponent } from '../inspector-shell/inspector-shell.component';
 import { ForgeConstraint } from '../../../../core/interfaces/forge-constraint.interface';
@@ -20,7 +25,7 @@ import { ForgeConstraint } from '../../../../core/interfaces/forge-constraint.in
 @Component({
   selector: 'app-inspector-constraints',
   standalone: true,
-  imports: [EmptyInspectorStateComponent, InspectorShellComponent, InspectorRowComponent],
+  imports: [EmptyStateComponent, InspectorShellComponent, InspectorRowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inspector-constraints.component.html',
   styleUrl: './inspector-constraints.component.css',

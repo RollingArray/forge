@@ -1,3 +1,21 @@
+<!--
+inspector-foreign-keys.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Renders the foreign-key mappings inspector for the selected entity.
+
+Responsibilities:
+-----------------
+- Display configured foreign-key mappings.
+- Present an empty state when no foreign keys are defined.
+- Expose the action for adding a foreign-key mapping.
+-->
+
 <app-inspector-shell
   title="Foreign Keys"
   description="Source fields mapped to target identity fields."
@@ -6,7 +24,7 @@
   (action)="addForeignKey.emit(entityName())"
 >
   @if (foreignKeys().length === 0) {
-    <app-empty-inspector-state
+    <app-empty-state
       icon="link"
       title="No foreign keys yet"
       description="Add a foreign key to connect this entity to another entity's identity."

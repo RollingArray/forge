@@ -1,3 +1,21 @@
+<!--
+inspector-fields.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Renders the fields inspector for the selected entity.
+
+Responsibilities:
+-----------------
+- Display the fields defined for the entity.
+- Present an empty state when no fields are defined.
+- Expose the action for adding a field.
+-->
+
 <app-inspector-shell
   title="Fields"
   description="Information defined for this entity."
@@ -6,7 +24,7 @@
   (action)="addField.emit()"
 >
   @if (entity().fields.length === 0) {
-    <app-empty-inspector-state
+    <app-empty-state
       icon="view_column"
       title="No fields defined yet"
       description="Add fields to describe the information this entity contains."

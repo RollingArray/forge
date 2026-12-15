@@ -1,3 +1,21 @@
+<!--
+inspector-constraints.component.html
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Renders the constraints inspector for the selected entity.
+
+Responsibilities:
+-----------------
+- Display the entity's configured constraints.
+- Present an empty state when no constraints are defined.
+- Expose the action for adding a constraint.
+-->
+
 <app-inspector-shell
   title="Constraints"
   description="Rules that restrict generated values for this entity."
@@ -7,7 +25,7 @@
 >
 
   @if (constraints().length === 0) {
-    <app-empty-inspector-state
+    <app-empty-state
       icon="rule"
       title="No constraints defined"
       description="Add rules that restrict the values generated for this entity."

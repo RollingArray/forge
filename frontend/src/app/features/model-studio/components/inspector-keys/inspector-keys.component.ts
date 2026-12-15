@@ -1,26 +1,30 @@
 /**
- * ============================================================================
- * FORGE — Framework for Observed Rules, Generation & Engineered Data
- * ============================================================================
+ * inspector-keys.component.ts
  *
- * File: inspector-keys.component.ts
- * Purpose: Presents entity identity fields and the identity editing action.
+ * Author:
+ * -------
+ * Ranjoy Sen
  *
- * Author: Ranjoy Sen
- * Email: ranjoy.sen@collins.com
+ * Purpose:
+ * --------
+ * Presents identity fields and editing actions for a selected entity.
  *
- * ============================================================================
+ * Responsibilities:
+ * -----------------
+ * - Accept the selected entity's identity field data.
+ * - Expose the identity editing action to the parent workflow.
+ * - Provide the state required by the inspector template.
  */
 
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { EmptyInspectorStateComponent } from '../empty-inspector-state/empty-inspector-state.component';
+import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { InspectorShellComponent } from '../inspector-shell/inspector-shell.component';
 import { InspectorRowComponent } from '../inspector-row/inspector-row.component';
 
 @Component({
   selector: 'app-inspector-keys',
   standalone: true,
-  imports: [EmptyInspectorStateComponent, InspectorShellComponent, InspectorRowComponent],
+  imports: [EmptyStateComponent, InspectorShellComponent, InspectorRowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inspector-keys.component.html',
   styleUrl: './inspector-keys.component.css',
