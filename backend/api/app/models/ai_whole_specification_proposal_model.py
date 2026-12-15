@@ -1,31 +1,20 @@
-"""
-FORGE API contracts for whole-specification authoring proposals.
-"""
+"""Ai Whole Specification Proposal Model
 
-from typing import Any
+Author:
+-------
+Ranjoy Sen
 
-from pydantic import BaseModel, ConfigDict, Field
+Purpose:
+--------
+Compatibility exports for ai_whole_specification_proposal_model.
 
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-class AIWholeSpecificationProposalRequestModel(BaseModel):
-    """Plain-English or tabular input for specification authoring."""
+from __future__ import annotations
 
-    model_config = ConfigDict(extra="forbid")
-
-    prompt: str = Field(min_length=1, max_length=20000)
-
-
-class AIWholeSpecificationProposalResponseModel(BaseModel):
-    """Reviewable specification proposal and deterministic findings."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    status: str
-    message: str
-    specification: dict[str, Any] | None
-    assumptions: list[str]
-    clarification_questions: list[str]
-    reasoning: str
-    validation: dict[str, Any]
-    recommendations: list[dict[str, Any]] = Field(default_factory=list)
-    decision_items: list[dict[str, Any]] = Field(default_factory=list)
+from app.models.ai_whole_specification_proposal_request_model_model import AIWholeSpecificationProposalRequestModel
+from app.models.ai_whole_specification_proposal_response_model_model import AIWholeSpecificationProposalResponseModel

@@ -1,96 +1,22 @@
-"""
-File: specification_field_model.py
-Purpose: Pydantic models for FORGE specification fields.
+"""Specification Field Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
-"""
+Author:
+-------
+Ranjoy Sen
 
-from typing import Any
+Purpose:
+--------
+Compatibility exports for specification_field_model.
 
-from app.constants.specification_vocabulary import (
-    Distribution,
-    FieldType,
-    GenerationStrategy,
-    IdentityStrategy,
-    StringCharacterSet,
-    StringGenerator,
-)
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from __future__ import annotations
 
-
-
-
-class FieldIdentityModel(BaseModel):
-    """Identity generation configuration for an IDENTIFIER field."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    strategy: IdentityStrategy
-
-
-class FieldGenerationModel(BaseModel):
-    """Generation configuration for a FORGE field."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    strategy: GenerationStrategy | None = None
-    distribution: Distribution | None = None
-    generator: StringGenerator | None = None
-    parameters: dict[str, Any] | None = None
-
-
-class CreateFieldRequest(BaseModel):
-    """Request to add a field to a FORGE entity."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    name: str = Field(min_length=1)
-    type: FieldType
-    identity: FieldIdentityModel | None = None
-    generation: FieldGenerationModel | None = None
-
-    @field_validator("name", mode="before")
-    @classmethod
-    def validate_name(cls, value: object) -> object:
-        """Require a non-empty field name after trimming whitespace."""
-
-        if not isinstance(value, str):
-            raise ValueError("name must be a string.")
-
-        value = value.strip()
-
-        if not value:
-            raise ValueError("name must not be empty.")
-
-        return value
-
-
-class UpdateFieldRequest(BaseModel):
-    """Request to update an existing FORGE field."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    name: str | None = Field(default=None, min_length=1)
-    type: FieldType | None = None
-    identity: FieldIdentityModel | None = None
-    generation: FieldGenerationModel | None = None
-
-    @field_validator("name", mode="before")
-    @classmethod
-    def validate_name(cls, value: object) -> object:
-        """Require a non-empty field name when a name is supplied."""
-
-        if value is None:
-            return value
-
-        if not isinstance(value, str):
-            raise ValueError("name must be a string.")
-
-        value = value.strip()
-
-        if not value:
-            raise ValueError("name must not be empty.")
-
-        return value
+from app.models.field_identity_model_model import FieldIdentityModel
+from app.models.field_generation_model_model import FieldGenerationModel
+from app.models.create_field_request_model import CreateFieldRequest
+from app.models.update_field_request_model import UpdateFieldRequest

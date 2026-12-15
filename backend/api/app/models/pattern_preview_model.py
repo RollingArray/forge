@@ -1,21 +1,18 @@
-"""
-FORGE Advanced Pattern Generation preview API models.
-"""
+"""Pattern Preview Model
 
-from pydantic import BaseModel, ConfigDict, Field
+Author:
+-------
+Ranjoy Sen
 
+Purpose:
+--------
+Compatibility exports for pattern_preview_model.
 
-class PatternPreviewRequestModel(BaseModel):
-    """Request to generate deterministic APG preview values."""
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-    model_config = ConfigDict(extra="forbid")
-
-    pattern: str = Field(min_length=1, max_length=512)
-    sample_count: int = Field(default=3, ge=1, le=5)
-
-
-class PatternPreviewResponseModel(BaseModel):
-    """Generated preview values for an APG expression."""
-
-    valid: bool = True
-    preview_values: list[str] = Field(default_factory=list)
+from app.models.pattern_preview_request_model_model import PatternPreviewRequestModel
+from app.models.pattern_preview_response_model_model import PatternPreviewResponseModel

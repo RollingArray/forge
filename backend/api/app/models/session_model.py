@@ -1,32 +1,18 @@
-"""
-File: session_model.py
-Purpose: API models for FORGE sessions.
+"""Session Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
-"""
+Author:
+-------
+Ranjoy Sen
 
-from datetime import datetime
+Purpose:
+--------
+Compatibility exports for session_model.
 
-from pydantic import BaseModel, Field
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-
-class CreateSessionRequestModel(BaseModel):
-    """Request to create a FORGE session."""
-
-    name: str = Field(
-        default="Untitled Session",
-        min_length=1,
-        max_length=120,
-    )
-
-
-class SessionModel(BaseModel):
-    """API representation of a FORGE session."""
-
-    session_id: str
-    owner_user_id: str
-    name: str
-    status: str
-    created_at: datetime
-    updated_at: datetime
+from app.models.create_session_request_model_model import CreateSessionRequestModel
+from app.models.session_model_model import SessionModel

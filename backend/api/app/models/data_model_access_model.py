@@ -1,37 +1,19 @@
-"""
-File: data_model_access_model.py
-Purpose: API models for FORGE data model access.
+"""Data Model Access Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
-"""
+Author:
+-------
+Ranjoy Sen
 
-from datetime import datetime
+Purpose:
+--------
+Compatibility exports for data_model_access_model.
 
-from pydantic import BaseModel, ConfigDict
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-from app.constants.data_model_access import DataModelAccessRole
-
-
-class GrantDataModelAccessRequestModel(BaseModel):
-    """Request to grant a user access to a data model."""
-
-    user_id: str
-    role: DataModelAccessRole
-
-
-class UpdateDataModelAccessRequestModel(BaseModel):
-    role: DataModelAccessRole
-
-
-class DataModelAccessModel(BaseModel):
-    """Represent a data model access record in the API."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    data_model_id: str
-    user_id: str
-    display_name: str
-    email: str
-    role: str
-    granted_at: datetime | None
+from app.models.grant_data_model_access_request_model_model import GrantDataModelAccessRequestModel
+from app.models.update_data_model_access_request_model_model import UpdateDataModelAccessRequestModel
+from app.models.data_model_access_model_model import DataModelAccessModel

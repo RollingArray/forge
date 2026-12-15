@@ -1,55 +1,21 @@
-from typing import Any, Literal
+"""Ai Relationship Proposal Model
 
-from app.constants.specification_vocabulary import (
-    RelationshipParticipation,
-    RelationshipType,
-)
+Author:
+-------
+Ranjoy Sen
 
-from pydantic import BaseModel, ConfigDict, Field
+Purpose:
+--------
+Compatibility exports for ai_relationship_proposal_model.
 
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-RelationshipProposalStatus = Literal[
-    "PROPOSE",
-    "CLARIFY",
-    "UNSUPPORTED",
-]
+from __future__ import annotations
 
-
-class AIRelationshipProposalModel(BaseModel):
-    """Proposed FORGE relationship."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    source_entity: str = Field(min_length=1)
-    source_field: str = Field(min_length=1)
-    target_entity: str = Field(min_length=1)
-    target_field: str = Field(min_length=1)
-
-    type: RelationshipType
-    source_participation: RelationshipParticipation
-    target_participation: RelationshipParticipation
-
-
-class AIRelationshipProposalResponseModel(BaseModel):
-    """Response returned by FORGE AI relationship authoring."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    proposal_id: str = Field(min_length=1)
-    status: RelationshipProposalStatus
-    message: str = Field(min_length=1)
-    proposal: AIRelationshipProposalModel | None = None
-
-
-class AIRelationshipProposalRequestModel(BaseModel):
-    """Request for an AI relationship proposal."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    data_model_id: str = Field(min_length=1)
-    regenerate: bool = False
-
-    mode: Literal["CREATE", "EDIT"]
-    entities: list[dict[str, Any]] = Field(min_length=2)
-    request: str = Field(min_length=1)
-    existing_relationship: dict[str, Any] | None = None
+from app.models.ai_relationship_proposal_model_model import AIRelationshipProposalModel
+from app.models.ai_relationship_proposal_response_model_model import AIRelationshipProposalResponseModel
+from app.models.ai_relationship_proposal_request_model_model import AIRelationshipProposalRequestModel

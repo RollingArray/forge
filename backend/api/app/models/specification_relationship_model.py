@@ -1,57 +1,22 @@
-"""
-File: specification_relationship_model.py
-Purpose: API contracts for FORGE relationship authoring.
+"""Specification Relationship Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
-"""
+Author:
+-------
+Ranjoy Sen
 
-from app.constants.specification_vocabulary import (
-    RelationshipParticipation,
-    RelationshipType,
-)
+Purpose:
+--------
+Compatibility facade for specification_relationship_model.py.
 
-from pydantic import BaseModel, ConfigDict, Field
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
+from app.models.relationship_endpoint_request_model import RelationshipEndpointRequest
+from app.models.create_relationship_request_model import CreateRelationshipRequest
+from app.models.delete_relationship_request_model import DeleteRelationshipRequest
+from app.models.update_relationship_request_model import UpdateRelationshipRequest
 
-class RelationshipEndpointRequest(BaseModel):
-    """Complete endpoint definition for a relationship."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    entity: str = Field(min_length=1)
-    fields: list[str] = Field(min_length=1)
-
-
-RelationshipEndpointValue = str | RelationshipEndpointRequest
-
-
-class CreateRelationshipRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    source_entity: str = Field(min_length=1)
-    target_entity: str = Field(min_length=1)
-
-    type: RelationshipType
-
-    source_participation: RelationshipParticipation = "MANDATORY"
-    target_participation: RelationshipParticipation = "MANDATORY"
-
-
-class DeleteRelationshipRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    source: RelationshipEndpointValue = Field(...)
-    target: RelationshipEndpointValue = Field(...)
-
-    type: RelationshipType
-
-    source_participation: RelationshipParticipation = "MANDATORY"
-    target_participation: RelationshipParticipation = "MANDATORY"
-
-
-class UpdateRelationshipRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    existing: DeleteRelationshipRequest
-    relationship: CreateRelationshipRequest
+from app.models.relationship_endpoint_value import RelationshipEndpointValue

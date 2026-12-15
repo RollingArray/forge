@@ -1,75 +1,23 @@
-"""
-File: data_model_model.py
-Purpose: API models for FORGE data models.
+"""Data Model Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
-"""
+Author:
+-------
+Ranjoy Sen
 
-from datetime import datetime
+Purpose:
+--------
+Compatibility exports for data_model_model.
 
-from pydantic import BaseModel, Field
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-
-DATA_MODEL_COLOR_PATTERN = r"^#[0-9A-Fa-f]{6}$"
-DATA_MODEL_TAG_PATTERN = r"^\S(?:.*\S)?$"
-
-
-class CreateDataModelRequestModel(BaseModel):
-    """Request to create a FORGE data model."""
-
-    name: str = Field(
-        min_length=1,
-        max_length=120,
-    )
-
-    description: str = Field(
-        default="",
-        max_length=500,
-    )
-
-    color: str = Field(
-        pattern=DATA_MODEL_COLOR_PATTERN,
-    )
-
-    tags: list[str] = Field(
-        default_factory=list,
-        max_length=20,
-    )
-
-
-class UpdateDataModelRequestModel(BaseModel):
-    """Request to update a FORGE data model."""
-
-    name: str = Field(
-        min_length=1,
-        max_length=120,
-    )
-
-    description: str = Field(
-        default="",
-        max_length=500,
-    )
-
-    color: str = Field(
-        pattern=DATA_MODEL_COLOR_PATTERN,
-    )
-
-    tags: list[str] = Field(
-        default_factory=list,
-        max_length=20,
-    )
-
-
-class DataModelModel(BaseModel):
-    """API representation of a FORGE data model."""
-
-    data_model_id: str
-    owner_user_id: str
-    name: str
-    description: str
-    color: str
-    tags: list[str]
-    status: str
-    created_at: datetime
-    updated_at: datetime
+from app.models.data_model_patterns import (
+    DATA_MODEL_COLOR_PATTERN,
+    DATA_MODEL_TAG_PATTERN,
+)
+from app.models.create_data_model_request_model_model import CreateDataModelRequestModel
+from app.models.update_data_model_request_model_model import UpdateDataModelRequestModel
+from app.models.data_model_model_model import DataModelModel

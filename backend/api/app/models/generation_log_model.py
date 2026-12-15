@@ -1,95 +1,22 @@
-"""
-FORGE generation execution journal models.
+"""Generation Log Model
 
-This module defines the durable, structured history of a generation job.
-It is intentionally scoped to model/job/generation activity rather than
-general application logging.
-"""
+Author:
+-------
+Ranjoy Sen
 
-from enum import StrEnum
+Purpose:
+--------
+Compatibility exports for generation log models.
 
-from pydantic import BaseModel, Field
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-
-class GenerationLogStage(StrEnum):
-    PREPARING = "PREPARING"
-    ENTITY_GENERATION = "ENTITY_GENERATION"
-    CHUNK_GENERATION = "CHUNK_GENERATION"
-    FIELD_GENERATION = "FIELD_GENERATION"
-    SEMANTIC_GENERATION = "SEMANTIC_GENERATION"
-    CHUNK_COMMITTED = "CHUNK_COMMITTED"
-    COMPLETED = "COMPLETED"
-    FAILED = "FAILED"
-
-
-class GenerationLogStatus(StrEnum):
-    STARTED = "STARTED"
-    COMPLETED = "COMPLETED"
-    FAILED = "FAILED"
-
-
-class GenerationLogEntry(BaseModel):
-    """
-    One meaningful activity recorded during a generation job.
-    """
-
-    sequence: int
-    timestamp: str | None = None
-
-    entity_name: str | None = None
-    stage: GenerationLogStage
-    status: GenerationLogStatus
-
-    field_name: str | None = None
-    chunk_number: int | None = None
-    call_number: int | None = None
-    requested_count: int | None = None
-    generated_rows: int | None = None
-
-    elapsed_seconds: float | None = None
-    throughput_rows_per_second: float | None = None
-    peak_memory_mb: float | None = None
-
-    error_type: str | None = None
-    error_message: str | None = None
-    traceback: str | None = None
-
-
-class GenerationLogEntryResponse(BaseModel):
-    """Public generation activity entry without internal traceback details."""
-
-    sequence: int
-    timestamp: str | None = None
-    entity_name: str | None = None
-    stage: GenerationLogStage
-    status: GenerationLogStatus
-    field_name: str | None = None
-    chunk_number: int | None = None
-    call_number: int | None = None
-    requested_count: int | None = None
-    generated_rows: int | None = None
-    elapsed_seconds: float | None = None
-    throughput_rows_per_second: float | None = None
-    peak_memory_mb: float | None = None
-    error_type: str | None = None
-    error_message: str | None = None
-
-
-class GenerationLogResponse(BaseModel):
-    """Public durable generation history for one job."""
-
-    data_model_id: str
-    job_id: str
-    entries: list[GenerationLogEntryResponse] = Field(default_factory=list)
-
-
-class GenerationLogDocument(BaseModel):
-    """
-    Durable generation history for one generation job.
-    """
-
-    schema_version: int = 1
-    data_model_id: str
-    job_id: str
-    user_id: str | None = None
-    entries: list[GenerationLogEntry] = Field(default_factory=list)
+from app.models.generation_log_stage_model import GenerationLogStage
+from app.models.generation_log_status_model import GenerationLogStatus
+from app.models.generation_log_entry_model import GenerationLogEntry
+from app.models.generation_log_entry_response_model import GenerationLogEntryResponse
+from app.models.generation_log_response_model import GenerationLogResponse
+from app.models.generation_log_document_model import GenerationLogDocument

@@ -1,28 +1,35 @@
-"""
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
+"""AI API
 
-File: ai.py
-Purpose: Exposes FORGE AI capability and proposal APIs.
+Author:
+-------
+Ranjoy Sen
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Purpose:
+--------
+Expose authenticated FORGE AI capabilities and Model Studio proposal APIs.
 
-============================================================================
-"""
+Responsibilities:
+-----------------
+- Provide API endpoints for AI capabilities, proposals, and prompt refinement.
+- Coordinate AI proposal generation and semantic preview workflows.
+- Persist proposal results and record related workspace activity."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel
 
 from app.core.authentication_dependency import get_authenticated_user
 from app.interfaces.auth_user import AuthUser
 
 from app.core.ai_settings import load_ai_configuration
 from app.models.ai_capability_model import AICapabilityModel
+from app.models.ai_data_model_proposal_activity_request_model import (
+    AIDataModelProposalActivityRequestModel,
+)
+from app.models.ai_proposal_activity_request_model import (
+    AIProposalActivityRequestModel,
+)
 from app.models.ai_constraint_proposal_model import (
     AIConstraintProposalRequestModel,
     AIConstraintProposalResponseModel,
@@ -88,31 +95,8 @@ router = APIRouter(
 data_model_access_service = DataModelAccessService()
 
 
-class AIDataModelProposalActivityRequestModel(BaseModel):
-    """Record acceptance of a workspace-level AI Data Model proposal."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    action: Literal["ACCEPTED"]
-    proposal_id: str = Field(min_length=1)
 
 
-class AIProposalActivityRequestModel(BaseModel):
-    """Record a user decision about an AI-generated proposal."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    data_model_id: str = Field(min_length=1)
-    proposal_type: Literal[
-        "entity",
-        "identity",
-        "relationship",
-        "foreign key",
-        "constraint",
-        "field",
-    ]
-    action: Literal["ACCEPTED", "REGENERATED", "DISMISSED"]
-    proposal_id: str = Field(min_length=1)
 
 
 activity_service = ActivityService()

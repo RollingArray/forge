@@ -1,32 +1,19 @@
-"""Minimal API models for the execution navigation selector."""
+"""Execution Context Model
 
-from datetime import datetime
+Author:
+-------
+Ranjoy Sen
 
-from pydantic import BaseModel, Field
+Purpose:
+--------
+Compatibility exports for execution_context_model.
 
-from app.models.generation_model import GenerationJobStatus
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-
-class ExecutionContextJobModel(BaseModel):
-    """Minimal generation job information for navigation."""
-
-    job_id: str
-    status: GenerationJobStatus
-    progress: float = Field(ge=0.0, le=1.0)
-    total_target_rows: int = Field(ge=0)
-    total_generated_rows: int = Field(ge=0)
-    created_at: datetime
-
-
-class ExecutionContextDataModel(BaseModel):
-    """A visible data model and its generation jobs."""
-
-    data_model_id: str
-    name: str
-    jobs: list[ExecutionContextJobModel] = Field(default_factory=list)
-
-
-class ExecutionContextResponse(BaseModel):
-    """All data models available to the execution navigation selector."""
-
-    data_models: list[ExecutionContextDataModel] = Field(default_factory=list)
+from app.models.execution_context_job_model_model import ExecutionContextJobModel
+from app.models.execution_context_data_model_model import ExecutionContextDataModel
+from app.models.execution_context_response_model import ExecutionContextResponse

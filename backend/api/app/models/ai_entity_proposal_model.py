@@ -1,35 +1,20 @@
-"""Request and response contracts for FORGE AI entity proposals."""
+"""Ai Entity Proposal Model
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+Author:
+-------
+Ranjoy Sen
 
+Purpose:
+--------
+Compatibility exports for ai_entity_proposal_model.
 
-class AIEntityProposalRequestModel(BaseModel):
-    """Request an entity proposal without persisting it."""
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-    model_config = ConfigDict(extra="forbid")
+from __future__ import annotations
 
-    data_model_id: str = Field(min_length=1)
-    regenerate: bool = False
-    prompt: str = Field(min_length=1, max_length=2000)
-
-    @field_validator("prompt", mode="before")
-    @classmethod
-    def validate_prompt(cls, value: object) -> object:
-        if not isinstance(value, str):
-            raise ValueError("prompt must be a string.")
-        value = value.strip()
-        if not value:
-            raise ValueError("prompt must not be empty.")
-        return value
-
-
-class AIEntityProposalModel(BaseModel):
-    """Structured entity proposal for user review."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    proposal_id: str = Field(min_length=1)
-    name: str = Field(min_length=1)
-    description: str = Field(min_length=1)
-    population: int = Field(ge=0)
-    reasoning: str = Field(min_length=1)
+from app.models.ai_entity_proposal_request_model_model import AIEntityProposalRequestModel
+from app.models.ai_entity_proposal_model_model import AIEntityProposalModel

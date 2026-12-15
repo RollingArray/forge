@@ -1,38 +1,20 @@
-"""
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
+"""Ai Semantic Preview Model
 
-File: ai_semantic_preview_model.py
-Purpose: Defines the API contract for semantic field generation previews.
+Author:
+-------
+Ranjoy Sen
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Purpose:
+--------
+Compatibility exports for ai_semantic_preview_model.
 
-============================================================================
-"""
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-from typing import Literal
+from __future__ import annotations
 
-from pydantic import BaseModel, Field
-
-
-SemanticPreviewStatus = Literal[
-    "PROPOSE",
-    "CLARIFY",
-    "UNSUPPORTED",
-]
-
-
-class AISemanticPreviewModel(BaseModel):
-    """Represents an AI semantic generation preview."""
-
-    status: SemanticPreviewStatus
-    message: str
-    preview_values: list[str] = Field(default_factory=list)
-
-
-class AISemanticPreviewRequestModel(BaseModel):
-    """Represents a request for semantic field value previews."""
-
-    description: str = Field(min_length=1)
+from app.models.ai_semantic_preview_model_model import AISemanticPreviewModel
+from app.models.ai_semantic_preview_request_model_model import AISemanticPreviewRequestModel

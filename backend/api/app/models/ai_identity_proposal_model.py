@@ -1,54 +1,21 @@
-"""
-File: ai_identity_proposal_model.py
-Purpose: Pydantic models for FORGE AI entity identity proposals.
+"""Ai Identity Proposal Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
-"""
+Author:
+-------
+Ranjoy Sen
 
-from typing import Any, Literal
+Purpose:
+--------
+Compatibility exports for ai_identity_proposal_model.
 
-from pydantic import BaseModel, ConfigDict, Field
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
+from __future__ import annotations
 
-IdentityProposalStatus = Literal[
-    "PROPOSE",
-    "CLARIFY",
-    "UNSUPPORTED",
-]
-
-
-class AIIdentityProposalModel(BaseModel):
-    """Proposed entity identity."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    fields: list[str] = Field(
-        min_length=1,
-    )
-
-
-class AIIdentityProposalResponseModel(BaseModel):
-    """Response returned by FORGE AI identity authoring."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    proposal_id: str = Field(min_length=1)
-    status: IdentityProposalStatus
-    message: str = Field(min_length=1)
-    proposal: AIIdentityProposalModel | None = None
-
-
-class AIIdentityProposalRequestModel(BaseModel):
-    """Request for an AI identity proposal."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    data_model_id: str = Field(min_length=1)
-    regenerate: bool = False
-
-    mode: Literal["CREATE", "EDIT"]
-    entity_name: str = Field(min_length=1)
-    fields: list[dict[str, Any]] = Field(min_length=1)
-    request: str = Field(min_length=1)
-    existing_identity: dict[str, Any] | None = None
+from app.models.ai_identity_proposal_model_model import AIIdentityProposalModel
+from app.models.ai_identity_proposal_response_model_model import AIIdentityProposalResponseModel
+from app.models.ai_identity_proposal_request_model_model import AIIdentityProposalRequestModel

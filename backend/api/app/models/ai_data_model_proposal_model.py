@@ -1,35 +1,20 @@
-"""
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
+"""Ai Data Model Proposal Model
 
-File: ai_data_model_proposal_model.py
-Purpose: Defines the API contract for AI-generated Data Model proposals.
+Author:
+-------
+Ranjoy Sen
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Purpose:
+--------
+Compatibility exports for ai_data_model_proposal_model.
 
-============================================================================
-"""
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-from pydantic import BaseModel, Field
+from __future__ import annotations
 
-
-class AIDataModelSuggestionRequestModel(BaseModel):
-    """Request for an AI-generated Data Model proposal."""
-
-    prompt: str = Field(
-        min_length=1,
-        max_length=4000,
-    )
-    regenerate: bool = False
-
-
-class AIDataModelProposalModel(BaseModel):
-    """Structured AI proposal for a FORGE Data Model."""
-
-    proposal_id: str = Field(min_length=1)
-    name: str
-    description: str
-    suggested_tags: list[str]
-    reasoning: str
+from app.models.ai_data_model_suggestion_request_model_model import AIDataModelSuggestionRequestModel
+from app.models.ai_data_model_proposal_model_model import AIDataModelProposalModel

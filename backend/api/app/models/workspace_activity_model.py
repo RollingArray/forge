@@ -1,23 +1,18 @@
-from pydantic import BaseModel
+"""Workspace Activity Model
 
+Author:
+-------
+Ranjoy Sen
 
-class WorkspaceActivityModel(BaseModel):
-    """API representation of Workspace activity."""
+Purpose:
+--------
+Compatibility facade for workspace_activity_model.py.
 
-    action: str
-    description: str
-    data_model: str
-    actor: str
-    target: str | None
-    time: str
-    icon: str
-    accent: str
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-
-class WorkspaceActivityPageModel(BaseModel):
-    """Paginated API representation of Workspace activity."""
-
-    activities: list[WorkspaceActivityModel]
-    offset: int
-    limit: int
-    has_more: bool
+from app.models.workspace_activity_model_model import WorkspaceActivityModel
+from app.models.workspace_activity_page_model_model import WorkspaceActivityPageModel

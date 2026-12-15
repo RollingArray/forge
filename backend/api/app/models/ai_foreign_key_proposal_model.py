@@ -1,45 +1,21 @@
-from typing import Any, Literal
+"""Ai Foreign Key Proposal Model
 
-from pydantic import BaseModel, ConfigDict, Field
+Author:
+-------
+Ranjoy Sen
 
+Purpose:
+--------
+Compatibility exports for ai_foreign_key_proposal_model.
 
-ForeignKeyProposalStatus = Literal[
-    "PROPOSE",
-    "CLARIFY",
-    "UNSUPPORTED",
-]
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
+from __future__ import annotations
 
-class AIForeignKeyProposalModel(BaseModel):
-    """Proposed FORGE foreign key mapping."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    source_entity: str = Field(min_length=1)
-    source_fields: list[str] = Field(min_length=1)
-    target_entity: str = Field(min_length=1)
-
-
-class AIForeignKeyProposalResponseModel(BaseModel):
-    """Response returned by FORGE AI foreign-key authoring."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    proposal_id: str = Field(min_length=1)
-    status: ForeignKeyProposalStatus
-    message: str = Field(min_length=1)
-    proposal: AIForeignKeyProposalModel | None = None
-
-
-class AIForeignKeyProposalRequestModel(BaseModel):
-    """Request for an AI foreign-key proposal."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    data_model_id: str = Field(min_length=1)
-    regenerate: bool = False
-
-    mode: Literal["CREATE", "EDIT"]
-    entities: list[dict[str, Any]] = Field(min_length=2)
-    request: str = Field(min_length=1)
-    existing_foreign_key: dict[str, Any] | None = None
+from app.models.ai_foreign_key_proposal_model_model import AIForeignKeyProposalModel
+from app.models.ai_foreign_key_proposal_response_model_model import AIForeignKeyProposalResponseModel
+from app.models.ai_foreign_key_proposal_request_model_model import AIForeignKeyProposalRequestModel

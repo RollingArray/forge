@@ -1,28 +1,18 @@
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+"""Population Model
 
+Author:
+-------
+Ranjoy Sen
 
-class PopulationTargetRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+Purpose:
+--------
+Compatibility exports for population_model.
 
-    target: int = Field(ge=1)
-    driver: str = Field(min_length=1)
+Responsibilities:
+-----------------
+- Re-export model definitions from their dedicated modules.
+- Preserve established import paths for existing FORGE application code.
+- Keep model ownership and implementation in the dedicated model modules."""
 
-    @field_validator("target", mode="before")
-    @classmethod
-    def validate_target(cls, value: object) -> object:
-        if isinstance(value, bool):
-            raise ValueError("target must be an integer.")
-        return value
-
-    @field_validator("driver", mode="before")
-    @classmethod
-    def validate_driver(cls, value: object) -> object:
-        if not isinstance(value, str):
-            raise ValueError("driver must be a string.")
-        return value.strip()
-
-
-class AcceptPopulationPlanRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    populations: dict[str, int]
+from app.models.population_target_request_model import PopulationTargetRequest
+from app.models.accept_population_plan_request_model import AcceptPopulationPlanRequest
