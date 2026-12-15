@@ -1,7 +1,24 @@
-import logging
+"""
+File: test_run_service.py
+Generation Run Service Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies generation execution coordination and result assembly.
+
+Responsibilities:
+-----------------
+- Test completed, partially completed, and failed generation outcomes.
+- Verify entity execution metrics in generation results.
+- Check finalizing callback ordering and exception propagation.
+"""
+from types import SimpleNamespace
 
 import pytest
-from types import SimpleNamespace
 
 from app.models.generation_model import GenerationJobStatus
 from app.services.generation.run_service import GenerationRunService
@@ -34,123 +51,61 @@ class FakeExecutor:
         )
 
 
-class FakeValidator:
-    def __init__(
-        self,
-        valid: bool = True,
-        expected_rows: int = 3,
-        generated_rows: int = 3,
-    ):
-        self.valid = valid
-        self.expected_rows = expected_rows
-        self.generated_rows = generated_rows
-
-    def validate(self, **kwargs):
-        return SimpleNamespace(
-            valid=self.valid,
-            entity_count=1,
-            expected_rows=self.expected_rows,
-            generated_rows=self.generated_rows,
-            error_count=0 if self.valid else 1,
-            errors=[] if self.valid else ["Validation failed"],
-            warnings=[],
-            evidence=SimpleNamespace(
-                to_dict=lambda: {"checked": True},
-            ),
-        )
-
-
-class FailingQualityService:
-    def build_quality_profile(self, **kwargs):
-        raise RuntimeError("Quality analysis unavailable")
-
-
-def test_quality_failure_preserves_completed_generation_and_validation(
-    caplog,
-):
-    service = GenerationRunService(
-        executor=FakeExecutor(),
-        validator=FakeValidator(),
-        quality_service=FailingQualityService(),
+def run_generation(executor, **kwargs):
+    service = GenerationRunService(executor=executor)
+    return service.run(
+        specification={
+            "generation": {"seed": 42, "scenario": "NORMAL"},
+            "entities": [],
+        },
+        plan=SimpleNamespace(),
+        data_model_id="model-1",
+        job_id="job-1",
+        **kwargs,
     )
 
-    with caplog.at_level(logging.ERROR):
-        result = service.run(
-            specification={
-                "generation": {"seed": 42, "scenario": "NORMAL"},
-                "entities": [],
-            },
-            plan=SimpleNamespace(),
-            data_model_id="model-1",
-            job_id="job-1",
-        )
+
+def test_full_generation_is_completed():
+    result = run_generation(FakeExecutor())
 
     assert result.status == GenerationJobStatus.COMPLETED
     assert result.requested_rows == 3
     assert result.generated_rows == 3
-    assert result.validation.valid is True
-    assert result.validation.evidence == {"checked": True}
-    assert result.quality is None
-
-    assert "Quality profile generation failed for job job-1" in caplog.text
-    assert "Quality analysis unavailable" in caplog.text
+    assert result.seed == 42
+    assert result.scenario == "NORMAL"
 
 
-def test_partial_generation_is_reported_when_validation_fails():
-    service = GenerationRunService(
-        executor=FakeExecutor(target_rows=3, generated_rows=3),
-        validator=FakeValidator(
-            valid=False,
-            expected_rows=3,
-            generated_rows=3,
-        ),
-        quality_service=FailingQualityService(),
-    )
-
-    result = service.run(
-        specification={
-            "generation": {"seed": 42, "scenario": "NORMAL"},
-            "entities": [],
-        },
-        plan=SimpleNamespace(),
-        data_model_id="model-1",
-        job_id="job-partial",
+def test_partial_generation_is_partially_completed():
+    result = run_generation(
+        FakeExecutor(target_rows=3, generated_rows=2),
     )
 
     assert result.status == GenerationJobStatus.PARTIALLY_COMPLETED
     assert result.requested_rows == 3
-    assert result.generated_rows == 3
-    assert result.validation.valid is False
-    assert result.validation.error_count == 1
+    assert result.generated_rows == 2
 
 
-
-def test_generation_with_zero_rows_is_reported_as_failed():
-    service = GenerationRunService(
-        executor=FakeExecutor(target_rows=3, generated_rows=0),
-        validator=FakeValidator(
-            valid=False,
-            expected_rows=3,
-            generated_rows=0,
-        ),
-        quality_service=FailingQualityService(),
-    )
-
-    result = service.run(
-        specification={
-            "generation": {"seed": 42, "scenario": "NORMAL"},
-            "entities": [],
-        },
-        plan=SimpleNamespace(),
-        data_model_id="model-1",
-        job_id="job-failed",
+def test_generation_with_zero_rows_is_failed():
+    result = run_generation(
+        FakeExecutor(target_rows=3, generated_rows=0),
     )
 
     assert result.status == GenerationJobStatus.FAILED
     assert result.requested_rows == 3
     assert result.generated_rows == 0
-    assert result.validation.valid is False
 
+
+def test_generation_result_contains_entity_execution_metrics():
+    result = run_generation(FakeExecutor())
+
+    assert len(result.entities) == 1
+
+    entity = result.entities[0]
+    assert entity.entity_name == "PRODUCT"
+    assert entity.target_rows == 3
+    assert entity.generated_rows == 3
+    assert entity.elapsed_seconds == 0.5
+    assert entity.peak_memory_mb == 12.0
 
 
 class RecordingExecutor(FakeExecutor):
@@ -163,38 +118,10 @@ class RecordingExecutor(FakeExecutor):
         return super().execute(**kwargs)
 
 
-class RecordingValidator(FakeValidator):
-    def __init__(self, events):
-        super().__init__()
-        self.events = events
-        self.calls = 0
-
-    def validate(self, **kwargs):
-        self.calls += 1
-        self.events.append("validate")
-        return super().validate(**kwargs)
-
-
-class RecordingQualityService:
-    def __init__(self, events):
-        self.events = events
-        self.calls = 0
-
-    def build_quality_profile(self, **kwargs):
-        self.calls += 1
-        self.events.append("quality")
-        return None
-
-
-def test_finalizing_callback_runs_after_execution_and_before_validation():
+def test_finalizing_callback_runs_after_execution():
     events = []
-    validator = RecordingValidator(events)
-    quality_service = RecordingQualityService(events)
-
     service = GenerationRunService(
         executor=RecordingExecutor(events),
-        validator=validator,
-        quality_service=quality_service,
     )
 
     result = service.run(
@@ -209,20 +136,13 @@ def test_finalizing_callback_runs_after_execution_and_before_validation():
     )
 
     assert result.status == GenerationJobStatus.COMPLETED
-    assert events == ["execute", "finalizing", "validate", "quality"]
-    assert validator.calls == 1
-    assert quality_service.calls == 1
+    assert events == ["execute", "finalizing"]
 
 
-def test_finalizing_callback_failure_prevents_validation_and_quality():
+def test_finalizing_callback_failure_propagates():
     events = []
-    validator = RecordingValidator(events)
-    quality_service = RecordingQualityService(events)
-
     service = GenerationRunService(
         executor=RecordingExecutor(events),
-        validator=validator,
-        quality_service=quality_service,
     )
 
     def fail_finalization():
@@ -245,5 +165,3 @@ def test_finalizing_callback_failure_prevents_validation_and_quality():
         )
 
     assert events == ["execute", "finalizing"]
-    assert validator.calls == 0
-    assert quality_service.calls == 0

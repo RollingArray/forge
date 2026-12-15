@@ -1,4 +1,23 @@
+"""
+File: test_generation_specification_preflight.py
+Generation Specification Preflight Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies specification validation before generation jobs enter lifecycle transitions.
+
+Responsibilities:
+-----------------
+- Test rejection of invalid specifications before job creation.
+- Verify warning-only specifications remain eligible for generation.
+- Check preflight validation during readiness, start, and recovery workflows.
+"""
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -14,6 +33,7 @@ from app.services.generation_planner import (
     GenerationPlan,
 )
 from app.services.generation_service import GenerationService
+from app.services.generation_checkpoint_store import compute_specification_hash
 from app.services.specification_validation_error import (
     SpecificationValidationError,
 )
@@ -88,6 +108,15 @@ def build_service(
 
     service._job_store = MagicMock()
 
+    snapshot_store = MagicMock()
+    snapshot_store.get.return_value = SimpleNamespace(
+        data_model_id=DATA_MODEL_ID,
+        job_id=JOB_ID,
+        specification=specification,
+        specification_hash=compute_specification_hash(specification),
+    )
+    service._input_snapshot_store = snapshot_store
+
     return (
         service,
         validation_service,
@@ -136,6 +165,7 @@ def test_invalid_specification_rejects_job_creation_before_persistence():
     assert validator_calls == 1
     planner.build.assert_not_called()
     service._job_store.save.assert_not_called()
+    service._input_snapshot_store.initialize.assert_not_called()
     log_store.create.assert_not_called()
     checkpoint_store.create_checkpoint.assert_not_called()
 
@@ -164,6 +194,19 @@ def test_warning_only_specification_allows_job_creation():
     assert validator.calls == 1
     planner.build.assert_called_once()
     service._job_store.save.assert_called_once()
+    service._input_snapshot_store.initialize.assert_called_once()
+    snapshot = service._input_snapshot_store.initialize.call_args.args[0]
+    assert snapshot.data_model_id == DATA_MODEL_ID
+    assert snapshot.job_id == job.job_id
+    assert snapshot.specification == {
+        "name": "Test Model",
+        "generation": {"seed": 42},
+        "entities": [],
+    }
+    assert snapshot.specification_hash == compute_specification_hash(
+        snapshot.specification
+    )
+    assert snapshot.created_at == job.created_at
     log_store.create.assert_called_once()
     checkpoint_store.create_checkpoint.assert_not_called()
 

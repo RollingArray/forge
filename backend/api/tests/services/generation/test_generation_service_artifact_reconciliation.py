@@ -1,3 +1,21 @@
+"""
+File: test_generation_service_artifact_reconciliation.py
+Generation Artifact Reconciliation Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies reconciliation and integrity handling for generation checkpoint artifacts.
+
+Responsibilities:
+-----------------
+- Test retention of valid committed chunks and final chunks.
+- Verify schema and artifact-integrity checks during reconciliation.
+- Ensure post-generation validation failures preserve completed generation output.
+"""
 import csv
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,7 +36,12 @@ from app.models.generation_model import (
 )
 from app.services.generation.artifact_reader import GenerationArtifactReader
 from app.services.generation.artifact_writer import GenerationArtifactWriter
-from app.services.generation_checkpoint_store import GenerationCheckpointStore
+from app.services.generation_checkpoint_store import (
+    GenerationCheckpointStore,
+    compute_specification_hash,
+)
+from app.services.generation_input_snapshot_store import GenerationInputSnapshotStore
+from app.models.generation_persistence import GenerationJobInputSnapshot
 from app.services.generation_persistence_errors import ArtifactIntegrityError
 from app.services.generation_service import GenerationService
 
@@ -56,6 +79,11 @@ def write_chunk(path: Path, fieldnames: list[str], rows: list[dict]) -> None:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
+
+
+class PermissiveSpecificationValidationService:
+    def validate(self, specification):
+        return {"can_continue": True}
 
 
 def build_reconciliation_case(
@@ -102,8 +130,24 @@ def build_reconciliation_case(
     checkpoint_store = GenerationCheckpointStore()
     checkpoint_store._root = data_root
 
+    snapshot_store = GenerationInputSnapshotStore()
+    snapshot_store._root = data_root
+    snapshot_store.initialize(
+        GenerationJobInputSnapshot(
+            data_model_id=DATA_MODEL_ID,
+            job_id=JOB_ID,
+            specification=SPECIFICATION,
+            specification_hash=compute_specification_hash(SPECIFICATION),
+            created_at=datetime.now(timezone.utc),
+        )
+    )
+
     service = GenerationService(
         generation_planner=FakePlanner(target_rows=target_rows),
+        input_snapshot_store=snapshot_store,
+        specification_validation_service=(
+            PermissiveSpecificationValidationService()
+        ),
         checkpoint_store=checkpoint_store,
     )
     service._job_store = MagicMock()

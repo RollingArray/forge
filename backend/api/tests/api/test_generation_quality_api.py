@@ -1,3 +1,21 @@
+"""
+File: test_generation_quality_api.py
+Generation Quality API Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies API access and response behavior for generated-data quality reports.
+
+Responsibilities:
+-----------------
+- Test quality profile and summary response projections.
+- Verify unavailable and partially measured quality metrics.
+- Check access control, missing jobs, and data-model identity handling.
+"""
 import asyncio
 from types import SimpleNamespace
 
@@ -75,6 +93,18 @@ def configure_job(monkeypatch, job):
         generation_api,
         "generation_service",
         SimpleNamespace(get_job=lambda **kwargs: job),
+    )
+
+    def get_quality(**kwargs):
+        value = getattr(job, "quality", None)
+        if hasattr(value, "model_dump"):
+            return value.model_dump()
+        return value
+
+    monkeypatch.setattr(
+        generation_api,
+        "generation_quality_store",
+        SimpleNamespace(get=get_quality),
     )
 
 

@@ -1,3 +1,21 @@
+"""
+File: test_generation_service_recovery.py
+Generation Service Recovery Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies recovery and resume behavior for interrupted generation jobs.
+
+Responsibilities:
+-----------------
+- Test checkpoint eligibility, validation, and reconciliation.
+- Verify startup recovery and durable resume-intent transitions.
+- Test execution lease fencing and preservation of committed evidence and control requests.
+"""
 import hashlib
 from pathlib import Path
 import tempfile
@@ -14,6 +32,7 @@ from app.constants.generation import (
 )
 from app.models.generation_persistence import (
     GenerationArtifactEvidence,
+    GenerationJobInputSnapshot,
     GenerationFinalizationStatus,
 )
 from app.models.generation_model import (
@@ -27,7 +46,11 @@ from app.models.generation_model import (
 )
 from app.repositories.file_lock import FileLockTimeout
 import app.services.generation_service as generation_service_module
-from app.services.generation_checkpoint_store import GenerationCheckpointStore
+from app.services.generation_checkpoint_store import (
+    GenerationCheckpointStore,
+    compute_specification_hash,
+)
+from app.services.generation_input_snapshot_store import GenerationInputSnapshotStore
 from app.services.generation_job_control_store import (
     GenerationJobControlRequest,
     GenerationJobControlStore,
@@ -71,9 +94,18 @@ class FakeValidationService:
 def build_service(specification=SPECIFICATION):
     validation_service = FakeValidationService()
 
+    snapshot_store = MagicMock()
+    snapshot_store.get.return_value = SimpleNamespace(
+        data_model_id=DATA_MODEL_ID,
+        job_id=JOB_ID,
+        specification=SPECIFICATION,
+        specification_hash=compute_specification_hash(SPECIFICATION),
+    )
+
     service = GenerationService(
         specification_service=FakeSpecificationService(specification),
         specification_validation_service=validation_service,
+        input_snapshot_store=snapshot_store,
         checkpoint_store=MagicMock(),
         generation_log_store=MagicMock(),
     )
@@ -299,7 +331,7 @@ def test_startup_recovery_is_idempotent_for_already_recovered_job():
     service._job_store.save.assert_called_once_with(job)
 
 
-def test_startup_recovery_skips_job_when_specification_is_missing():
+def test_startup_recovery_uses_snapshot_when_live_specification_is_missing():
     service, validator = build_service(specification=None)
     job = make_job(GenerationJobStatus.RUNNING)
 
@@ -310,11 +342,11 @@ def test_startup_recovery_skips_job_when_specification_is_missing():
 
     recovered = service.recover_interrupted_jobs()
 
-    assert recovered == 0
-    assert job.status == GenerationJobStatus.RUNNING
-    assert validator.calls == 0
-    service._reconcile_recovery_checkpoint.assert_not_called()
-    service._job_store.save.assert_not_called()
+    assert recovered == 1
+    assert job.status == GenerationJobStatus.INTERRUPTED
+    assert validator.calls == 1
+    service._reconcile_recovery_checkpoint.assert_called_once()
+    service._job_store.save.assert_called_once_with(job)
 
 
 def test_startup_recovery_skips_job_when_checkpoint_reconciliation_fails():
@@ -810,9 +842,22 @@ def test_interrupted_resume_preserves_real_committed_checkpoint_evidence(
     checkpoint_store = GenerationCheckpointStore()
     checkpoint_store._root = tmp_path
 
+    snapshot_store = GenerationInputSnapshotStore()
+    snapshot_store._root = tmp_path
+    snapshot_store.initialize(
+        GenerationJobInputSnapshot(
+            data_model_id=DATA_MODEL_ID,
+            job_id=JOB_ID,
+            specification=specification,
+            specification_hash=compute_specification_hash(specification),
+            created_at=datetime.now(timezone.utc),
+        )
+    )
+
     service = GenerationService(
         specification_service=FakeSpecificationService(specification),
         specification_validation_service=FakeValidationService(),
+        input_snapshot_store=snapshot_store,
         checkpoint_store=checkpoint_store,
         generation_log_store=MagicMock(),
     )
@@ -911,6 +956,16 @@ def test_interrupted_resume_preserves_real_committed_checkpoint_evidence(
         lambda: SimpleNamespace(hex=new_attempt_id),
     )
 
+    # The editable model may change after generation has started.
+    # Resume must continue from the immutable input snapshot.
+    changed_live_specification = {
+        **specification,
+        "generation": {"seed": 999},
+    }
+    service._specification_service = SimpleNamespace(
+        get_specification=lambda **kwargs: changed_live_specification,
+    )
+
     resumed = service.start_job(
         data_model_id=DATA_MODEL_ID,
         job_id=JOB_ID,
@@ -993,9 +1048,22 @@ def test_fully_finalized_checkpoint_rejects_retry_without_mutation(
     checkpoint_store = GenerationCheckpointStore()
     checkpoint_store._root = tmp_path
 
+    snapshot_store = GenerationInputSnapshotStore()
+    snapshot_store._root = tmp_path
+    snapshot_store.initialize(
+        GenerationJobInputSnapshot(
+            data_model_id=DATA_MODEL_ID,
+            job_id=JOB_ID,
+            specification=specification,
+            specification_hash=compute_specification_hash(specification),
+            created_at=datetime.now(timezone.utc),
+        )
+    )
+
     service = GenerationService(
         specification_service=FakeSpecificationService(specification),
         specification_validation_service=FakeValidationService(),
+        input_snapshot_store=snapshot_store,
         checkpoint_store=checkpoint_store,
         generation_log_store=MagicMock(),
     )

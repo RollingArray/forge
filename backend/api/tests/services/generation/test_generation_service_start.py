@@ -1,5 +1,24 @@
+"""
+File: test_generation_service_start.py
+Generation Service Start Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies generation job preparation and worker startup behavior.
+
+Responsibilities:
+-----------------
+- Test checkpoint initialization and failure persistence.
+- Verify duplicate-start protection and execution preparation.
+- Check that running state is persisted before generation-started events are published.
+"""
 from contextlib import nullcontext
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -11,6 +30,7 @@ from app.models.generation_model import (
     GenerationJobRecord,
     GenerationJobStatus,
 )
+from app.services.generation_checkpoint_store import compute_specification_hash
 from app.services.generation_job_store import GenerationJobStore
 from app.services.generation_service import GenerationService
 
@@ -81,8 +101,17 @@ def build_start_service(tmp_path, monkeypatch):
     event_broker = MagicMock()
     event_broker.diagnostics_enabled = False
 
+    snapshot_store = MagicMock()
+    snapshot_store.get.return_value = SimpleNamespace(
+        data_model_id=DATA_MODEL_ID,
+        job_id=JOB_ID,
+        specification=SPECIFICATION,
+        specification_hash=compute_specification_hash(SPECIFICATION),
+    )
+
     service = GenerationService(
         specification_service=FakeSpecificationService(),
+        input_snapshot_store=snapshot_store,
         generation_planner=planner,
         checkpoint_store=checkpoint_store,
         event_broker=event_broker,
@@ -369,4 +398,37 @@ def test_execute_job_does_not_publish_started_when_running_save_fails(
     persisted = job_store.get(DATA_MODEL_ID, JOB_ID)
     assert persisted is not None
     assert persisted.status == GenerationJobStatus.PREPARING
+    assert (DATA_MODEL_ID, JOB_ID) not in service._active_workers
+
+def test_changed_live_specification_blocks_first_start_without_mutation(
+    tmp_path,
+    monkeypatch,
+):
+    service, job_store, checkpoint_store, event_broker = (
+        build_start_service(tmp_path, monkeypatch)
+    )
+
+    changed_specification = {
+        **SPECIFICATION,
+        "generation": {"seed": 999},
+    }
+    service._specification_service = SimpleNamespace(
+        get_specification=lambda **kwargs: changed_specification,
+    )
+
+    with pytest.raises(ValueError):
+        service.start_job(
+            data_model_id=DATA_MODEL_ID,
+            job_id=JOB_ID,
+        )
+
+    persisted = job_store.get(DATA_MODEL_ID, JOB_ID)
+
+    assert persisted is not None
+    assert persisted.status == GenerationJobStatus.CREATED
+    assert persisted.total_generated_rows == 0
+    assert persisted.started_at is None
+
+    checkpoint_store.initialize.assert_not_called()
+    event_broker.publish.assert_not_called()
     assert (DATA_MODEL_ID, JOB_ID) not in service._active_workers

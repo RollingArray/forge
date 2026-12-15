@@ -1,3 +1,21 @@
+"""
+File: test_quality.py
+Generation Quality Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies quality measurements and report construction for generated datasets.
+
+Responsibilities:
+-----------------
+- Test population and distribution fidelity calculations.
+- Verify unavailable measurements and unexpected categories.
+- Check isolation of quality-dimension failures and progress reporting.
+"""
 from __future__ import annotations
 
 import pytest
@@ -197,8 +215,6 @@ def test_quality_profile_isolates_dimension_failures(
 
     monkeypatch.setattr(service, method_name, failing_measurement)
 
-    validation = {"valid": True, "evidence": {"checked": True}}
-
     with caplog.at_level(logging.ERROR):
         result = service.build_quality_profile(
             specification={"entities": []},
@@ -207,7 +223,6 @@ def test_quality_profile_isolates_dimension_failures(
             job_id="job-1",
             total_generated_rows=3,
             elapsed_seconds=0.5,
-            validation=validation,
         )
 
     assert result[dimension] == {
@@ -230,6 +245,104 @@ def test_quality_profile_isolates_dimension_failures(
         assert result[other_dimension]["measurement_status"] == "AVAILABLE"
         assert result[other_dimension]["verified"] is True
 
-    assert result["validation"] is validation
     assert f"Quality dimension {dimension} failed for job job-1" in caplog.text
     assert "simulated analyzer failure" not in result[dimension]["error"]
+
+def test_quality_profile_reports_progress(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    service = GenerationQualityService(
+        artifact_reader=FakeArtifactReader({}),
+    )
+
+    dimension_names = [
+        "population_fidelity",
+        "distribution_fidelity",
+        "relationship_fidelity",
+        "identity_space_utilization",
+        "statistical_fidelity",
+        "performance",
+    ]
+
+    for name in (
+        "analyze_population_fidelity",
+        "analyze_distribution_fidelity",
+        "analyze_relationship_fidelity",
+        "analyze_identity_space_utilization",
+        "analyze_statistical_fidelity",
+        "analyze_performance",
+    ):
+        monkeypatch.setattr(
+            service,
+            name,
+            lambda **kwargs: {"measurement_status": "AVAILABLE"},
+        )
+
+    events = []
+
+    result = service.build_quality_profile(
+        specification={"entities": []},
+        plan=SimpleNamespace(),
+        data_model_id="model-1",
+        job_id="job-1",
+        total_generated_rows=3,
+        elapsed_seconds=0.5,
+        progress_callback=lambda **event: events.append(event),
+    )
+
+    assert list(result) == dimension_names
+    assert len(events) == 12
+
+    for index, dimension in enumerate(dimension_names):
+        started, completed = events[index * 2:index * 2 + 2]
+
+        assert started["stage"] == dimension
+        assert started["status"] == "STARTED"
+
+        assert completed["stage"] == dimension
+        assert completed["status"] == "COMPLETED"
+
+
+def test_quality_progress_callback_errors_are_ignored(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    service = GenerationQualityService(
+        artifact_reader=FakeArtifactReader({}),
+    )
+
+    for name in (
+        "analyze_population_fidelity",
+        "analyze_distribution_fidelity",
+        "analyze_relationship_fidelity",
+        "analyze_identity_space_utilization",
+        "analyze_statistical_fidelity",
+        "analyze_performance",
+    ):
+        monkeypatch.setattr(
+            service,
+            name,
+            lambda **kwargs: {"measurement_status": "AVAILABLE"},
+        )
+
+    def failing_callback(**kwargs: object) -> None:
+        raise RuntimeError("simulated progress callback failure")
+
+    result = service.build_quality_profile(
+        specification={"entities": []},
+        plan=SimpleNamespace(),
+        data_model_id="model-1",
+        job_id="job-1",
+        total_generated_rows=3,
+        elapsed_seconds=0.5,
+        progress_callback=failing_callback,
+    )
+
+    assert len(result) == 6
+    assert all(
+        measurement["measurement_status"] == "AVAILABLE"
+        for measurement in result.values()
+    )

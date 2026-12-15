@@ -1,3 +1,21 @@
+"""
+File: test_generation_validation_api.py
+Generation Validation API Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies API access and response behavior for generated-data validation reports.
+
+Responsibilities:
+-----------------
+- Test validation report and summary projections.
+- Verify behavior when validation evidence is unavailable or incomplete.
+- Check access control, missing jobs, and data-model identity handling.
+"""
 import asyncio
 from types import SimpleNamespace
 
@@ -64,6 +82,18 @@ def configure_job(monkeypatch, job):
         generation_api,
         "generation_service",
         SimpleNamespace(get_job=lambda **kwargs: job),
+    )
+
+    def get_validation(**kwargs):
+        value = getattr(job, "validation", None)
+        if hasattr(value, "model_dump"):
+            return value.model_dump()
+        return value
+
+    monkeypatch.setattr(
+        generation_api,
+        "generation_validation_store",
+        SimpleNamespace(get=get_validation),
     )
 
 

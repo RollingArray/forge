@@ -1,3 +1,21 @@
+"""
+File: test_generation_service_controls.py
+Generation Service Control Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies pause, cancellation, and control-request behavior during generation execution.
+
+Responsibilities:
+-----------------
+- Test control handling at committed chunk boundaries.
+- Verify durable control-request persistence and failure behavior.
+- Test execution gates and generation progress callback coordination.
+"""
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -20,6 +38,7 @@ from app.services.generation_job_control_store import (
     GenerationJobControlRequest,
     GenerationJobControlStore,
 )
+from app.services.generation_checkpoint_store import compute_specification_hash
 from app.services.generation_job_store import GenerationJobStore
 from app.services.generation_service import GenerationService
 
@@ -32,6 +51,22 @@ SPECIFICATION = {
     "generation": {"seed": 42},
     "entities": [],
 }
+
+
+class PermissiveSpecificationValidationService:
+    def validate(self, specification):
+        return {"can_continue": True}
+
+
+def build_input_snapshot_store():
+    snapshot_store = MagicMock()
+    snapshot_store.get.return_value = SimpleNamespace(
+        data_model_id=DATA_MODEL_ID,
+        job_id=JOB_ID,
+        specification=SPECIFICATION,
+        specification_hash=compute_specification_hash(SPECIFICATION),
+    )
+    return snapshot_store
 
 
 class FakeSpecificationService:
@@ -104,6 +139,11 @@ def make_checkpoint():
         chunk_number=1,
         row_start=0,
         row_count=5,
+        artifact=SimpleNamespace(
+            path="generated/ORGANIZATION/chunks/chunk_000001.csv",
+            size_bytes=1,
+            sha256="0" * 64,
+        ),
     )
 
     entity = SimpleNamespace(
@@ -158,6 +198,10 @@ def test_control_request_stops_after_committed_chunk_and_persists_state(
     service = GenerationService(
         specification_service=FakeSpecificationService(),
         generation_planner=FakePlanner(),
+        input_snapshot_store=build_input_snapshot_store(),
+        specification_validation_service=(
+            PermissiveSpecificationValidationService()
+        ),
         checkpoint_store=checkpoint_store,
         event_broker=event_broker,
         generation_log_store=MagicMock(),
@@ -253,6 +297,10 @@ def test_control_request_is_retained_when_status_persistence_fails(
     service = GenerationService(
         specification_service=FakeSpecificationService(),
         generation_planner=FakePlanner(),
+        input_snapshot_store=build_input_snapshot_store(),
+        specification_validation_service=(
+            PermissiveSpecificationValidationService()
+        ),
         checkpoint_store=checkpoint_store,
         event_broker=event_broker,
         generation_log_store=MagicMock(),
@@ -566,6 +614,10 @@ def test_generation_chunk_callback_waits_at_e2e_gate_before_publishing(
     service = GenerationService(
         specification_service=FakeSpecificationService(),
         generation_planner=FakePlanner(),
+        input_snapshot_store=build_input_snapshot_store(),
+        specification_validation_service=(
+            PermissiveSpecificationValidationService()
+        ),
         checkpoint_store=checkpoint_store,
         event_broker=event_broker,
         generation_log_store=MagicMock(),

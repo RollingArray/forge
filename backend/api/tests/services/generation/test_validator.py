@@ -1,3 +1,21 @@
+"""
+File: test_validator.py
+Generation Validator Tests
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Verifies dataset validation rules and evidence produced by the generation validator.
+
+Responsibilities:
+-----------------
+- Test identity, semantic uniqueness, typed values, and domain constraints.
+- Verify foreign-key and relationship participation rules.
+- Check malformed artifact handling and validation-stage reporting.
+"""
 from __future__ import annotations
 
 import csv
@@ -2175,3 +2193,45 @@ def test_validation_rejects_dangling_child_reference(
         "child references do not match a parent endpoint" in reason
         for reason in rule["details"]["reasons"]
     )
+
+
+def test_validation_reports_all_stages_and_ignores_callback_errors():
+    events = []
+    validator = GenerationValidator(artifact_reader=MagicMock())
+
+    result = validator.validate(
+        specification={"entities": [], "foreign_keys": []},
+        data_model_id="TEST-MODEL",
+        job_id="progress-test",
+        progress_callback=lambda **event: events.append(event),
+    )
+
+    expected_stages = [
+        "population_counts",
+        "identity_uniqueness",
+        "constraint_validation",
+        "schema_evidence",
+        "domain_validity",
+        "null_completeness",
+        "foreign_key_integrity",
+        "validation_coverage",
+        "semantic_unique",
+        "rule_level_conformance",
+    ]
+
+    assert result is not None
+    assert [event["stage"] for event in events] == expected_stages
+    assert events[0]["status"] == "STARTED"
+    assert all(event["status"] == "PROGRESS" for event in events[1:])
+
+    def failing_callback(**event):
+        raise RuntimeError("Progress sink unavailable")
+
+    # Callback failure must not change the validation outcome.
+    second_result = validator.validate(
+        specification={"entities": [], "foreign_keys": []},
+        data_model_id="TEST-MODEL",
+        job_id="progress-test",
+        progress_callback=failing_callback,
+    )
+    assert second_result.valid == result.valid
