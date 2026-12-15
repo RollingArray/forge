@@ -1,6 +1,23 @@
+"""
+File: run_service.py
+Generation Run Service
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Coordinates the execution engine and assembles the generation result.
+
+Responsibilities:
+-----------------
+- Invoke the generation executor with the supplied plan and callbacks.
+- Run the finalizing lifecycle callback after execution.
+- Convert executor output into generation entity and result models.
+"""
 from __future__ import annotations
 
-import logging
 from typing import Any, Callable
 
 from app.models.generation_model import (
@@ -8,31 +25,21 @@ from app.models.generation_model import (
     GenerationChunkProgress,
     GenerationEntityResult,
     GenerationJobStatus,
-    GenerationQualityProfile,
     GenerationResult,
-    GenerationValidationSummary,
 )
 from app.services.generation.executor import GenerationExecutor
 from app.services.generation_planner import GenerationPlan
-from app.services.generation.validator import GenerationValidator
-
-
-logger = logging.getLogger(__name__)
 
 
 class GenerationRunService:
-    """Compose production generation execution and validation."""
+    """Coordinate generation execution and assemble its result."""
 
     def __init__(
         self,
         *,
         executor: GenerationExecutor,
-        validator: GenerationValidator,
-        quality_service: GenerationQualityService,
     ) -> None:
         self._executor = executor
-        self._validator = validator
-        self._quality_service = quality_service
 
     def run(
         self,
@@ -76,12 +83,6 @@ class GenerationRunService:
         if on_generation_finalizing is not None:
             on_generation_finalizing()
 
-        validation = self._validator.validate(
-            specification=specification,
-            data_model_id=data_model_id,
-            job_id=job_id,
-        )
-
         entities = [
             GenerationEntityResult(
                 entity_name=entity.entity_name,
@@ -123,42 +124,12 @@ class GenerationRunService:
             for entity in run.entities
         ]
 
-        validation_summary = GenerationValidationSummary(
-            valid=validation.valid,
-            entity_count=validation.entity_count,
-            expected_rows=validation.expected_rows,
-            generated_rows=validation.generated_rows,
-            error_count=validation.error_count,
-            errors=validation.errors,
-            warnings=validation.warnings,
-            evidence=validation.evidence.to_dict(),
-        )
-
-        all_rows_generated = run.generated_rows == run.target_rows
-        if validation.valid and all_rows_generated:
+        if run.generated_rows == run.target_rows:
             status = GenerationJobStatus.COMPLETED
         elif run.generated_rows > 0:
             status = GenerationJobStatus.PARTIALLY_COMPLETED
         else:
             status = GenerationJobStatus.FAILED
-
-        quality = None
-        try:
-            quality = self._quality_service.build_quality_profile(
-                specification=specification,
-                plan=plan,
-                data_model_id=data_model_id,
-                job_id=job_id,
-                total_generated_rows=run.generated_rows,
-                elapsed_seconds=run.elapsed_seconds,
-                validation=validation_summary.model_dump(),
-            )
-        except Exception:
-            logger.exception(
-                "Quality profile generation failed for job %s. "
-                "Generation results and validation are preserved.",
-                job_id,
-            )
 
         return GenerationResult(
             data_model_id=data_model_id,
@@ -170,10 +141,4 @@ class GenerationRunService:
             generated_rows=run.generated_rows,
             elapsed_seconds=run.elapsed_seconds,
             entities=entities,
-            validation=validation_summary,
-            quality=(
-                GenerationQualityProfile.model_validate(quality)
-                if quality is not None
-                else None
-            ),
         )

@@ -1,5 +1,6 @@
 """
-main.py
+File: main.py
+FORGE FastAPI Application
 
 Author:
 -------
@@ -7,10 +8,10 @@ Ranjoy Sen
 
 Purpose:
 --------
-Initializes and configures the FORGE FastAPI application.
+Initializes and configures the FORGE backend application.
 
 Responsibilities:
-------------------
+-----------------
 - Create the FastAPI application and configure middleware.
 - Register application API routers.
 - Recover persisted generation jobs during application startup.
@@ -25,7 +26,11 @@ from app.api.patterns import router as patterns_router
 from app.api.data_models import router as data_models_router
 from app.api.data_model_access import router as data_model_access_router
 from app.api.specification import router as specification_router
-from app.api.generation import generation_service, router as generation_router
+from app.api.generation import (
+    generation_service,
+    generation_analysis_coordinator,
+    router as generation_router,
+)
 from app.api.workspace import router as workspace_router
 from app.api.users import router as users_router
 from app.api.favorites import router as favorites_router
@@ -45,7 +50,14 @@ async def recover_generation_jobs() -> None:
     if recovered:
         print(
             f"Generation startup recovery: marked {recovered} job(s) "
-            "INTERRUPTED; no workers were started."
+            "INTERRUPTED; no generation workers were started."
+        )
+
+    analysis_futures = generation_analysis_coordinator.recover_and_submit()
+    if analysis_futures:
+        print(
+            f"Analysis startup recovery: resubmitted "
+            f"{len(analysis_futures)} validation/quality run(s)."
         )
 
 app.add_middleware(

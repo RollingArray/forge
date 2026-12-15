@@ -1,7 +1,25 @@
+"""
+File: validator.py
+Generation Validator
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Validates generated dataset artifacts against the generation specification and its constraints.
+
+Responsibilities:
+-----------------
+- Validate generated rows, identity fields, and typed values.
+- Check domain constraints, semantic uniqueness, and relationship integrity.
+- Produce validation results with evidence, errors, and warnings.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 from app.services.generation.artifact_reader import GenerationArtifactReader
 from app.services.generation.value_conversion import convert_value
@@ -84,6 +102,7 @@ class GenerationValidator:
         specification: dict[str, Any],
         data_model_id: str,
         job_id: str,
+        progress_callback: Callable[..., None] | None = None,
     ) -> GenerationValidationResult:
         errors: list[str] = []
         warnings: list[str] = []
@@ -113,6 +132,31 @@ class GenerationValidator:
             tuple[str, int, str], dict[str, Any]
         ] = {}
 
+        def report_progress(
+            *,
+            stage: str,
+            status: str,
+            message: str,
+            entity: str | None = None,
+        ) -> None:
+            """Report progress without allowing telemetry to affect validation."""
+            if progress_callback is None:
+                return
+
+            payload = {
+                "stage": stage,
+                "status": status,
+                "message": message,
+            }
+            if entity is not None:
+                payload["entity"] = entity
+
+            try:
+                progress_callback(**payload)
+            except Exception:
+                # Progress reporting must never interrupt validation.
+                return
+
         def iter_typed_rows(
             *,
             data_model_id: str,
@@ -131,6 +175,12 @@ class GenerationValidator:
         # ------------------------------------------------------------
         # 1. Population counts
         # ------------------------------------------------------------
+
+        report_progress(
+            stage='population_counts',
+            status='STARTED',
+            message='Counting generated rows across entities',
+        )
 
         for entity in entities:
             entity_name = entity["name"]
@@ -186,6 +236,12 @@ class GenerationValidator:
         # ------------------------------------------------------------
         # 2. Identity uniqueness
         # ------------------------------------------------------------
+
+        report_progress(
+            stage='identity_uniqueness',
+            status='PROGRESS',
+            message='Checking identity uniqueness',
+        )
 
         identity_entities: dict[str, Any] = {}
 
@@ -295,6 +351,12 @@ class GenerationValidator:
         # ------------------------------------------------------------
         # 3. Constraint validation
         # ------------------------------------------------------------
+
+        report_progress(
+            stage='constraint_validation',
+            status='PROGRESS',
+            message='Evaluating specification constraints',
+        )
 
         operators = {
             ">": lambda actual, expected: actual > expected,
@@ -463,6 +525,12 @@ class GenerationValidator:
         # 4. Schema evidence
         # ------------------------------------------------------------
 
+        report_progress(
+            stage='schema_evidence',
+            status='PROGRESS',
+            message='Checking generated schema evidence',
+        )
+
         schema_entities: dict[str, Any] = {}
 
         for entity in entities:
@@ -553,6 +621,12 @@ class GenerationValidator:
         # ------------------------------------------------------------
         # 5. Domain validity evidence
         # ------------------------------------------------------------
+
+        report_progress(
+            stage='domain_validity',
+            status='PROGRESS',
+            message='Checking field domain validity',
+        )
 
         domain_fields: dict[str, Any] = {}
 
@@ -748,6 +822,12 @@ class GenerationValidator:
         # 6. Null completeness evidence
         # ------------------------------------------------------------
 
+        report_progress(
+            stage='null_completeness',
+            status='PROGRESS',
+            message='Measuring null and blank-field completeness',
+        )
+
         null_fields: dict[str, Any] = {}
 
         for entity in entities:
@@ -807,6 +887,12 @@ class GenerationValidator:
         # ------------------------------------------------------------
         # 7. Foreign-key integrity
         # ------------------------------------------------------------
+
+        report_progress(
+            stage='foreign_key_integrity',
+            status='PROGRESS',
+            message='Checking foreign-key integrity',
+        )
 
 
 
@@ -1084,6 +1170,12 @@ class GenerationValidator:
         # 8. Validation coverage evidence
         # ------------------------------------------------------------
 
+        report_progress(
+            stage='validation_coverage',
+            status='PROGRESS',
+            message='Calculating validation coverage evidence',
+        )
+
         evidence.coverage = {
             "entities_declared": len(entities),
             "entities_population_checked": (
@@ -1128,6 +1220,12 @@ class GenerationValidator:
         # ------------------------------------------------------------
         # 9. Semantic UNIQUE field validation
         # ------------------------------------------------------------
+
+        report_progress(
+            stage='semantic_unique',
+            status='PROGRESS',
+            message='Checking semantic UNIQUE field rules',
+        )
 
         semantic_unique_metrics: dict[str, Any] = {}
 
@@ -1281,6 +1379,12 @@ class GenerationValidator:
         # ------------------------------------------------------------
         # 10. Rule-level conformance outcomes
         # ------------------------------------------------------------
+
+        report_progress(
+            stage='rule_level_conformance',
+            status='PROGRESS',
+            message='Evaluating rule-level conformance',
+        )
 
         rule_results: list[dict[str, Any]] = []
 

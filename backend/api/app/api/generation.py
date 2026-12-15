@@ -1,5 +1,6 @@
 """
-generation.py
+File: generation.py
+Generation API
 
 Author:
 -------
@@ -7,13 +8,13 @@ Ranjoy Sen
 
 Purpose:
 --------
-Exposes the API for synthetic data generation workflows.
+Exposes the HTTP and event-streaming API for synthetic data generation and post-generation analysis.
 
 Responsibilities:
-------------------
+-----------------
 - Provide generation readiness, planning, and job lifecycle endpoints.
-- Handle generation controls, status, logs, and event streaming.
-- Expose generated artifacts, validation results, and quality information.
+- Expose job status, controls, logs, checkpoints, and generated artifacts.
+- Queue and report independent validation and quality analysis workflows.
 """
 
 import asyncio
@@ -42,6 +43,8 @@ from app.models.generation_model import (
     GenerationJobResponse,
     GenerationExecutionSummaryResponse,
     GenerationValidationResponse,
+    GenerationValidationSummary,
+    GenerationAnalysisStatusResponse,
     GenerationValidationSummaryResponse,
     GenerationQualityDimensions,
     GenerationQualityResponse,
@@ -63,6 +66,13 @@ from app.services.generation_event_broker import (
     SSE_DIAGNOSTICS_ENABLED,
 )
 from app.services.generation_checkpoint_store import GenerationCheckpointStore
+from app.services.generation_analysis_status_store import GenerationAnalysisStatusStore
+from app.services.generation_analysis_event_broker import GenerationAnalysisEventBroker
+from app.services.generation_analysis_coordinator import GenerationAnalysisCoordinator
+from app.services.generation_validation_analysis_service import GenerationValidationAnalysisService
+from app.services.generation_quality_analysis_service import GenerationQualityAnalysisService
+from app.services.generation_validation_store import GenerationValidationStore
+from app.services.generation_quality_store import GenerationQualityStore
 from app.services.generation.artifact_writer import GenerationArtifactWriter
 from app.services.ollama_ai_provider import OllamaAIProvider
 from app.services.specification_validation_error import SpecificationValidationError
@@ -134,6 +144,22 @@ activity_service = ActivityService()
 data_model_repository = JsonDataModelRepository()
 artifact_writer = GenerationArtifactWriter()
 checkpoint_store = GenerationCheckpointStore()
+
+generation_analysis_status_store = GenerationAnalysisStatusStore()
+generation_analysis_event_broker = GenerationAnalysisEventBroker()
+generation_validation_store = GenerationValidationStore()
+generation_quality_store = GenerationQualityStore()
+
+generation_analysis_coordinator = GenerationAnalysisCoordinator(
+    status_store=generation_analysis_status_store,
+    event_broker=generation_analysis_event_broker,
+    validation_service=GenerationValidationAnalysisService(
+        validation_store=generation_validation_store,
+    ),
+    quality_service=GenerationQualityAnalysisService(
+        quality_store=generation_quality_store,
+    ),
+)
 
 
 def _execute_generation_job_and_record_activity(
@@ -444,7 +470,14 @@ async def get_generation_validation(
     return GenerationValidationResponse(
         data_model_id=job.data_model_id,
         job_id=job.job_id,
-        validation=job.validation,
+        validation=(
+            GenerationValidationSummary.model_validate(validation_data)
+            if (validation_data := generation_validation_store.get(
+                data_model_id=data_model_id,
+                job_id=job_id,
+            )) is not None
+            else None
+        ),
     )
 
 
@@ -480,7 +513,10 @@ async def get_generation_validation_summary(
             detail="Generation job not found.",
         )
 
-    validation = job.validation
+    validation = generation_validation_store.get(
+        data_model_id=data_model_id,
+        job_id=job_id,
+    )
 
     if validation is None:
         validation_data = {}
@@ -556,11 +592,15 @@ async def get_generation_quality(
             detail="Generation job not found.",
         )
 
-    quality = None
-    if job.quality is not None:
-        quality = GenerationQualityDimensions.model_validate(
-            job.quality.model_dump(exclude={"validation"})
-        )
+    quality_data = generation_quality_store.get(
+        data_model_id=data_model_id,
+        job_id=job_id,
+    )
+    quality = (
+        GenerationQualityDimensions.model_validate(quality_data)
+        if quality_data is not None
+        else None
+    )
 
     return GenerationQualityResponse(
         data_model_id=job.data_model_id,
@@ -628,7 +668,10 @@ async def get_generation_quality_summary(
             measurement_status=measurement_status,
         )
 
-    quality = job.quality
+    quality = generation_quality_store.get(
+        data_model_id=data_model_id,
+        job_id=job_id,
+    )
 
     def dimension(name: str) -> dict | None:
         if quality is None:
@@ -668,6 +711,322 @@ async def get_generation_quality_summary(
             dimension("identity_space_utilization"),
             "entities_analyzed",
         ),
+    )
+
+
+def _require_analysis_job(
+    *,
+    data_model_id: str,
+    job_id: str,
+    user: AuthUser,
+):
+    if not data_model_access_service.can_generate(
+        data_model_id=data_model_id,
+        user_id=user.user_id,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Data model not found.",
+        )
+
+    job = generation_service.get_job(
+        data_model_id=data_model_id,
+        job_id=job_id,
+    )
+    if job is None or job.data_model_id != data_model_id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Generation job not found.",
+        )
+    return job
+
+
+def _analysis_status_response_from_record(
+    *,
+    data_model_id: str,
+    job_id: str,
+    analysis_type: str,
+    record,
+) -> GenerationAnalysisStatusResponse:
+    if record is None:
+        return GenerationAnalysisStatusResponse(
+            data_model_id=data_model_id,
+            job_id=job_id,
+            analysis_type=analysis_type,
+            status="NOT_RUN",
+        )
+
+    return GenerationAnalysisStatusResponse(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type=analysis_type,
+        status=record.status,
+        run_id=record.run_id,
+        attempt_count=record.attempt_count,
+        queued_at=record.queued_at,
+        started_at=record.started_at,
+        completed_at=record.completed_at,
+        error=record.error,
+        progress=getattr(record, "progress", None),
+    )
+
+
+def _analysis_status_response(
+    *,
+    data_model_id: str,
+    job_id: str,
+    analysis_type: str,
+) -> GenerationAnalysisStatusResponse:
+    record = generation_analysis_status_store.get(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type=analysis_type,
+    )
+    return _analysis_status_response_from_record(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type=analysis_type,
+        record=record,
+    )
+
+
+def _queue_generation_analysis(
+    *,
+    data_model_id: str,
+    job_id: str,
+    analysis_type: str,
+    user: AuthUser,
+) -> GenerationAnalysisStatusResponse:
+    job = _require_analysis_job(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        user=user,
+    )
+    if job.status != GenerationJobStatus.COMPLETED:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Analysis is available only after generation is completed.",
+        )
+
+    record, should_schedule = generation_analysis_status_store.queue(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type=analysis_type,
+    )
+    if should_schedule:
+        generation_analysis_coordinator.submit(record)
+
+    return _analysis_status_response_from_record(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type=analysis_type,
+        record=record,
+    )
+
+
+@router.post(
+    "/{data_model_id}/generation/{job_id}/validation",
+    response_model=GenerationAnalysisStatusResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def run_generation_validation(
+    data_model_id: str,
+    job_id: str,
+    user: AuthUser = Depends(get_authenticated_user),
+) -> GenerationAnalysisStatusResponse:
+    """Queue validation explicitly, without changing generation state."""
+    return _queue_generation_analysis(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type="validation",
+        user=user,
+    )
+
+
+@router.get(
+    "/{data_model_id}/generation/{job_id}/validation/status",
+    response_model=GenerationAnalysisStatusResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def get_generation_validation_status(
+    data_model_id: str,
+    job_id: str,
+    user: AuthUser = Depends(get_authenticated_user),
+) -> GenerationAnalysisStatusResponse:
+    _require_analysis_job(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        user=user,
+    )
+    return _analysis_status_response(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type="validation",
+    )
+
+
+@router.post(
+    "/{data_model_id}/generation/{job_id}/quality",
+    response_model=GenerationAnalysisStatusResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def run_generation_quality(
+    data_model_id: str,
+    job_id: str,
+    user: AuthUser = Depends(get_authenticated_user),
+) -> GenerationAnalysisStatusResponse:
+    """Queue quality analysis explicitly, independently of validation."""
+    return _queue_generation_analysis(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type="quality",
+        user=user,
+    )
+
+
+@router.get(
+    "/{data_model_id}/generation/{job_id}/quality/status",
+    response_model=GenerationAnalysisStatusResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def get_generation_quality_status(
+    data_model_id: str,
+    job_id: str,
+    user: AuthUser = Depends(get_authenticated_user),
+) -> GenerationAnalysisStatusResponse:
+    _require_analysis_job(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        user=user,
+    )
+    return _analysis_status_response(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type="quality",
+    )
+
+
+@router.get(
+    "/{data_model_id}/generation/{job_id}/{analysis_type}/events",
+    status_code=status.HTTP_200_OK,
+)
+async def stream_generation_analysis_events(
+    data_model_id: str,
+    job_id: str,
+    analysis_type: str,
+    user: AuthUser = Depends(get_authenticated_user),
+) -> StreamingResponse:
+    """Stream persisted validation or quality analysis status updates."""
+
+    if analysis_type not in {"validation", "quality"}:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Analysis stream not found.",
+        )
+
+    _require_analysis_job(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        user=user,
+    )
+
+    initial_record = generation_analysis_status_store.get(
+        data_model_id=data_model_id,
+        job_id=job_id,
+        analysis_type=analysis_type,
+    )
+    if initial_record is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Analysis has not been started.",
+        )
+
+    async def event_stream() -> AsyncIterator[str]:
+        """Subscribe to the current run before refreshing its snapshot."""
+
+        current_record = initial_record
+        queue = None
+        subscribed_run_id = None
+
+        try:
+            # A retry may replace the run between the initial lookup and
+            # subscription. Re-subscribe until the refreshed record matches.
+            while True:
+                subscribed_run_id = current_record.run_id
+                queue = generation_analysis_event_broker.subscribe(
+                    data_model_id=data_model_id,
+                    job_id=job_id,
+                    analysis_type=analysis_type,
+                    run_id=subscribed_run_id,
+                )
+
+                refreshed = generation_analysis_status_store.get(
+                    data_model_id=data_model_id,
+                    job_id=job_id,
+                    analysis_type=analysis_type,
+                )
+
+                if refreshed is None:
+                    return
+
+                if refreshed.run_id == subscribed_run_id:
+                    current_record = refreshed
+                    break
+
+                generation_analysis_event_broker.unsubscribe(
+                    data_model_id=data_model_id,
+                    job_id=job_id,
+                    analysis_type=analysis_type,
+                    run_id=subscribed_run_id,
+                    queue=queue,
+                )
+                queue = None
+                current_record = refreshed
+
+            yield (
+                "event: ANALYSIS_SNAPSHOT\n"
+                f"data: {current_record.model_dump_json()}\n\n"
+            )
+
+            if current_record.status in {"COMPLETED", "FAILED"}:
+                return
+
+            while True:
+                try:
+                    event = await asyncio.wait_for(
+                        queue.get(),
+                        timeout=15.0,
+                    )
+                except asyncio.TimeoutError:
+                    yield ": keepalive\n\n"
+                    continue
+
+                yield (
+                    f"event: {event.event_type}\n"
+                    f"data: {json.dumps(event.data)}\n\n"
+                )
+
+                if event.data.get("status") in {"COMPLETED", "FAILED"}:
+                    return
+
+        finally:
+            if queue is not None and subscribed_run_id is not None:
+                generation_analysis_event_broker.unsubscribe(
+                    data_model_id=data_model_id,
+                    job_id=job_id,
+                    analysis_type=analysis_type,
+                    run_id=subscribed_run_id,
+                    queue=queue,
+                )
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
     )
 
 
