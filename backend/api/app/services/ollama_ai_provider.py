@@ -2104,10 +2104,15 @@ class OllamaAIProvider(AIProvider):
 
         collected_set = {value.casefold() for value in excluded_values}
 
-        # Request at most 30 values per LLM call. Calculate the minimum
-        # number of calls from the requested count, then allow five
-        # additional attempts to recover from duplicates or underproduction.
+        # Start with 30 values per LLM call. For large UNIQUE workloads,
+        # adapt subsequent requests to the observed yield. The retry budget
+        # remains based on the original batch size so this change does not
+        # silently increase the maximum number of provider calls.
         semantic_request_batch_size = 30
+        maximum_adaptive_batch_size = 120
+        adaptive_generation_threshold = 100
+        next_request_size = semantic_request_batch_size
+
         minimum_attempts = (
             count + semantic_request_batch_size - 1
         ) // semantic_request_batch_size
@@ -2123,9 +2128,10 @@ class OllamaAIProvider(AIProvider):
                 )
 
             attempt_count += 1
-            remaining = min(
-                count - len(collected_values),
-                semantic_request_batch_size,
+            remaining = count - len(collected_values)
+            requested_count = min(
+                remaining,
+                next_request_size,
             )
 
             if on_progress is not None:
@@ -2133,7 +2139,7 @@ class OllamaAIProvider(AIProvider):
                     "status": "STARTED",
                     "attempt_number": attempt_count,
                     "max_attempts": max_attempts,
-                    "requested_count": remaining,
+                    "requested_count": requested_count,
                     "total_count": count,
                     "total_unique_count": len(collected_values),
                     "refill": attempt_count > 1,
@@ -2152,7 +2158,7 @@ class OllamaAIProvider(AIProvider):
                         "role": "user",
                         "content": (
                             f"Mode: {normalized_mode}\n"
-                            f"Count: {remaining}\n"
+                            f"Count: {requested_count}\n"
                             f"Description: {normalized_description}"
                             + (
                                 "\nPreviously generated values (do not repeat):\n"
@@ -2283,9 +2289,37 @@ class OllamaAIProvider(AIProvider):
 
             newly_accepted = len(collected_values) - unique_before
 
+            # Estimate the effective yield against the requested count.
+            # A low yield means the next call needs to over-sample to
+            # compensate for duplicates or model underproduction.
+            effective_yield = min(
+                1.0,
+                newly_accepted / requested_count,
+            )
+
+            if (
+                normalized_mode == "UNIQUE"
+                and count >= adaptive_generation_threshold
+                and effective_yield < 0.85
+            ):
+                bounded_yield = max(effective_yield, 0.25)
+                adaptive_batch_size = int(
+                    semantic_request_batch_size / bounded_yield
+                    + 0.999999
+                )
+                next_request_size = min(
+                    maximum_adaptive_batch_size,
+                    max(
+                        semantic_request_batch_size,
+                        adaptive_batch_size,
+                    ),
+                )
+            else:
+                next_request_size = semantic_request_batch_size
+
             if on_call_completed is not None:
                 on_call_completed(
-                    remaining,
+                    requested_count,
                     len(values),
                     ollama_elapsed_seconds,
                     attempt_count > 1,
@@ -2296,13 +2330,18 @@ class OllamaAIProvider(AIProvider):
                     "status": "COMPLETED",
                     "attempt_number": attempt_count,
                     "max_attempts": max_attempts,
-                    "requested_count": remaining,
+                    "requested_count": requested_count,
                     "returned_count": len(values),
                     "new_unique_count": newly_accepted,
                     "duplicate_count": duplicate_count,
                     "total_count": count,
                     "total_unique_count": len(collected_values),
                     "elapsed_seconds": ollama_elapsed_seconds,
+                    "effective_yield": round(effective_yield, 4),
+                    "next_requested_count": min(
+                        count - len(collected_values),
+                        next_request_size,
+                    ),
                     "refill": attempt_count > 1,
                 })
 
@@ -2310,10 +2349,12 @@ class OllamaAIProvider(AIProvider):
                 "[SEMANTIC-VALUES] "
                 f"mode={normalized_mode} "
                 f"attempt={attempt_count}/{max_attempts} "
-                f"requested={remaining} "
+                f"requested={requested_count} "
                 f"raw_returned={len(values)} "
                 f"new_unique={newly_accepted} "
                 f"duplicates={duplicate_count} "
+                f"yield={effective_yield:.3f} "
+                f"next_batch={min(count - len(collected_values), next_request_size)} "
                 f"total_unique={len(collected_values)}/{count}"
             )
 

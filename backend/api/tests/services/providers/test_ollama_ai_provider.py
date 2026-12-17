@@ -781,3 +781,69 @@ def test_semantic_generation_fails_after_bounded_empty_retries(monkeypatch):
         )
 
     assert len(calls) == 6
+
+
+def test_large_unique_generation_adapts_batch_size_to_observed_yield(
+    monkeypatch,
+):
+    first_batch = (
+        [f"Product {index}" for index in range(15)]
+        + [f" product {index} " for index in range(15)]
+    )
+    second_batch = [
+        f"Product {index}"
+        for index in range(15, 75)
+    ]
+    third_batch = [
+        f"Product {index}"
+        for index in range(75, 100)
+    ]
+
+    provider, calls = _provider(
+        monkeypatch,
+        [first_batch, second_batch, third_batch],
+    )
+
+    result = provider.generate_semantic_values(
+        description="Realistic aerospace product revision descriptions.",
+        mode="UNIQUE",
+        count=100,
+    )
+
+    assert len(result) == 100
+    assert len({value.casefold() for value in result}) == 100
+    assert len(calls) == 3
+
+    first_prompt = calls[0]["messages"][1]["content"]
+    second_prompt = calls[1]["messages"][1]["content"]
+    third_prompt = calls[2]["messages"][1]["content"]
+
+    assert "Count: 30" in first_prompt
+    assert "Count: 60" in second_prompt
+    assert "Count: 25" in third_prompt
+
+    assert "Product 0" in second_prompt
+    assert "Product 14" in third_prompt
+
+
+def test_unique_system_prompt_explicitly_excludes_previous_batches(
+    monkeypatch,
+):
+    provider, calls = _provider(
+        monkeypatch,
+        [[f"Product {index}" for index in range(100)]],
+    )
+
+    provider.generate_semantic_values(
+        description="Realistic aerospace product names.",
+        mode="UNIQUE",
+        count=100,
+    )
+
+    system_prompt = calls[0]["messages"][0]["content"]
+
+    assert "When previously generated values are supplied, never repeat them." in (
+        system_prompt
+    )
+    assert "capitalization or surrounding whitespace" in system_prompt
+    assert "genuinely different" in system_prompt

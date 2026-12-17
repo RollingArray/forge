@@ -78,7 +78,14 @@ Modes:
 
 UNIQUE:
 - Generate exactly the requested number of values.
-- Every value must be distinct.
+- Every value must be distinct within the current response.
+- When previously generated values are supplied, never repeat them.
+- Treat values as duplicates even when differences are limited to
+  capitalization or surrounding whitespace.
+- Do not paraphrase a previous value superficially to evade uniqueness.
+  Generate a genuinely different engineering or business concept.
+- Maximize semantic diversity across relevant subjects, change types,
+  technical characteristics, and terminology.
 - Values must directly reflect the requested meaning.
 - Values should be realistic enterprise terminology.
 - Do not add numbering, commentary, explanations, or markdown.
