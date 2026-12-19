@@ -74,6 +74,13 @@ Responsibilities:
   "
   [secondaryLabel]="'Back to Population'"
   [secondaryIcon]="'arrow_back'"
+  [secondaryDisabled]="
+    generationLoading() ||
+    generationActionLoading() ||
+    generationPauseRequested() ||
+    generationJob()?.status === 'PREPARING' ||
+    generationJob()?.status === 'RUNNING'
+  "
   [contextualActionLabel]="
     generationPauseRequested()
       ? 'Pausing at next checkpoint...'
@@ -125,6 +132,13 @@ Responsibilities:
   (primaryAction)="handlePrimaryAction()"
   [auxiliaryLabel]="hasSemanticFields() ? 'AI Configuration' : ''"
   [auxiliaryIcon]="'tune'"
+  [auxiliaryDisabled]="
+    generationLoading() ||
+    generationActionLoading() ||
+    generationPauseRequested() ||
+    generationJob()?.status === 'PREPARING' ||
+    generationJob()?.status === 'RUNNING'
+  "
   (auxiliaryAction)="openAIConfiguration()"
 >
   <section class="generate-shell">

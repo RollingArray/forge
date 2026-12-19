@@ -45,6 +45,7 @@ Responsibilities:
         [label]="secondaryLabel()"
         [icon]="secondaryIcon()"
         variant="secondary"
+        [disabled]="secondaryDisabled()"
         (clicked)="handleSecondaryAction()"
       />
     }
@@ -64,6 +65,7 @@ Responsibilities:
         [label]="auxiliaryLabel()"
         [icon]="auxiliaryIcon()"
         variant="secondary"
+        [disabled]="auxiliaryDisabled()"
         (clicked)="handleAuxiliaryAction()"
       />
     }

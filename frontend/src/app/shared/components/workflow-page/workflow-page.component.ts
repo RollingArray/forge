@@ -60,6 +60,7 @@ export class WorkflowPageComponent {
 
   readonly secondaryLabel = input('');
   readonly secondaryIcon = input('arrow_back');
+  readonly secondaryDisabled = input(false);
 
   readonly contextualActionLabel = input('');
   readonly contextualActionIcon = input('pause');
@@ -67,6 +68,7 @@ export class WorkflowPageComponent {
 
   readonly auxiliaryLabel = input('');
   readonly auxiliaryIcon = input('tune');
+  readonly auxiliaryDisabled = input(false);
 
   readonly primaryLabel = input.required<string>();
   readonly primaryIcon = input('arrow_forward');

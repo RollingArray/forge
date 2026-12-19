@@ -21,8 +21,13 @@ export interface GenerationSemanticCallProgressEvent {
   field_name: string;
   status: 'STARTED' | 'COMPLETED';
   attempt_number: number;
-  max_attempts: number;
+  /** Legacy field, used by vocabulary generation events. */
+  max_attempts?: number;
   call_number: number;
+  calls_completed?: number;
+  estimated_calls_remaining?: number;
+  estimated_total_calls?: number;
+  is_estimate?: boolean;
   requested_count: number;
   returned_count?: number;
   new_unique_count?: number;

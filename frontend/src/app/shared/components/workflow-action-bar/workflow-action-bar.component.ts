@@ -53,6 +53,7 @@ export class WorkflowActionBarComponent {
 
   readonly secondaryLabel = input('');
   readonly secondaryIcon = input('arrow_back');
+  readonly secondaryDisabled = input(false);
 
   readonly contextualActionLabel = input('');
   readonly contextualActionIcon = input('pause');
@@ -61,6 +62,7 @@ export class WorkflowActionBarComponent {
   // Optional workflow-specific action, displayed immediately before primary.
   readonly auxiliaryLabel = input('');
   readonly auxiliaryIcon = input('tune');
+  readonly auxiliaryDisabled = input(false);
 
   readonly primaryLabel = input.required<string>();
   readonly primaryIcon = input('arrow_forward');
@@ -72,6 +74,10 @@ export class WorkflowActionBarComponent {
   readonly primaryAction = output<void>();
 
   handleSecondaryAction(): void {
+    if (this.secondaryDisabled()) {
+      return;
+    }
+
     this.secondaryAction.emit();
   }
 
@@ -84,7 +90,7 @@ export class WorkflowActionBarComponent {
   }
 
   handleAuxiliaryAction(): void {
-    if (!this.auxiliaryLabel()) {
+    if (!this.auxiliaryLabel() || this.auxiliaryDisabled()) {
       return;
     }
 

@@ -169,17 +169,32 @@ export class GenerationActivityComponent {
       return null;
     }
 
-    const total = `${call.total_unique_count.toLocaleString()}/${call.total_count.toLocaleString()} unique`;
+    const total =
+      `${call.total_unique_count.toLocaleString()}/` +
+      `${call.total_count.toLocaleString()} unique`;
+
+    const callNumber = call.call_number ?? call.attempt_number;
+    const estimate =
+      call.estimated_calls_remaining != null &&
+      call.estimated_calls_remaining > 0
+        ? `~${call.estimated_calls_remaining.toLocaleString()} calls estimated remaining`
+        : null;
 
     if (call.status === 'STARTED') {
-      return (
-        `AI call ${call.attempt_number}/${call.max_attempts} running` +
-        ` · ${total} values`
-      );
+      const details = [
+        `AI call ${callNumber} running`,
+        `${total} values`,
+      ];
+
+      if (estimate) {
+        details.push(estimate);
+      }
+
+      return details.join(' · ');
     }
 
     const details = [
-      `Attempt ${call.attempt_number}/${call.max_attempts} completed`,
+      `AI call ${callNumber} completed`,
     ];
 
     if (call.new_unique_count != null) {
@@ -195,6 +210,10 @@ export class GenerationActivityComponent {
     }
 
     details.push(total);
+
+    if (estimate) {
+      details.push(estimate);
+    }
 
     return details.join(' · ');
   }
