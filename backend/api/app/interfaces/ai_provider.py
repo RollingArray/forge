@@ -1,15 +1,21 @@
-"""
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
+"""FORGE AI provider interfaces and proposal data contracts.
 
-File: ai_provider.py
-Purpose: Defines the contract for FORGE AI/LLM providers.
+Author:
+-------
+Ranjoy Sen
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Purpose:
+--------
+Defines the abstract AI provider contract and immutable data structures
+used to exchange AI-generated proposals and provider status information.
 
-============================================================================
+Responsibilities:
+-----------------
+- Define the AI provider availability and status representation.
+- Model entity, field, relationship, and constraint proposals.
+- Represent data model and whole-specification proposals.
+- Define prompt refinement and semantic preview response structures.
+- Establish the abstract contract implemented by AI providers.
 """
 
 from abc import ABC, abstractmethod
@@ -189,6 +195,19 @@ class AIProvider(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    def generate_semantic_values_once(
+        self,
+        description: str,
+        mode: str,
+        count: int,
+        exclude_values: list[str] | None = None,
+        on_call_completed: Callable[[int, int, float, bool], None] | None = None,
+        on_progress: Callable[[dict[str, int | float | bool | str]], None] | None = None,
+    ) -> list[str]:
+        """Execute exactly one semantic-generation provider call."""
+        raise NotImplementedError
+
+    @abstractmethod
     def generate_semantic_values(
         self,
         description: str,
@@ -197,6 +216,7 @@ class AIProvider(ABC):
         exclude_values: list[str] | None = None,
         on_call_completed: Callable[[int, int, float, bool], None] | None = None,
         on_progress: Callable[[dict[str, int | float | bool | str]], None] | None = None,
+        attempt_limit: int | None = None,
     ) -> list[str]:
         """Generate semantic STRING values for production data generation."""
         raise NotImplementedError
