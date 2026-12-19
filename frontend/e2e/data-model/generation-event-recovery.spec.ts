@@ -1142,31 +1142,82 @@ test.describe('MS31 - Generation event stream and recovery', () => {
         getCheckpointGeneratedRows(checkpoint),
       );
 
-      const resumedJob = await startGenerationJob(
-        page,
+      const configuredGateRoot =
+        process.env.FORGE_E2E_GENERATION_GATE_DIR;
+
+      expect(configuredGateRoot).toBeTruthy();
+      expect(path.isAbsolute(configuredGateRoot!)).toBe(true);
+
+      const gateDirectory = path.join(
+        configuredGateRoot!,
         current.modelId,
         job.job_id,
       );
 
-      expect(resumedJob.job_id).toBe(job.job_id);
-      expect(resumedJob.data_model_id).toBe(current.modelId);
-      expect(
-        ['PREPARING', 'RUNNING'],
-        'Resume should be accepted and enter an active execution state',
-      ).toContain(resumedJob.status);
+      await mkdir(gateDirectory, { recursive: true });
 
-      await page.reload();
+      const waitMarker = path.join(gateDirectory, 'chunk-2.wait');
+      const reachedMarker = path.join(gateDirectory, 'chunk-2.reached');
+      const releaseMarker = path.join(gateDirectory, 'chunk-2.release');
 
-      await expect.poll(
-        async () => {
-          const events = await getCapturedSseEvents(page);
-          return events.some((event) => (
-            event.type === 'JOB_SNAPSHOT' &&
-            event.url.includes(job.job_id)
-          ));
-        },
-        { timeout: 30_000, intervals: [250, 500, 1000] },
-      ).toBe(true);
+      // Hold resumed execution at chunk 2 so the browser has time to
+      // reload and establish a fresh SSE connection.
+      await writeFile(waitMarker, '');
+
+      let resumedJob: GenerationJob | undefined;
+
+      try {
+        resumedJob = await startGenerationJob(
+          page,
+          current.modelId,
+          job.job_id,
+        );
+
+        expect(resumedJob.job_id).toBe(job.job_id);
+        expect(resumedJob.data_model_id).toBe(current.modelId);
+        expect(
+          ['PREPARING', 'RUNNING'],
+          'Resume should be accepted and enter an active execution state',
+        ).toContain(resumedJob.status);
+
+        // The backend persists chunk 2, then blocks before publishing its
+        // completion event. The job therefore remains active during reload.
+        await expect.poll(
+          async () => {
+            try {
+              await access(reachedMarker);
+              return true;
+            } catch {
+              return false;
+            }
+          },
+          { timeout: 45_000, intervals: [50, 100, 250, 500] },
+        ).toBe(true);
+
+        const gatedJob = await getGenerationJob(
+          page,
+          current.modelId,
+          job.job_id,
+        );
+
+        expect(gatedJob.status).toBe('RUNNING');
+
+        await page.reload();
+
+        await expect.poll(
+          async () => {
+            const events = await getCapturedSseEvents(page);
+            return events.some((event) => (
+              event.type === 'JOB_SNAPSHOT' &&
+              event.url.includes(job.job_id)
+            ));
+          },
+          { timeout: 30_000, intervals: [250, 500, 1000] },
+        ).toBe(true);
+      } finally {
+        // Never leave the backend worker blocked, even if an assertion fails.
+        await writeFile(releaseMarker, 'release');
+      }
 
       await attachEvidence(
         testInfo,
@@ -1268,6 +1319,21 @@ test.describe('MS31 - Generation event stream and recovery', () => {
           ).status,
           { timeout: 120_000, intervals: [250, 500, 1000] },
         ).toBe('PAUSED');
+      }
+
+      // Keep the release marker present until the backend has had time
+      // to observe it and finish the resumed execution.
+      const configuredGateRoot =
+        process.env.FORGE_E2E_GENERATION_GATE_DIR;
+
+      if (configuredGateRoot) {
+        const gateDirectory = path.join(
+          configuredGateRoot,
+          current.modelId,
+          job.job_id,
+        );
+
+        await rm(gateDirectory, { recursive: true, force: true });
       }
     },
   );

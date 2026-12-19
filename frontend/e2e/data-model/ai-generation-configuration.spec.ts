@@ -457,7 +457,7 @@ async function waitForMS32GateMarker(marker: string): Promise<void> {
         return false;
       }
     },
-    { timeout: 360_000, intervals: [100, 250, 500, 1_000] },
+    { timeout: 480_000, intervals: [100, 250, 500, 1_000] },
   ).toBe(true);
 }
 
@@ -1071,6 +1071,9 @@ test.describe('MS32 - AI Generation Configuration', () => {
   test(
     'MS32-19: resumed generation job retains its original AI configuration snapshot',
     async ({ page, multiChunkSemanticModelStudio }) => {
+      // Real Ollama semantic generation can take several minutes.
+      test.setTimeout(600_000);
+
       const configuredGateRoot =
         process.env.FORGE_E2E_GENERATION_GATE_DIR;
 

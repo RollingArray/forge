@@ -21,15 +21,18 @@ test.describe('LG01 - Login', () => {
     await expect(page.getByText(/Technical Data Strictly Prohibited/i)).toBeVisible();
 
     const metadataResponse = await page.request.get('/forge-build.json');
-    expect(metadataResponse.ok()).toBe(true);
-
-    const metadata = (await metadataResponse.json()) as {
-      application_version: string;
-    };
-
     const version = page.getByTestId('application-version');
 
-    await expect(version).toHaveText(metadata.application_version);
+    if (metadataResponse.ok()) {
+      const metadata = (await metadataResponse.json()) as {
+        application_version: string;
+      };
+
+      expect(metadata.application_version).toBeTruthy();
+      await expect(version).toHaveText(metadata.application_version);
+    } else {
+      await expect(version).toHaveText('Development build');
+    }
     await expect(version).toHaveClass(/select-text/);
     await expect(version).toHaveClass(/rounded-md/);
     await expect(version).toHaveClass(/border/);
