@@ -2430,3 +2430,37 @@ def test_executor_accepts_larger_persisted_vocabulary_for_smaller_target(
         == "SEMANTIC_GENERATION"
     ]
     assert semantic_events == []
+
+
+
+def test_incremental_rss_bytes_reports_growth_above_entity_baseline():
+    from app.services.generation.executor import _incremental_rss_bytes
+
+    baseline = 500 * 1024 * 1024
+
+    assert _incremental_rss_bytes(
+        baseline,
+        650 * 1024 * 1024,
+    ) == 150 * 1024 * 1024
+
+
+def test_incremental_rss_bytes_returns_zero_when_rss_decreases():
+    from app.services.generation.executor import _incremental_rss_bytes
+
+    baseline = 650 * 1024 * 1024
+
+    assert _incremental_rss_bytes(
+        baseline,
+        600 * 1024 * 1024,
+    ) == 0
+
+
+def test_incremental_rss_bytes_returns_zero_when_rss_is_unchanged():
+    from app.services.generation.executor import _incremental_rss_bytes
+
+    baseline = 500 * 1024 * 1024
+
+    assert _incremental_rss_bytes(
+        baseline,
+        baseline,
+    ) == 0

@@ -267,3 +267,45 @@ def test_repeated_alternative_group_generates_only_configured_branches():
         assert expected.fullmatch(value), (
             f"Unexpected repeated-group value: {value!r}"
         )
+
+
+def test_pattern_compilation_is_cached():
+    import app.services.generation.pattern_engine as pattern_engine
+
+    pattern_engine._compile_pattern.cache_clear()
+
+    pattern = "{01..05}.{01..05}.2027"
+
+    first = pattern_engine._compile_pattern(pattern)
+    second = pattern_engine._compile_pattern(pattern)
+
+    assert first is second
+
+    stats = pattern_engine._compile_pattern.cache_info()
+    assert stats.misses == 1
+    assert stats.hits == 1
+    assert stats.maxsize == 512
+
+
+def test_validation_and_generation_share_compiled_pattern():
+    import app.services.generation.pattern_engine as pattern_engine
+
+    pattern_engine._compile_pattern.cache_clear()
+
+    pattern = "SUP-#{6}"
+
+    assert pattern_engine.PatternEngine.validate(pattern) == []
+
+    after_validation = pattern_engine._compile_pattern.cache_info()
+    assert after_validation.misses == 1
+
+    value = pattern_engine.PatternEngine.generate(
+        pattern,
+        random.Random(42),
+    )
+
+    after_generation = pattern_engine._compile_pattern.cache_info()
+
+    assert value.startswith("SUP-")
+    assert after_generation.misses == 1
+    assert after_generation.hits >= 1

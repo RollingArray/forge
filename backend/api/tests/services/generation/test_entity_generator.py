@@ -1692,3 +1692,182 @@ def test_generate_reports_progress_after_each_row_in_chunk() -> None:
         ("TEST_ENTITY", 2, 2, 2),
         ("TEST_ENTITY", 3, 1, 1),
     ]
+
+
+
+def test_full_mandatory_coverage_skips_cartesian_permutation(monkeypatch) -> None:
+    parent_keys = [
+        ("PARENT-001",),
+        ("PARENT-002",),
+        ("PARENT-003",),
+    ]
+
+    entity = {
+        "name": "CHILD",
+        "population": {"count": 3},
+        "identity": {"fields": ["PARENT_ID", "CHILD_SEQUENCE"]},
+        "fields": [
+            {"name": "PARENT_ID", "type": "STRING"},
+            {
+                "name": "CHILD_SEQUENCE",
+                "type": "IDENTIFIER",
+                "identity": {"strategy": "SEQUENTIAL_ID"},
+            },
+        ],
+    }
+
+    foreign_keys = [{
+        "child_fields": ["PARENT_ID"],
+        "parent_entity": "PARENT",
+        "parent_fields": ["PARENT_ID"],
+    }]
+
+    mandatory_relationships = [{
+        "child_fields": ("PARENT_ID",),
+        "parent_entity": "PARENT",
+        "parent_fields": ("PARENT_ID",),
+    }]
+
+    one_to_one_relationships = [{
+        "child_fields": ("PARENT_ID",),
+        "parent_entity": "PARENT",
+        "parent_fields": ("PARENT_ID",),
+        "parent_participation": "MANDATORY",
+    }]
+
+    def fail_if_permutation_is_built(candidate_count: int) -> int:
+        raise AssertionError(
+            "Full mandatory coverage must not build a Cartesian permutation."
+        )
+
+    monkeypatch.setattr(
+        EntityGenerator,
+        "_permutation_multiplier",
+        staticmethod(fail_if_permutation_is_built),
+    )
+
+    def generate(*, chunk_size: int, start_chunk: int = 1) -> list[dict]:
+        context = GenerationContext()
+        context.restore_key_space(
+            entity_name="PARENT",
+            identity_fields=("PARENT_ID",),
+            key_space=parent_keys,
+        )
+
+        generated: list[dict] = []
+
+        EntityGenerator(seed=42).generate(
+            entity=entity,
+            foreign_keys=foreign_keys,
+            context=context,
+            mandatory_relationships=mandatory_relationships,
+            one_to_one_relationships=one_to_one_relationships,
+            chunk_size=chunk_size,
+            start_chunk=start_chunk,
+            on_chunk_completed=lambda _entity, _chunk, _total, _count, rows:
+                generated.extend(rows),
+        )
+
+        return generated
+
+    rows = generate(chunk_size=1)
+
+    assert [row["PARENT_ID"] for row in rows] == [
+        "PARENT-001",
+        "PARENT-002",
+        "PARENT-003",
+    ]
+    assert len({
+        (row["PARENT_ID"], row["CHILD_SEQUENCE"])
+        for row in rows
+    }) == 3
+
+    assert generate(chunk_size=2) == rows
+    assert generate(chunk_size=3) == rows
+    assert generate(chunk_size=2, start_chunk=2) == rows[2:]
+
+
+def test_context_caches_indexed_key_space_and_invalidates_on_new_rows() -> None:
+    context = GenerationContext()
+
+    context.add_rows(
+        entity_name="CUSTOMER",
+        rows=[
+            {"CUSTOMER_ID": "C1"},
+            {"CUSTOMER_ID": "C2"},
+        ],
+        identity_fields=("CUSTOMER_ID",),
+        row_start=0,
+    )
+
+    first_view = context.get_indexed_key_space_view(
+        entity_name="CUSTOMER",
+        fields=("CUSTOMER_ID",),
+    )
+    second_view = context.get_indexed_key_space_view(
+        entity_name="CUSTOMER",
+        fields=("CUSTOMER_ID",),
+    )
+
+    assert first_view is second_view
+    assert first_view == (("C1",), ("C2",))
+
+    # The public list API remains independently mutable.
+    returned_list = context.get_indexed_key_space(
+        entity_name="CUSTOMER",
+        fields=("CUSTOMER_ID",),
+    )
+    returned_list.append(("EXTERNAL",))
+
+    assert context.get_indexed_key_space_view(
+        entity_name="CUSTOMER",
+        fields=("CUSTOMER_ID",),
+    ) is first_view
+
+    # A genuine incremental registration invalidates the cached snapshot.
+    context.add_rows(
+        entity_name="CUSTOMER",
+        rows=[{"CUSTOMER_ID": "C3"}],
+        identity_fields=("CUSTOMER_ID",),
+        row_start=2,
+    )
+
+    updated_view = context.get_indexed_key_space_view(
+        entity_name="CUSTOMER",
+        fields=("CUSTOMER_ID",),
+    )
+
+    assert updated_view is not first_view
+    assert updated_view == (("C1",), ("C2",), ("C3",))
+    assert first_view == (("C1",), ("C2",))
+
+
+def test_context_cached_indexed_key_space_handles_sparse_restoration() -> None:
+    context = GenerationContext()
+
+    context.restore_key_space(
+        entity_name="CUSTOMER",
+        identity_fields=("CUSTOMER_ID",),
+        key_space={
+            0: ("C1",),
+            4: ("C5",),
+            2: ("C3",),
+        },
+    )
+
+    assert context.get_indexed_key_space_view(
+        entity_name="CUSTOMER",
+        fields=("CUSTOMER_ID",),
+    ) == (("C1",), ("C3",), ("C5",))
+
+    context.add_rows(
+        entity_name="CUSTOMER",
+        rows=[{"CUSTOMER_ID": "C7"}],
+        identity_fields=("CUSTOMER_ID",),
+        row_start=6,
+    )
+
+    assert context.get_indexed_key_space_view(
+        entity_name="CUSTOMER",
+        fields=("CUSTOMER_ID",),
+    ) == (("C1",), ("C3",), ("C5",), ("C7",))

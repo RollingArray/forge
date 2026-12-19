@@ -260,3 +260,47 @@ def test_row_generator_rejects_duplicate_specification_fields():
             context=GenerationContext(),
             row_number=1,
         )
+
+
+def test_row_generator_uses_direct_unique_semantic_lookup(monkeypatch) -> None:
+    context = GenerationContext()
+    context.add_unique_semantic_values(
+        entity_name="PRODUCT",
+        field_name="PRODUCT_NAME",
+        values_by_row={
+            0: "Hydraulic Pump",
+            1: "Flight Control Computer",
+        },
+    )
+
+    def reject_mapping_copy(**kwargs):
+        raise AssertionError(
+            "RowGenerator must not request a defensive copy of all "
+            "UNIQUE semantic values for a single row."
+        )
+
+    monkeypatch.setattr(
+        context,
+        "get_unique_semantic_values",
+        reject_mapping_copy,
+    )
+
+    generator = RowGenerator(seed=42)
+    field = {
+        "name": "PRODUCT_NAME",
+        "type": "STRING",
+        "generation": {
+            "generator": "SEMANTIC",
+            "parameters": {"mode": "UNIQUE"},
+        },
+    }
+
+    row = generator.generate_row(
+        entity_name="PRODUCT",
+        fields=[field],
+        foreign_keys=[],
+        context=context,
+        row_number=2,
+    )
+
+    assert row["PRODUCT_NAME"] == "Flight Control Computer"
