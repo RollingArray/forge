@@ -64,6 +64,7 @@ class GenerationRunService:
             None,
         ] | None = None,
         on_generation_finalizing: Callable[[], None] | None = None,
+        before_semantic_call: Callable[[], None] | None = None,
     ) -> GenerationResult:
         generation = specification.get("generation") or {}
 
@@ -77,6 +78,7 @@ class GenerationRunService:
             job_id=job_id,
             on_entity_completed=on_entity_completed,
             on_chunk_completed=on_chunk_completed,
+            before_semantic_call=before_semantic_call,
         )
 
         # Persist the lifecycle transition before post-generation work.

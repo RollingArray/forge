@@ -1,11 +1,23 @@
-"""
-File: foreign_keys.py
-Purpose: Foreign-key assignment for the production FORGE generator.
-"""
+"""Foreign-Key Generation
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Resolves and assigns foreign-key values from generated parent identity key spaces.
+
+Responsibilities:
+-----------------
+- Resolve foreign-key assignments using the generation context.
+- Assign values from available parent key spaces.
+- Validate foreign-key resolution and raise dedicated generation errors."""
 
 from __future__ import annotations
 
 import random
+from collections.abc import Collection
 from typing import Any
 
 from app.services.generation.context import GenerationContext
@@ -36,12 +48,9 @@ class ForeignKeyGenerator:
         Composite foreign keys are selected as complete tuples.
         """
 
-        parent_keys = context.get_key_space(
-            entity_name=parent_entity,
-            fields=parent_fields,
-        )
-
-        indexed_parent_keys = context.get_indexed_key_space(
+        # The ordered view is sufficient for both the empty-space check
+        # and deterministic selection. Do not construct a second full set.
+        indexed_parent_keys = context.get_indexed_key_space_view(
             entity_name=parent_entity,
             fields=parent_fields,
         )
@@ -50,7 +59,7 @@ class ForeignKeyGenerator:
             row=row,
             source_fields=child_fields,
             target_fields=parent_fields,
-            parent_keys=parent_keys,
+            parent_keys=indexed_parent_keys,
             indexed_parent_keys=indexed_parent_keys,
         )
 
@@ -60,8 +69,8 @@ class ForeignKeyGenerator:
         row: dict[str, Any],
         source_fields: tuple[str, ...],
         target_fields: tuple[str, ...],
-        parent_keys: set[tuple[Any, ...]],
-        indexed_parent_keys: tuple[tuple[Any, ...], ...] | None = None,
+        parent_keys: Collection[tuple[Any, ...]],
+        indexed_parent_keys: Collection[tuple[Any, ...]] | None = None,
     ) -> None:
         """Assign one foreign-key relationship."""
 

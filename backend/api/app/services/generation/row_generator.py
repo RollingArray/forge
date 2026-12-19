@@ -1,7 +1,19 @@
-"""
-File: row_generator.py
-Purpose: Build production FORGE rows from scalar and FK semantics.
-"""
+"""Entity Row Generator
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Builds entity rows using FORGE scalar-field and foreign-key generation semantics.
+
+Responsibilities:
+-----------------
+- Generate scalar field values from field specifications.
+- Assign foreign-key values using the generation context.
+- Assemble one generated row for the requested entity.
+- Raise dedicated errors when row generation cannot be completed."""
 
 from __future__ import annotations
 
@@ -111,19 +123,19 @@ class RowGenerator:
                 mode = str(parameters.get("mode", "")).strip().upper()
 
                 if mode == "UNIQUE":
-                    indexed_values = context.get_unique_semantic_values(
+                    row_index = row_number - 1
+                    semantic_value = context.get_unique_semantic_value(
                         entity_name=entity_name,
                         field_name=field_name,
+                        row_index=row_index,
                     )
 
-                    if indexed_values is None:
+                    if semantic_value is None:
                         raise RowGenerationError(
-                            f"No row-indexed UNIQUE semantic values available "
-                            f"for {entity_name}.{field_name}."
+                            f"No valid row-indexed UNIQUE semantic value "
+                            f"available for {entity_name}.{field_name} "
+                            f"at global row index {row_index}."
                         )
-
-                    row_index = row_number - 1
-                    semantic_value = indexed_values.get(row_index)
 
                     if not isinstance(semantic_value, str) or not semantic_value.strip():
                         raise RowGenerationError(

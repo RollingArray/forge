@@ -1,9 +1,25 @@
-"""Parser and deterministic evaluator for FORGE Advanced Pattern Generation."""
+"""Advanced Pattern Generation Engine
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Parses, validates and evaluates FORGE Advanced Pattern Generation expressions.
+
+Responsibilities:
+-----------------
+- Parse pattern expressions into a structured syntax tree.
+- Validate pattern syntax and report unsupported expressions.
+- Compile and cache reusable pattern representations.
+- Evaluate parsed expressions to generate deterministic pattern values."""
 
 from __future__ import annotations
 
 import random
 import re
+from functools import lru_cache
 from dataclasses import dataclass
 from typing import Any
 
@@ -223,20 +239,26 @@ class PatternParser:
         )
 
 
+@lru_cache(maxsize=512)
+def _compile_pattern(pattern: str) -> Node:
+    """Compile a pattern once and reuse its immutable syntax tree."""
+    return PatternParser(pattern).parse()
+
+
 class PatternEngine:
     """Compile, validate and generate values from APG expressions."""
 
     @staticmethod
     def validate(pattern: str) -> list[str]:
         try:
-            PatternParser(pattern).parse()
+            _compile_pattern(pattern)
         except PatternSyntaxError as exc:
             return [str(exc)]
         return []
 
     @staticmethod
     def generate(pattern: str, random_source: random.Random) -> str:
-        tree = PatternParser(pattern).parse()
+        tree = _compile_pattern(pattern)
         result = PatternEngine._evaluate(tree, random_source)
 
         if len(result) > MAX_OUTPUT_LENGTH:
