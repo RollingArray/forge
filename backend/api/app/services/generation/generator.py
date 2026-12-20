@@ -1,26 +1,37 @@
 """
-File: generator.py
-Purpose: Deterministic scalar field generation for FORGE.
+Scalar Generator
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provides the public deterministic scalar-generation interface for FORGE.
+Dispatches field definitions to the appropriate generation strategy.
+
+Responsibilities:
+-----------------
+- Dispatch supported field types to their generation implementations.
+- Generate identifiers, strings, categorical and Boolean values.
+- Delegate numeric generation while preserving shared random state.
+- Expose the common GenerationError exception for compatibility.
 """
 
 from __future__ import annotations
 
 import random
-from decimal import Decimal, localcontext
+from decimal import Decimal
 from typing import Any
 
-from app.services.decimal_precision import (
-    decimal_to_scaled_integer,
-    scaled_integer_to_decimal,
-)
+from app.services.generation.generation_error import GenerationError
+from app.services.generation.numeric_generator import NumericGenerator
 from app.services.generation.pattern_engine import (
     PatternEngine,
     PatternSyntaxError,
 )
 
 
-class GenerationError(ValueError):
-    """Raised when a field cannot be generated from its specification."""
 
 
 class Generator:
@@ -28,6 +39,7 @@ class Generator:
 
     def __init__(self, seed: int) -> None:
         self._random = random.Random(seed)
+        self._numeric = NumericGenerator(self._random)
 
     def choose_from(
         self,
@@ -101,7 +113,13 @@ class Generator:
                 f"{strategy!r}"
             )
 
-        return row_number
+        start = identity.get("start", 1)
+        if isinstance(start, bool) or not isinstance(start, int) or start < 1:
+            raise GenerationError(
+                "Sequential identifier start must be a positive integer."
+            )
+
+        return start + row_number - 1
 
     def _generate_string(
         self,
@@ -206,220 +224,34 @@ class Generator:
         return str(self._random.choice(values))
 
     @staticmethod
+
+
+
     def _numeric_bounds(
+        self,
         *,
         field: dict[str, Any],
         parameters: dict[str, Any],
         field_type: str,
     ) -> tuple[Decimal, Decimal]:
-        """Parse and validate finite, ordered numeric bounds."""
+        """Delegate numeric bound validation."""
 
-        field_name = field.get("name", "FIELD")
-        minimum = parameters.get("minimum")
-        maximum = parameters.get("maximum")
-
-        if (
-            isinstance(minimum, bool)
-            or isinstance(maximum, bool)
-            or minimum is None
-            or maximum is None
-        ):
-            raise GenerationError(
-                f"{field_type} field requires numeric minimum and maximum: "
-                f"{field_name}"
-            )
-
-        try:
-            minimum_decimal = Decimal(str(minimum))
-            maximum_decimal = Decimal(str(maximum))
-        except (ArithmeticError, ValueError, TypeError):
-            raise GenerationError(
-                f"{field_type} field requires valid numeric bounds: "
-                f"{field_name}"
-            ) from None
-
-        if not minimum_decimal.is_finite() or not maximum_decimal.is_finite():
-            raise GenerationError(
-                f"{field_type} field bounds must be finite: {field_name}"
-            )
-
-        if minimum_decimal > maximum_decimal:
-            raise GenerationError(
-                f"{field_type} field minimum cannot exceed maximum: "
-                f"{field_name}"
-            )
-
-        return minimum_decimal, maximum_decimal
-
-    def _generate_integer(
-        self,
-        *,
-        field: dict[str, Any],
-    ) -> int:
-        """Generate an integer according to its declared distribution."""
-
-        generation = field.get("generation") or {}
-        parameters = generation.get("parameters") or {}
-        distribution = generation.get("distribution")
-        field_name = field.get("name", "FIELD")
-
-        if distribution not in {"UNIFORM", "DISCRETE_UNIFORM"}:
-            raise GenerationError(
-                f"Unsupported integer distribution for {field_name}: "
-                f"{distribution!r}"
-            )
-
-        minimum, maximum = self._numeric_bounds(
+        return self._numeric._numeric_bounds(
             field=field,
             parameters=parameters,
-            field_type="Integer",
+            field_type=field_type,
         )
 
-        if (
-            minimum != minimum.to_integral_value()
-            or maximum != maximum.to_integral_value()
-        ):
-            raise GenerationError(
-                f"Integer field bounds must be whole numbers: {field_name}"
-            )
+    def _generate_integer(self, *, field: dict[str, Any]) -> int:
+        """Delegate integer generation."""
 
-        return self._random.randint(int(minimum), int(maximum))
+        return self._numeric._generate_integer(field=field)
 
-    def _generate_decimal(
-        self,
-        *,
-        field: dict[str, Any],
-    ) -> Decimal:
-        """Generate a decimal according to its declared distribution."""
+    def _generate_decimal(self, *, field: dict[str, Any]) -> Decimal:
+        """Delegate decimal generation."""
 
-        generation = field.get("generation") or {}
-        parameters = generation.get("parameters") or {}
-        distribution = generation.get("distribution")
-        field_name = field.get("name", "FIELD")
+        return self._numeric._generate_decimal(field=field)
 
-        if distribution not in {"UNIFORM", "NORMAL"}:
-            raise GenerationError(
-                f"Unsupported decimal distribution for {field_name}: "
-                f"{distribution!r}"
-            )
-
-        minimum, maximum = self._numeric_bounds(
-            field=field,
-            parameters=parameters,
-            field_type="Decimal",
-        )
-
-        precision_present = "precision" in parameters
-        scale_present = "scale" in parameters
-
-        if precision_present != scale_present:
-            raise GenerationError(
-                f"DECIMAL precision and scale must be provided together: "
-                f"{field_name}"
-            )
-
-        if precision_present:
-            precision = parameters.get("precision")
-            scale = parameters.get("scale")
-
-            if (
-                isinstance(precision, bool)
-                or not isinstance(precision, int)
-                or precision < 1
-                or isinstance(scale, bool)
-                or not isinstance(scale, int)
-                or scale < 0
-                or scale > precision
-            ):
-                raise GenerationError(
-                    f"Invalid DECIMAL precision or scale for {field_name}."
-                )
-
-            minimum_units = decimal_to_scaled_integer(minimum, scale)
-            maximum_units = decimal_to_scaled_integer(maximum, scale)
-
-            if minimum_units is None or maximum_units is None:
-                raise GenerationError(
-                    f"DECIMAL bounds cannot be represented at scale "
-                    f"{scale}: {field_name}"
-                )
-
-            if (
-                abs(minimum_units) >= 10 ** precision
-                or abs(maximum_units) >= 10 ** precision
-            ):
-                raise GenerationError(
-                    f"DECIMAL bounds exceed precision {precision} "
-                    f"at scale {scale}: {field_name}"
-                )
-
-            if minimum_units == maximum_units:
-                return scaled_integer_to_decimal(minimum_units, scale)
-
-            if distribution == "UNIFORM":
-                generated_units = self._random.randint(
-                    minimum_units,
-                    maximum_units,
-                )
-                return scaled_integer_to_decimal(generated_units, scale)
-
-            # Bounded normal distribution sampled on the exact decimal grid.
-            with localcontext() as context:
-                context.prec = max(
-                    28,
-                    len(
-                        str(max(abs(minimum_units), abs(maximum_units)))
-                    ) + 24,
-                )
-
-                midpoint = (
-                    Decimal(minimum_units) + Decimal(maximum_units)
-                ) / Decimal("2")
-
-                standard_deviation = (
-                    Decimal(maximum_units - minimum_units) / Decimal("6")
-                )
-
-                while True:
-                    standard_normal = Decimal(
-                        str(self._random.gauss(0.0, 1.0))
-                    )
-                    candidate_units = int(
-                        (
-                            midpoint
-                            + standard_deviation * standard_normal
-                        ).to_integral_value()
-                    )
-
-                    if minimum_units <= candidate_units <= maximum_units:
-                        return scaled_integer_to_decimal(
-                            candidate_units,
-                            scale,
-                        )
-
-        if minimum == maximum:
-            return minimum
-
-        if distribution == "UNIFORM":
-            return minimum + (maximum - minimum) * Decimal(
-                str(self._random.random())
-            )
-
-        # Bounded normal distribution centred on the range midpoint.
-        # A standard deviation of one-sixth of the range places the
-        # bounds approximately three standard deviations from the mean.
-        # Resampling preserves the bounds without clipping values.
-        midpoint = (minimum + maximum) / Decimal("2")
-        standard_deviation = (maximum - minimum) / Decimal("6")
-
-        while True:
-            standard_normal = Decimal(
-                str(self._random.gauss(0.0, 1.0))
-            )
-            candidate = midpoint + standard_deviation * standard_normal
-
-            if minimum <= candidate <= maximum:
-                return candidate
 
     def _generate_boolean(self) -> bool:
         """Generate a boolean value."""

@@ -1,4 +1,22 @@
-"""Shared deterministic validation for FORGE field generation settings."""
+"""
+Field Generation Validation
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Validate field-level generation and identity configuration before it is
+accepted into a FORGE specification.
+
+Responsibilities:
+-----------------
+- Validate field generation strategy and configuration.
+- Validate identity strategy and sequential starting values.
+- Check field-level generation parameters and constraints.
+- Report configuration errors with actionable validation messages.
+"""
 
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -108,6 +126,16 @@ def validate_field_generation(
     if field_type == "IDENTIFIER":
         if identity.get("strategy") != "SEQUENTIAL_ID":
             errors.append("IDENTIFIER requires SEQUENTIAL_ID.")
+
+        start = identity.get("start", 1)
+        if (
+            isinstance(start, bool)
+            or not isinstance(start, int)
+            or start < 1
+        ):
+            errors.append(
+                "IDENTIFIER identity.start must be a positive integer."
+            )
         return errors
 
     if field_type == "BOOLEAN":

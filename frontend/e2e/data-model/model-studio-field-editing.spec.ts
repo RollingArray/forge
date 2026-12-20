@@ -5,13 +5,18 @@ test.describe('MS06 - Field editing', () => {
 
   const fieldName = 'CUSTOMER_NAME';
 
-  function fieldUpdatePath(modelId: string, entityName = 'Customer') {
-    return `/data-models/${modelId}/specification/entities/${encodeURIComponent(entityName)}/fields/${encodeURIComponent(fieldName)}`;
+  function fieldUpdatePath(
+    modelId: string,
+    entityName = 'Customer',
+    targetFieldName = fieldName,
+  ) {
+    return `/data-models/${modelId}/specification/entities/${encodeURIComponent(entityName)}/fields/${encodeURIComponent(targetFieldName)}`;
   }
 
   async function openExistingField(
     page: import('@playwright/test').Page,
     entityName = 'Customer',
+    targetFieldName = fieldName,
   ) {
     const entityNode = page.locator('app-model-studio-entity-node')
       .filter({ hasText: entityName });
@@ -27,7 +32,7 @@ test.describe('MS06 - Field editing', () => {
     }).click();
 
     const fieldRow = inspector.locator('app-inspector-row')
-      .filter({ hasText: fieldName });
+      .filter({ hasText: targetFieldName });
 
     await expect(fieldRow).toHaveCount(1);
 
@@ -51,6 +56,78 @@ test.describe('MS06 - Field editing', () => {
       `app-choice-card:has(strong:text-is("${title}")) button.choice-card`,
     );
   }
+
+  test('MS06: Edit and persist an identifier starting number', async ({
+    page,
+    populatedModelStudio,
+  }) => {
+    const identifierField = 'CUSTOMER_ID';
+    const updatedStart = 9001;
+
+    const { dialog } = await openExistingField(
+      page,
+      'Customer',
+      identifierField,
+    );
+
+    const startingNumberInput = dialog.getByRole('spinbutton', {
+      name: 'Sequential identifier starting number',
+    });
+
+    await expect(startingNumberInput).toHaveValue('1');
+    await startingNumberInput.fill(String(updatedStart));
+
+    const updateResponsePromise = page.waitForResponse((response) => {
+      const request = response.request();
+      const pathname = new URL(response.url()).pathname;
+
+      return (
+        request.method() === 'PUT' &&
+        pathname.endsWith(
+          fieldUpdatePath(
+            populatedModelStudio.id,
+            'Customer',
+            identifierField,
+          ),
+        )
+      );
+    });
+
+    await dialog.locator('.save-button').click();
+
+    const updateResponse = await updateResponsePromise;
+    const responseBody = await updateResponse.text();
+
+    expect(
+      updateResponse.status(),
+      `Identifier update should return HTTP 200. API response: ${responseBody}`,
+    ).toBe(200);
+
+    const updatedField = JSON.parse(responseBody);
+
+    expect(updatedField.name).toBe(identifierField);
+    expect(updatedField.type).toBe('IDENTIFIER');
+    expect(updatedField.identity).toEqual({
+      strategy: 'SEQUENTIAL_ID',
+      start: updatedStart,
+    });
+
+    await expect(dialog).toBeHidden();
+
+    await page.reload();
+
+    const reopened = await openExistingField(
+      page,
+      'Customer',
+      identifierField,
+    );
+
+    await expect(
+      reopened.dialog.getByRole('spinbutton', {
+        name: 'Sequential identifier starting number',
+      }),
+    ).toHaveValue(String(updatedStart));
+  });
 
   test('MS06-01: Open existing field', async ({
     page,

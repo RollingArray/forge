@@ -211,6 +211,28 @@
               <span> Each record receives its own sequential identifier. </span>
             </div>
           </div>
+
+          <label class="starting-number-field">
+            <span>Starting number</span>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              [ngModel]="startingNumber()"
+              (ngModelChange)="startingNumber.set($event)"
+              aria-label="Sequential identifier starting number"
+            />
+            <small class="field-help">
+              The first generated record receives this value. Subsequent
+              records increment by 1.
+            </small>
+            @if (showValidation() && !isStartingNumberValid()) {
+              <span class="validation-message" role="alert">
+                Starting number must be a positive whole number within the
+                safe integer range.
+              </span>
+            }
+          </label>
         </section>
       }
 

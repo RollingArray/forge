@@ -38,6 +38,7 @@ export type FieldDraft = {
   type: FieldType;
   identity?: {
     strategy: 'SEQUENTIAL_ID';
+    start: number;
   };
   generation?: {
     strategy: 'RANDOM';
@@ -85,6 +86,7 @@ export class FieldDialogComponent {
 
   readonly name = signal('');
   readonly type = signal<FieldType>('STRING');
+  readonly startingNumber = signal(1);
 
   readonly distribution = signal('');
   readonly generator = signal('');
@@ -139,6 +141,7 @@ export class FieldDialogComponent {
 
       this.name.set(field.name);
       this.type.set(field.type as FieldType);
+      this.startingNumber.set(field.identity?.start ?? 1);
 
       const generation = field.generation;
       if (!generation) {
@@ -295,7 +298,11 @@ export class FieldDialogComponent {
       return false;
     }
 
-    if (this.type() === 'IDENTIFIER' || this.type() === 'BOOLEAN') {
+    if (this.type() === 'IDENTIFIER') {
+      return this.isStartingNumberValid();
+    }
+
+    if (this.type() === 'BOOLEAN') {
       return true;
     }
 
@@ -464,6 +471,12 @@ export class FieldDialogComponent {
       return '';
     }
 
+    if (this.type() === 'IDENTIFIER') {
+      return this.isStartingNumberValid()
+        ? ''
+        : 'Starting number must be a positive whole number within the safe integer range.';
+    }
+
     if (this.type() === 'STRING') {
       if (!this.generator()) {
         return 'Choose how FORGE should generate this text.';
@@ -582,7 +595,10 @@ export class FieldDialogComponent {
     };
 
     if (effectiveType === 'IDENTIFIER') {
-      draft.identity = { strategy: 'SEQUENTIAL_ID' };
+      draft.identity = {
+        strategy: 'SEQUENTIAL_ID',
+        start: this.startingNumber(),
+      };
     } else {
       draft.generation = this.buildGeneration();
     }
@@ -958,10 +974,16 @@ export class FieldDialogComponent {
     return Number.isFinite(parsed) ? parsed : undefined;
   }
 
+  isStartingNumberValid(): boolean {
+    const value = this.startingNumber();
+    return Number.isSafeInteger(value) && value >= 1;
+  }
+
   private reset(): void {
     this.showValidation.set(false);
     this.name.set('');
     this.type.set('STRING');
+    this.startingNumber.set(1);
     this.distribution.set('');
     this.generator.set('');
     this.minimum.set('');

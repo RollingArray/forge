@@ -28,7 +28,12 @@ def local_identity_values(*, field: dict[str, Any], target_rows: int, error_type
     parameters = generation.get('parameters') or {}
     field_name = field.get('name', 'FIELD')
     if field.get('type') == 'IDENTIFIER' and identity_strategy == 'SEQUENTIAL_ID':
-        return range(1, target_rows + 1)
+        start = identity.get('start', 1)
+        if isinstance(start, bool) or not isinstance(start, int) or start < 1:
+            raise error_type(
+                f'Sequential identity start for {field_name} must be a positive integer.'
+            )
+        return range(start, start + target_rows)
     if generation_strategy == 'RANDOM' and distribution == 'CATEGORICAL':
         values = parameters.get('values')
         if not isinstance(values, list) or not values:

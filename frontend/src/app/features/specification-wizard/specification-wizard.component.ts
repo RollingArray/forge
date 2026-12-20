@@ -89,7 +89,7 @@ export class SpecificationWizardComponent implements OnInit {
       label: 'Fields & Keys',
       description: 'Define fields, types, identities, and generation rules.',
       header:
-        'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
+        'entity,field,type,identity_position,identity_strategy,identity_start,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
     },
     {
       key: 'foreign_keys',
@@ -154,8 +154,9 @@ export class SpecificationWizardComponent implements OnInit {
     population_count: '140px',
     population_scaling: '160px',
     type: '120px',
-    identity_position: '120px',
-    identity_strategy: '120px',
+    identity_position: '180px',
+    identity_strategy: '190px',
+    identity_start: '150px',
     generation_strategy: '170px',
     distribution: '180px',
     generator: '150px',

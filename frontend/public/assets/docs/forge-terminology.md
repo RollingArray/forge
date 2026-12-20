@@ -8,6 +8,8 @@
 
 **Author:** Ranjoy Sen
 
+**Last updated:** 20 December 2026
+
 ---
 
 ## Welcome to FORGE
@@ -443,6 +445,29 @@ Semantic generation is different from random character generation. The descripti
 
 # 5. Numeric Distributions and Categorical Values
 
+## Sequential ID Start
+
+A sequential identity can be configured with a starting value using
+`identity.start`.
+
+- The starting value must be a positive integer.
+- The default is `1` when the starting value is omitted.
+- Each subsequent record increments the value by `1`.
+- The starting value is configured independently for each identity field.
+- The sequence remains continuous across generation chunks and recovery.
+
+For example:
+
+| Starting value | Generated values |
+|---:|---|
+| `1` | `1, 2, 3, 4, 5` |
+| `1001` | `1001, 1002, 1003, 1004, 1005` |
+
+The starting value does not change composite identity ordering.
+`identity_position` continues to define the position of each field
+within a composite identity.
+
+
 A distribution describes how generated numeric values are selected within a configured range.
 
 ## UNIFORM
@@ -682,6 +707,7 @@ Defines the fields, their types, identities and generation configuration.
 | `type` | Field data type |
 | `identity_position` | Position in the entity identity; blank if not an identity field |
 | `identity_strategy` | Identity generation strategy |
+| `identity_start` | Starting value for a `SEQUENTIAL_ID` identity; must be a positive integer and defaults to `1` when blank. |
 | `generation_strategy` | Field generation strategy |
 | `distribution` | Numeric or categorical distribution |
 | `generator` | String generator |
@@ -692,6 +718,11 @@ Defines the fields, their types, identities and generation configuration.
 | `semantic_description` | Meaning of semantic values |
 | `semantic_mode` | `UNIQUE` or `VOCABULARY` |
 | `values` | JSON array of permitted categorical values |
+
+The `identity_start` column applies only to fields using the `SEQUENTIAL_ID`
+identity strategy. Leave it blank for other identity strategies and
+non-identity fields. A blank value for `SEQUENTIAL_ID` defaults to `1`.
+
 
 Only the columns relevant to a field's configuration need values. Keep other optional columns blank.
 
@@ -840,6 +871,9 @@ It is distinct from population planning:
 |---|---|
 | An entity has no identity | Every entity must have at least one identity field |
 | Identity position is duplicated | Composite identity positions must define a distinct order |
+| Sequential identity has an invalid starting value | `identity_start` must be a positive integer |
+| `identity_start` is populated for a non-sequential identity | The starting value only applies to `SEQUENTIAL_ID` |
+
 | A foreign key references a non-identity field | The target fields must match the target entity identity |
 | Composite foreign key fields are in the wrong order | Source and target identity fields must correspond positionally |
 | Source and target field types differ | Foreign key field types must be compatible |
@@ -879,6 +913,8 @@ When something fails, identify whether the issue belongs to:
 | Composite Identity | An identity formed from multiple fields |
 | Identity Position | The order of fields in a composite identity |
 | Identity Strategy | The method used to produce identity values |
+| Sequential ID Start | The first numeric value generated for a sequential identity field |
+
 | Generation Strategy | The broad method used to generate field values |
 | Generator | The specific mechanism used to produce values |
 | Distribution | The rule governing how values are selected |
@@ -1122,6 +1158,8 @@ Before submitting a specification for import, confirm that the following informa
 - [ ] Numeric generation has valid minimum and maximum values.
 - [ ] Selected distributions and generators are supported by the current FORGE implementation, not merely present in a vocabulary or UI list.
 - [ ] Identity fields are configured as identities rather than treated as ordinary generated attributes.
+- [ ] Sequential identity fields use a valid positive starting value when a value other than the default `1` is required.
+
 
 ## References and relationships
 

@@ -66,6 +66,7 @@ interface CreateFieldRequest {
     | 'CATEGORICAL';
   identity?: {
     strategy: 'SEQUENTIAL_ID';
+    start: number;
   };
   generation?: {
     strategy: 'RANDOM';
@@ -86,6 +87,7 @@ interface UpdateFieldRequest {
     | 'CATEGORICAL';
   identity?: {
     strategy: 'SEQUENTIAL_ID';
+    start: number;
   };
   generation?: {
     strategy?: 'RANDOM';

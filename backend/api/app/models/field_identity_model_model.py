@@ -11,7 +11,8 @@ Identity generation configuration for an IDENTIFIER field.
 Responsibilities:
 -----------------
 - Declare typed model fields: strategy.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Provide a structured representation for the relevant FORGE API or service workflow.
+- Configure an optional positive starting number for sequential identifiers."""
 
 from __future__ import annotations
 
@@ -25,3 +26,4 @@ class FieldIdentityModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     strategy: IdentityStrategy
+    start: int = Field(default=1, ge=1, strict=True)

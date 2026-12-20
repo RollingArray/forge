@@ -21,5 +21,6 @@ export interface ForgeSpecificationField {
   generation?: ForgeFieldGeneration;
   identity?: {
     strategy?: string;
+    start?: number;
   };
 }
