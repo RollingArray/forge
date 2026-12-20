@@ -168,7 +168,8 @@ def test_create_first_identifier_field_establishes_entity_identity():
     saved_entity = repository.saved[0]["entities"][0]
     assert saved_entity["identity"]["fields"] == ["PRODUCT_ID"]
     assert saved_entity["fields"][0]["identity"] == {
-        "strategy": "SEQUENTIAL_ID"
+        "strategy": "SEQUENTIAL_ID",
+        "start": 1,
     }
 
 
