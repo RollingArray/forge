@@ -3,13 +3,13 @@ import io
 
 import pytest
 
-from app.services.specification_csv_export_service import (
+from app.services.specification_csv.export_service import (
     SpecificationCsvExportService,
 )
-from app.services.specification_csv_replacement_service import (
+from app.services.specification_csv.replacement.service import (
     SpecificationCsvReplacementService,
 )
-from app.services.specification_import_service import (
+from app.services.specification_import.service import (
     SpecificationImportService,
 )
 

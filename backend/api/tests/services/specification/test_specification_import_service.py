@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.specification_import_service import (
+from app.services.specification_import.service import (
     SpecificationImportService,
 )
 
