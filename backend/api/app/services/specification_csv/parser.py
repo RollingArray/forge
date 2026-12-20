@@ -1,8 +1,21 @@
 """
-Parse CSV text supplied by the FORGE Specification Wizard.
+Specification CSV Parser
 
-This module performs structural CSV parsing only. Specification
-semantics and cross-reference validation belong to the import service.
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Parse and normalize CSV content used by specification workflows.
+Provide a consistent parsing interface for CSV-based operations.
+
+Responsibilities:
+-----------------
+- Parse specification CSV content.
+- Validate and normalize CSV headers and rows.
+- Convert CSV input into structured section data.
+- Report parsing errors for invalid CSV content.
 """
 
 from __future__ import annotations

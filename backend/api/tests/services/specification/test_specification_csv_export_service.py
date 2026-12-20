@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services.specification_csv_export_service import (
+from app.services.specification_csv.export_service import (
     SpecificationCsvExportService,
 )
 
@@ -162,7 +162,7 @@ def test_rejects_non_scalar_constraint_values(
         service.export(specification)
 
 
-def test_exports_original_17_field_columns(service):
+def test_exports_18_field_columns_including_identity_start(service):
     specification = {
         "entities": [{
             "name": "CUSTOMER",
@@ -185,13 +185,13 @@ def test_exports_original_17_field_columns(service):
 
     exported = service.export(specification)
     reader = csv.DictReader(io.StringIO(exported["fields_and_keys"]))
-    assert len(reader.fieldnames) == 17
+    assert len(reader.fieldnames) == 18
     assert reader.fieldnames == [
         "entity", "field", "type", "identity_position",
-        "identity_strategy", "generation_strategy", "distribution",
-        "generator", "minimum", "maximum", "minimum_length",
-        "maximum_length", "character_set", "pattern",
-        "semantic_description", "semantic_mode", "values",
+        "identity_strategy", "identity_start", "generation_strategy",
+        "distribution", "generator", "minimum", "maximum",
+        "minimum_length", "maximum_length", "character_set",
+        "pattern", "semantic_description", "semantic_mode", "values",
     ]
 
     row = next(reader)

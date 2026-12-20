@@ -5,10 +5,10 @@ import json
 import pytest
 from pathlib import Path
 
-from app.services.specification_csv_export_service import (
+from app.services.specification_csv.export_service import (
     SpecificationCsvExportService,
 )
-from app.services.specification_csv_replacement_service import (
+from app.services.specification_csv.replacement.service import (
     SpecificationCsvReplacementService,
 )
 
@@ -309,7 +309,7 @@ def test_unexposed_generation_parameters_survive_csv_replacement():
 
     csv_sections = SpecificationCsvExportService().export(existing)
     headers = csv_sections["fields_and_keys"].splitlines()[0].split(",")
-    assert len(headers) == 17
+    assert len(headers) == 18
     assert "precision" not in headers
     assert "scale" not in headers
     assert "generation_parameters" not in headers
@@ -504,10 +504,10 @@ def test_replacement_supports_new_entity_with_multiple_fields():
     import csv
     import io
 
-    from app.services.specification_csv_export_service import (
+    from app.services.specification_csv.export_service import (
         SpecificationCsvExportService,
     )
-    from app.services.specification_csv_replacement_service import (
+    from app.services.specification_csv.replacement.service import (
         SpecificationCsvReplacementService,
     )
 

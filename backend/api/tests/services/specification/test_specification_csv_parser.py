@@ -1,4 +1,4 @@
-from app.services.specification_csv_parser import (
+from app.services.specification_csv.parser import (
     SpecificationCsvParser,
 )
 

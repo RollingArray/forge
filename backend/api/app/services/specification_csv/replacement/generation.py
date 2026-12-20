@@ -1,0 +1,129 @@
+"""
+specification_csv_replacement_generation.py
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Convert field generation configuration.
+
+Responsibilities:
+-----------------
+- Parse generation strategies and parameters.
+- Validate generation parameter values.
+- Preserve existing generation configuration semantics.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+from typing import Any
+
+from app.services.specification_csv.replacement.errors import _SpecificationCsvConversionError
+from app.services.relationship_endpoint import (
+    normalize_foreign_key_mappings,
+    resolve_relationship_mapping,
+)
+
+class ReplacementGenerationMixin:
+    def _convert_generation(
+        self,
+        values: dict[str, str],
+        old_field: dict[str, Any],
+        row_number: int,
+        field_type: str,
+    ) -> dict[str, Any]:
+        old_generation = old_field.get("generation")
+        generation = (
+            copy.deepcopy(old_generation)
+            if isinstance(old_generation, dict)
+            else {}
+        )
+
+        old_parameters = generation.get("parameters")
+        parameters = (
+            copy.deepcopy(old_parameters)
+            if isinstance(old_parameters, dict)
+            else {}
+        )
+
+        for column, parameter in self.PARAMETER_COLUMNS.items():
+            raw_text = values.get(column, "")
+            text = (
+                raw_text
+                if column == "pattern"
+                else raw_text.strip()
+            )
+
+            if not text.strip():
+                parameters.pop(parameter, None)
+                continue
+
+            if column in {"values"}:
+                try:
+                    value = json.loads(text)
+                except json.JSONDecodeError as exc:
+                    raise _SpecificationCsvConversionError(
+                        "fields_and_keys",
+                        row_number,
+                        column,
+                        f"{column} must be valid JSON.",
+                    ) from exc
+                if not isinstance(value, list):
+                    raise _SpecificationCsvConversionError(
+                        "fields_and_keys",
+                        row_number,
+                        column,
+                        f"{column} must be a JSON array.",
+                    )
+            elif column in {
+                "minimum_length", "maximum_length", "precision", "scale"
+            }:
+                try:
+                    value = int(text)
+                except ValueError as exc:
+                    raise _SpecificationCsvConversionError(
+                        "fields_and_keys",
+                        row_number,
+                        column,
+                        f"{column} must be an integer.",
+                    ) from exc
+            elif column in {"minimum", "maximum"}:
+                if field_type == "INTEGER":
+                    try:
+                        value = int(text)
+                    except ValueError as exc:
+                        raise _SpecificationCsvConversionError(
+                            "fields_and_keys",
+                            row_number,
+                            column,
+                            f"{column} must be a whole number for INTEGER fields.",
+                        ) from exc
+                else:
+                    # DECIMAL bounds must remain strings to preserve precision.
+                    value = text
+            else:
+                value = text
+
+            parameters[parameter] = value
+
+        for column, key in (
+            ("generation_strategy", "strategy"),
+            ("distribution", "distribution"),
+            ("generator", "generator"),
+        ):
+            text = values.get(column, "").strip()
+            if text:
+                generation[key] = text.upper()
+            else:
+                generation.pop(key, None)
+
+        if parameters:
+            generation["parameters"] = parameters
+        elif "parameters" in generation:
+            generation.pop("parameters", None)
+
+        return generation

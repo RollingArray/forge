@@ -1,4 +1,22 @@
-"""Export a canonical FORGE specification into the five editable CSV sections."""
+"""
+Specification CSV Export Service
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Exports a canonical FORGE specification into the five editable CSV
+sections used by the specification authoring and replacement workflows.
+
+Responsibilities:
+-----------------
+- Validate and export entity and population information.
+- Coordinate field, identity and generation CSV export.
+- Export foreign keys, relationships and constraints.
+- Serialize section data using the canonical CSV column definitions.
+"""
 
 import csv
 import io
@@ -6,6 +24,7 @@ import json
 from collections.abc import Mapping
 
 from app.services.relationship_endpoint import parse_relationship_endpoint
+from app.services.specification_csv.field_exporter import SpecificationCsvFieldExporter
 from typing import Any
 
 
@@ -32,6 +51,7 @@ class SpecificationCsvExportService:
             "type",
             "identity_position",
             "identity_strategy",
+            "identity_start",
             "generation_strategy",
             "distribution",
             "generator",
@@ -113,86 +133,20 @@ class SpecificationCsvExportService:
         return rows
 
     def _export_fields(self, specification: Mapping[str, Any]) -> list[dict]:
-        entities = self._collection(specification, "entities")
-        rows = []
+        """Delegate fields_and_keys conversion."""
 
-        for entity in entities:
-            entity_name = self._text(entity.get("name"))
-            identity = entity.get("identity") or {}
-            if not isinstance(identity, Mapping):
-                raise ValueError(
-                    f"Entity {entity_name!r} has invalid identity data."
-                )
+        from app.services.specification_csv.field_exporter import (
+            SpecificationCsvFieldExporter,
+        )
 
-            identity_fields = identity.get("fields") or []
-            if not isinstance(identity_fields, list):
-                raise ValueError(
-                    f"Entity {entity_name!r} identity.fields must be a list."
-                )
+        exporter = SpecificationCsvFieldExporter(
+            collection=self._collection,
+            text=self._text,
+            json_value=self._json,
+            generation_parameter_columns=self.GENERATION_PARAMETER_COLUMNS,
+        )
+        return exporter.export(specification)
 
-            identity_positions = {
-                field_name: position
-                for position, field_name in enumerate(identity_fields, start=1)
-            }
-
-            fields = entity.get("fields") or []
-            if not isinstance(fields, list):
-                raise ValueError(
-                    f"Entity {entity_name!r} fields must be a list."
-                )
-
-            for field in fields:
-                if not isinstance(field, Mapping):
-                    raise ValueError(
-                        f"Entity {entity_name!r} contains a non-object field."
-                    )
-
-                field_name = self._text(field.get("name"))
-                generation = field.get("generation") or {}
-                if not isinstance(generation, Mapping):
-                    raise ValueError(
-                        f"Field {entity_name}.{field_name} has invalid generation data."
-                    )
-
-                parameters = generation.get("parameters") or {}
-                if not isinstance(parameters, Mapping):
-                    raise ValueError(
-                        f"Field {entity_name}.{field_name} generation.parameters "
-                        "must be an object."
-                    )
-
-                row = {
-                    "entity": entity_name,
-                    "field": field_name,
-                    "type": self._text(field.get("type")),
-                    "identity_position": self._text(
-                        identity_positions.get(field_name)
-                    ),
-                    "identity_strategy": self._text(
-                        (field.get("identity") or {}).get("strategy")
-                        if isinstance(field.get("identity") or {}, Mapping)
-                        else None
-                    ),
-                    "generation_strategy": self._text(generation.get("strategy")),
-                    "distribution": self._text(generation.get("distribution")),
-                    "generator": self._text(generation.get("generator")),
-                }
-
-                for column in self.GENERATION_PARAMETER_COLUMNS:
-                    value = parameters.get(column)
-                    if column == "values" and value is not None:
-                        row[column] = self._json(value)
-                    else:
-                        row[column] = self._text(value)
-
-                row["semantic_description"] = self._text(
-                    parameters.get("description")
-                )
-                row["semantic_mode"] = self._text(parameters.get("mode"))
-
-                rows.append(row)
-
-        return rows
 
     def _export_foreign_keys(
         self, specification: Mapping[str, Any]
