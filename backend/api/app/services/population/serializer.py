@@ -1,11 +1,25 @@
 """
 File: serializer.py
 Purpose: Serialize a production population plan into the FORGE API contract.
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Serialize production population plans into the FORGE API contract.
+
+Responsibilities:
+-----------------
+- Convert population plan models into API-compatible dictionaries.
+- Preserve resolved entity population information.
+- Produce the serialized representation consumed by API callers.
 """
 
 from typing import Any
 
-from .planner import PopulationPlan
+from .planning.planner import PopulationPlan
 
 
 def population_plan_to_dict(plan: PopulationPlan) -> dict[str, Any]:

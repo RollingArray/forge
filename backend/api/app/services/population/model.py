@@ -1,6 +1,20 @@
 """
 File: model.py
 Purpose: Domain models for FORGE population planning.
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define core population planning modes, statuses, and entity population models.
+
+Responsibilities:
+-----------------
+- Define supported population planning modes.
+- Define population planning status values.
+- Represent resolved entity population state.
 """
 
 from dataclasses import dataclass

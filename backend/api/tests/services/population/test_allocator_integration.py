@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from app.services.population.allocator import allocate_population_target
+from app.services.population.allocation.allocator import allocate_population_target
 
 
 def _entity(
@@ -518,7 +518,7 @@ def test_identity_capacity_preserves_repeated_parent_components() -> None:
 
 
 def test_two_independent_same_parent_fks_allow_cartesian_identity_capacity() -> None:
-    from app.services.population.allocator import _constraint_violations
+    from app.services.population.allocation.allocator import _constraint_violations
     from app.services.population.constraint_analysis import (
         analyze_specification_constraints,
     )
@@ -565,7 +565,7 @@ def test_two_independent_same_parent_fks_allow_cartesian_identity_capacity() -> 
 
 
 def test_two_independent_parent_fks_allow_product_of_parent_keyspaces() -> None:
-    from app.services.population.allocator import _constraint_violations
+    from app.services.population.allocation.allocator import _constraint_violations
     from app.services.population.constraint_analysis import (
         analyze_specification_constraints,
     )

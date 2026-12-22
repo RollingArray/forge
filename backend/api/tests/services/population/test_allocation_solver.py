@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from app.services.population.allocation_solver import (
+from app.services.population.allocation.solver import (
     _build_growth_candidate,
     allocate_integer_populations,
 )

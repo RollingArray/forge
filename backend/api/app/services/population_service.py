@@ -6,7 +6,7 @@ from app.services.population.adapter import (
     build_dependencies_by_entity,
     build_entities_metadata,
 )
-from app.services.population.allocator import allocate_population_target
+from app.services.population.allocation.allocator import allocate_population_target
 from app.services.population.planner import build_population_plan
 from app.services.specification.core.service import SpecificationService
 

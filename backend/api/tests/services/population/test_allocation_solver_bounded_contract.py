@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from app.services.population.allocation_solver import allocate_integer_populations
+from app.services.population.allocation.solver import allocate_integer_populations
 
 
 def _constraint(kind: str, entity: str, *related: str, multiplier: int = 1):

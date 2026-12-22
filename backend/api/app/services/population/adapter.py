@@ -1,12 +1,27 @@
 """
 File: adapter.py
 Purpose: Build production population-planning inputs from a FORGE specification.
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Translate FORGE specifications into production population-planning inputs.
+
+Responsibilities:
+-----------------
+- Build normalized entity population inputs and metadata.
+- Resolve relationship declarations for population planning.
+- Build entity dependency mappings from foreign keys.
+- Construct production population plans from specifications.
 """
 
 from typing import Any
 
 from .model import EntityPopulation, PopulationMode
-from .planner import PopulationPlan, build_population_plan
+from .planning.planner import PopulationPlan, build_population_plan
 
 
 def build_population_inputs(

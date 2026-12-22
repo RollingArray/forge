@@ -4,11 +4,26 @@ Purpose: Evaluate population requests against feasible bounds.
 
 The rules in this module preserve the population-planning semantics
 established by Experiment 023.
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Evaluate population requests against supported minimum and maximum capacity bounds.
+
+Responsibilities:
+-----------------
+- Evaluate individual entity population feasibility.
+- Evaluate population feasibility across multiple entities.
+- Identify infeasible population declarations.
+- Preserve established Experiment 023 planning semantics.
 """
 
 from dataclasses import dataclass
 
-from .model import (
+from ..model import (
     EntityPopulation,
     PopulationMode,
     PopulationStatus,

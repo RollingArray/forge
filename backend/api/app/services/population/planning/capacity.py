@@ -4,12 +4,27 @@ Purpose: Analyze identity and foreign-key capacity constraints.
 
 The rules in this module preserve the population-planning semantics
 established by Experiment 023.
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Analyze identity and foreign-key capacity limits for entity populations.
+
+Responsibilities:
+-----------------
+- Extract identity fields and declared population values.
+- Identify complete identity foreign-key relationships.
+- Calculate foreign-key capacity requirements and limits.
+- Aggregate minimum and maximum capacity by entity.
 """
 
 from dataclasses import dataclass
 from typing import Any
 
-from .model import EntityPopulation
+from ..model import EntityPopulation
 
 
 @dataclass(frozen=True)
