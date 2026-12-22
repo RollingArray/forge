@@ -20,8 +20,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.generation.quality import GenerationQualityService
-from app.services.generation_planner import (
+from app.services.generation.analysis.quality import GenerationQualityService
+from app.services.generation.planning.planner import (
     GenerationEntityPlan,
     GenerationPlan,
 )

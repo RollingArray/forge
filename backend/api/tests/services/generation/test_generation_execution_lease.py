@@ -4,7 +4,7 @@ from threading import Event, Thread
 import pytest
 
 from app.repositories.file_lock import FileLockTimeout
-from app.services.generation_execution_lease import (
+from app.services.generation.execution.lease import (
     execution_lease_lock_path,
     generation_execution_lease,
 )

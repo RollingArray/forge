@@ -2,8 +2,8 @@ import pytest
 from pydantic import ValidationError
 
 from app.models.field_identity_model_model import FieldIdentityModel
-from app.services.generation.entity_identity_values import local_identity_values
-from app.services.generation.generator import GenerationError, Generator
+from app.services.generation.engine.entity_identity_values import local_identity_values
+from app.services.generation.engine.generator import GenerationError, Generator
 from app.services.field_generation_validation import validate_field_generation
 
 

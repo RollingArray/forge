@@ -24,9 +24,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-import app.services.generation_service as generation_service_module
-import app.services.generation.artifact_reader as artifact_reader_module
-import app.services.generation.artifact_writer as artifact_writer_module
+import app.services.generation.orchestration.service as generation_service_module
+import app.services.generation.artifacts.reader as artifact_reader_module
+import app.services.generation.artifacts.writer as artifact_writer_module
 from app.constants.generation import GENERATION_ALGORITHM_VERSION
 from app.models.generation_model import (
     GenerationEntityProgress,
@@ -34,16 +34,16 @@ from app.models.generation_model import (
     GenerationJobRecord,
     GenerationJobStatus,
 )
-from app.services.generation.artifact_reader import GenerationArtifactReader
-from app.services.generation.artifact_writer import GenerationArtifactWriter
-from app.services.generation_checkpoint_store import (
+from app.services.generation.artifacts.reader import GenerationArtifactReader
+from app.services.generation.artifacts.writer import GenerationArtifactWriter
+from app.services.generation.persistence.checkpoint_store import (
     GenerationCheckpointStore,
     compute_specification_hash,
 )
-from app.services.generation_input_snapshot_store import GenerationInputSnapshotStore
+from app.services.generation.persistence.input_snapshot_store import GenerationInputSnapshotStore
 from app.models.generation_persistence import GenerationJobInputSnapshot
-from app.services.generation_persistence_errors import ArtifactIntegrityError
-from app.services.generation_service import GenerationService
+from app.services.generation.persistence.errors import ArtifactIntegrityError
+from app.services.generation.orchestration.service import GenerationService
 
 
 DATA_MODEL_ID = "MODEL-TEST"

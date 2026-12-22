@@ -628,7 +628,7 @@ def test_whole_specification_validates_without_population(
     validation_calls = []
     planning_calls = []
 
-    from app.services.generation_planner import GenerationPlanner
+    from app.services.generation.planning.planner import GenerationPlanner
 
     monkeypatch.setattr(
         GenerationPlanner,
@@ -666,7 +666,7 @@ def test_whole_specification_does_not_retry_invalid_configuration(
         [_whole_specification_response(invalid_specification)],
     )
 
-    from app.services.generation_planner import (
+    from app.services.generation.planning.planner import (
         GenerationPlanner,
         GenerationPlanningError,
     )
@@ -731,7 +731,7 @@ def test_whole_specification_runs_full_planning_with_population(
     validation_calls = []
     planning_calls = []
 
-    from app.services.generation_planner import GenerationPlanner
+    from app.services.generation.planning.planner import GenerationPlanner
 
     monkeypatch.setattr(
         GenerationPlanner,
@@ -756,7 +756,7 @@ def test_whole_specification_runs_full_planning_with_population(
 
 
 def test_real_generation_configuration_validation_rejects_invalid_field_without_population():
-    from app.services.generation_planner import (
+    from app.services.generation.planning.planner import (
         GenerationPlanner,
         GenerationPlanningError,
     )

@@ -17,7 +17,7 @@ Responsibilities:
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from app.models.generation_persistence_utils import _SHA256_PATTERN, _validate_relative_artifact_path
+from app.models.generation_persistence_validation import _SHA256_PATTERN, _validate_relative_artifact_path
 from app.models.persistence_model import PersistenceModel
 
 

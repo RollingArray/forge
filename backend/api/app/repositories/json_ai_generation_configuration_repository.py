@@ -28,7 +28,7 @@ from app.interfaces.ai_generation_configuration_repository import (
 from app.models.ai_generation_configuration_model import (
     AIGenerationConfigurationRecord,
 )
-from app.services.generation_file_persistence import (
+from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )

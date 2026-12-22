@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from app.services.generation.artifact_writer import GenerationArtifactWriter
-from app.services.generation_checkpoint_store import GenerationCheckpointStore
-from app.services.generation_persistence_errors import (
+from app.services.generation.artifacts.writer import GenerationArtifactWriter
+from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
+from app.services.generation.persistence.errors import (
     ArtifactIntegrityError,
     CheckpointValidationError,
 )

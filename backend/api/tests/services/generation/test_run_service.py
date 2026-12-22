@@ -21,7 +21,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.models.generation_model import GenerationJobStatus
-from app.services.generation.run_service import GenerationRunService
+from app.services.generation.execution.run_service import GenerationRunService
 
 
 class FakeExecutor:

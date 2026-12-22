@@ -13,7 +13,7 @@ from app.models.specification_field_model import (
     CreateFieldRequest,
     UpdateFieldRequest,
 )
-from app.services.specification_validation_error import (
+from app.services.specification.validation.errors import (
     SpecificationValidationError,
 )
 
@@ -257,7 +257,7 @@ def _hold_generation_execution_lease_in_process(
     release_event,
     status_queue,
 ):
-    from app.services.generation_execution_lease import (
+    from app.services.generation.execution.lease import (
         generation_execution_lease,
     )
 
@@ -288,7 +288,7 @@ def test_start_generation_job_returns_409_when_execution_lease_is_busy(
 ):
     import multiprocessing
 
-    from app.services.generation_execution_lease import (
+    from app.services.generation.execution.lease import (
         generation_execution_lease,
     )
 

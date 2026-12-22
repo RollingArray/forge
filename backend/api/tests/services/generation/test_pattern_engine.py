@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from app.services.generation.pattern_engine import (
+from app.services.generation.engine.pattern_engine import (
     PatternEngine,
     PatternSyntaxError,
 )
@@ -270,7 +270,7 @@ def test_repeated_alternative_group_generates_only_configured_branches():
 
 
 def test_pattern_compilation_is_cached():
-    import app.services.generation.pattern_engine as pattern_engine
+    import app.services.generation.engine.pattern_engine as pattern_engine
 
     pattern_engine._compile_pattern.cache_clear()
 
@@ -288,7 +288,7 @@ def test_pattern_compilation_is_cached():
 
 
 def test_validation_and_generation_share_compiled_pattern():
-    import app.services.generation.pattern_engine as pattern_engine
+    import app.services.generation.engine.pattern_engine as pattern_engine
 
     pattern_engine._compile_pattern.cache_clear()
 

@@ -8,7 +8,7 @@ from fastapi import FastAPI
 
 from app.api import generation as generation_api
 from app.interfaces.auth_user import AuthUser
-from app.services.generation_event_broker import GenerationEventBroker
+from app.services.generation.events.event_broker import GenerationEventBroker
 
 
 USER = AuthUser(

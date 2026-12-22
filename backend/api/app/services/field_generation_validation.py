@@ -22,7 +22,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from app.services.decimal_precision import decimal_to_scaled_integer
-from app.services.generation.pattern_engine import PatternEngine
+from app.services.generation.engine.pattern_engine import PatternEngine
 
 
 def _finite_number(value: Any) -> Decimal | None:

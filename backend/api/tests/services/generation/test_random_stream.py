@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from app.services.generation.random_stream import (
+from app.services.generation.engine.random_stream import (
     create_random_stream,
     derive_random_seed,
 )

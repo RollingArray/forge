@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 
 from app.models.generation_persistence import GenerationArtifactEvidence
-from app.services.generation.artifact_reader import GenerationArtifactReader
-from app.services.generation_checkpoint_store import GenerationCheckpointStore
-from app.services.generation_persistence_errors import ArtifactIntegrityError
+from app.services.generation.artifacts.reader import GenerationArtifactReader
+from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
+from app.services.generation.persistence.errors import ArtifactIntegrityError
 
 
 MODEL_ID = "MODEL-TEST"

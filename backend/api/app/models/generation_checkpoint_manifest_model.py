@@ -19,7 +19,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from app.models.generation_persistence_utils import _SHA256_PATTERN, _artifact_path_collision_key, _require_aware_datetime
+from app.models.generation_persistence_validation import _SHA256_PATTERN, _artifact_path_collision_key, _require_aware_datetime
 from app.models.persistence_model import PersistenceModel
 from app.models.generation_entity_checkpoint_model import GenerationEntityCheckpoint
 

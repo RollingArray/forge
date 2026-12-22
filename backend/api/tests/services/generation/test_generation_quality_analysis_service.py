@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-from app.services.generation_quality_analysis_service import (
+from app.services.generation.analysis.quality_service import (
     GenerationQualityAnalysisService,
 )
 

@@ -23,11 +23,11 @@ import pytest
 
 from app.models.generation_model import GenerationJobStatus
 from app.models.generation_persistence import GenerationFinalizationStatus
-from app.services.generation_analysis_readiness_service import (
+from app.services.generation.analysis.readiness_service import (
     GenerationAnalysisNotReadyError,
     GenerationAnalysisReadinessService,
 )
-from app.services.generation_checkpoint_store import compute_specification_hash
+from app.services.generation.persistence.checkpoint_store import compute_specification_hash
 
 
 SPECIFICATION = {

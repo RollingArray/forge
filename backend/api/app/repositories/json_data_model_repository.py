@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from app.interfaces.data_model import DataModel
 from app.interfaces.data_model_repository import DataModelRepository
-from app.services.generation_file_persistence import (
+from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )

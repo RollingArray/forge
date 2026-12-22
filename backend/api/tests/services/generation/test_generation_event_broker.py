@@ -1,7 +1,7 @@
 import asyncio
 import threading
 
-from app.services.generation_event_broker import GenerationEventBroker
+from app.services.generation.events.event_broker import GenerationEventBroker
 
 
 class FailingQueue(asyncio.Queue):

@@ -21,10 +21,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from app.services.generation_analysis_coordinator import (
+from app.services.generation.analysis.coordinator import (
     GenerationAnalysisCoordinator,
 )
-from app.services.generation_analysis_status_store import (
+from app.services.generation.analysis.status_store import (
     GenerationAnalysisStatusStore,
 )
 

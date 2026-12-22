@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.services import generation_file_persistence as persistence
+from app.repositories import file_persistence as persistence
 
 
 def test_generation_file_lock_serializes_threads(

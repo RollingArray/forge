@@ -16,7 +16,7 @@ from app.interfaces.data_model_access import DataModelAccess
 from app.interfaces.data_model_access_repository import (
     DataModelAccessRepository,
 )
-from app.services.generation_file_persistence import (
+from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )

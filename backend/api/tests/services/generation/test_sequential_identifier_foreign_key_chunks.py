@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from app.services.generation.context import GenerationContext
-from app.services.generation.entity_generator import EntityGenerator
+from app.services.generation.engine.context import GenerationContext
+from app.services.generation.engine.entity_generator import EntityGenerator
 
 
 def _allocate_chunk(

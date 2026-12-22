@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.generation.context import (
+from app.services.generation.engine.context import (
     GenerationContext,
     GenerationContextIntegrityError,
 )
-from app.services.generation.row_generator import (
+from app.services.generation.engine.row_generator import (
     RowGenerationError,
     RowGenerator,
 )

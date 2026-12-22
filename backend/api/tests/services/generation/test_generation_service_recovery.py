@@ -45,18 +45,18 @@ from app.models.generation_model import (
     GenerationResumeIntent,
 )
 from app.repositories.file_lock import FileLockTimeout
-import app.services.generation_service as generation_service_module
-from app.services.generation_checkpoint_store import (
+import app.services.generation.orchestration.service as generation_service_module
+from app.services.generation.persistence.checkpoint_store import (
     GenerationCheckpointStore,
     compute_specification_hash,
 )
-from app.services.generation_input_snapshot_store import GenerationInputSnapshotStore
-from app.services.generation_job_control_store import (
+from app.services.generation.persistence.input_snapshot_store import GenerationInputSnapshotStore
+from app.services.generation.persistence.job_control_store import (
     GenerationJobControlRequest,
     GenerationJobControlStore,
 )
-from app.services.generation_job_store import GenerationJobStore
-from app.services.generation_service import GenerationService
+from app.services.generation.persistence.job_store import GenerationJobStore
+from app.services.generation.orchestration.service import GenerationService
 
 
 DATA_MODEL_ID = "MODEL-TEST"

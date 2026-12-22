@@ -30,7 +30,8 @@ From the FORGE repository root:
     python scripts/testing/check_file_budget.py --worktree --path backend
     python scripts/testing/check_file_budget.py --project --path backend
     python scripts/testing/check_file_budget.py --project --path frontend
-    python scripts/testing/check_file_budget.py --project --path backend/api
+    python scripts/testing/check_file_budget.py --project --path backend/api/app
+    python scripts/testing/check_file_budget.py --worktree --path backend/api/app
     python scripts/testing/check_file_budget.py --project --limit-kb 15
 
 The --worktree and --project options are mutually exclusive.
@@ -51,13 +52,30 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 SOURCE_EXTENSIONS = {
-    ".py", ".ts", ".tsx", ".js", ".jsx",
-    ".html", ".css", ".scss", ".sass", ".less",
-    ".json", ".yaml", ".yml", ".toml", ".xml",
-    ".sql", ".sh", ".bash", ".ps1", ".bat",
-    ".md", ".ini", ".cfg",
+    ".py",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx",
+    ".html",
+    ".css",
+    ".scss",
+    ".sass",
+    ".less",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".xml",
+    ".sql",
+    ".sh",
+    ".bash",
+    ".ps1",
+    ".bat",
+    ".md",
+    ".ini",
+    ".cfg",
 }
 
 EXCLUDED_DIRECTORIES = {
@@ -113,7 +131,9 @@ def get_worktree_files(root: Path) -> set[Path]:
     """Collect staged, unstaged, and untracked files."""
     changed = subprocess.run(
         [
-            "git", "diff", "HEAD",
+            "git",
+            "diff",
+            "HEAD",
             "--name-only",
             "--diff-filter=ACMRTUXB",
         ],
@@ -125,7 +145,8 @@ def get_worktree_files(root: Path) -> set[Path]:
 
     untracked = subprocess.run(
         [
-            "git", "ls-files",
+            "git",
+            "ls-files",
             "--others",
             "--exclude-standard",
         ],
@@ -135,11 +156,7 @@ def get_worktree_files(root: Path) -> set[Path]:
         check=True,
     ).stdout.splitlines()
 
-    return {
-        root / name
-        for name in set(changed + untracked)
-        if name
-    }
+    return {root / name for name in set(changed + untracked) if name}
 
 
 def get_project_files(root: Path) -> set[Path]:
@@ -148,8 +165,7 @@ def get_project_files(root: Path) -> set[Path]:
 
     for directory, subdirectories, filenames in os.walk(root):
         subdirectories[:] = [
-            name for name in subdirectories
-            if name not in EXCLUDED_DIRECTORIES
+            name for name in subdirectories if name not in EXCLUDED_DIRECTORIES
         ]
 
         current = Path(directory)
@@ -200,10 +216,7 @@ def audit_files(
 
         for size, path in oversized:
             relative = path.relative_to(root)
-            print(
-                f"{size / 1024:>12.2f}  "
-                f"{size:>14,}  {relative}"
-            )
+            print(f"{size / 1024:>12.2f}  " f"{size:>14,}  {relative}")
 
         print("\nRESULT: Files exceed the configured size budget.")
         return 1
@@ -276,16 +289,14 @@ def main() -> int:
 
         if args.worktree:
             files = {
-                path for path in get_worktree_files(root)
+                path
+                for path in get_worktree_files(root)
                 if path.is_relative_to(scan_root)
             }
         else:
             files = get_project_files(scan_root)
 
-        files = {
-            path for path in files
-            if is_source_file(path)
-        }
+        files = {path for path in files if is_source_file(path)}
 
         limit = int(args.limit_kb * 1024)
         return audit_files(root, scan_root, files, limit)

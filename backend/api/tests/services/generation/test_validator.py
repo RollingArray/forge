@@ -28,19 +28,19 @@ from unittest.mock import MagicMock
 import pytest
 
 from app.models.specification_relationship_model import CreateRelationshipRequest
-from app.services.specification_service import SpecificationService
+from app.services.specification.core.service import SpecificationService
 
 from app.constants.generation import GENERATION_ALGORITHM_VERSION
 from pathlib import Path
 
-from app.services.generation.artifact_reader import (
+from app.services.generation.artifacts.reader import (
     GenerationArtifactReader,
 )
-from app.services.generation_checkpoint_store import (
+from app.services.generation.persistence.checkpoint_store import (
     GenerationCheckpointStore,
 )
 from app.models.generation_persistence import GenerationArtifactEvidence
-from app.services.generation.validator import (
+from app.services.generation.validation.validator import (
     GenerationValidator,
 )
 
@@ -473,11 +473,17 @@ def test_semantic_unique_validation_does_not_pass_unreadable_artifacts(
     def fail_on_semantic_scan(**kwargs):
         import inspect
 
-        caller = inspect.currentframe().f_back
+        frame = inspect.currentframe()
+        caller = frame.f_back if frame is not None else None
+
+        while (
+            caller is not None
+            and caller.f_code.co_name != "validate_semantic_uniqueness"
+        ):
+            caller = caller.f_back
+
         if (
             caller is not None
-            and caller.f_code.co_name == "validate"
-            and caller.f_lineno >= 900
             and kwargs.get("entity_name") == "PRODUCT"
         ):
             raise OSError("simulated committed artifact read failure")

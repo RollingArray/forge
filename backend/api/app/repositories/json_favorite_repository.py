@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from app.interfaces.favorite import Favorite, FavoriteResourceType, JOB_RESOURCE_TYPES
 from app.interfaces.favorite_repository import FavoriteRepository
-from app.services.generation_file_persistence import (
+from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )

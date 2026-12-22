@@ -25,10 +25,10 @@ from fastapi import HTTPException
 from app.api import generation as generation_api
 from app.interfaces.auth_user import AuthUser
 from app.models.generation_analysis_model import GenerationAnalysisStatusRecord
-from app.services.generation_analysis_event_broker import (
+from app.services.generation.analysis.event_broker import (
     GenerationAnalysisEventBroker,
 )
-from app.services.generation_analysis_status_store import (
+from app.services.generation.analysis.status_store import (
     GenerationAnalysisStatusStore,
 )
 

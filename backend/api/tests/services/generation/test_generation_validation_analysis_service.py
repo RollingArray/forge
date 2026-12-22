@@ -19,7 +19,7 @@ Responsibilities:
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-from app.services.generation_validation_analysis_service import (
+from app.services.generation.analysis.validation_service import (
     GenerationValidationAnalysisService,
 )
 

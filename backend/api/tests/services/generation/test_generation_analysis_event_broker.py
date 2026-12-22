@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from app.models.generation_analysis_model import (
     GenerationAnalysisStatusRecord,
 )
-from app.services.generation_analysis_event_broker import (
+from app.services.generation.analysis.event_broker import (
     GenerationAnalysisEventBroker,
 )
 

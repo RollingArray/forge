@@ -22,11 +22,11 @@ import json
 import pytest
 
 from app.models.generation_persistence import GenerationJobInputSnapshot
-from app.services.generation_checkpoint_store import compute_specification_hash
-from app.services.generation_input_snapshot_store import (
+from app.services.generation.persistence.checkpoint_store import compute_specification_hash
+from app.services.generation.persistence.input_snapshot_store import (
     GenerationInputSnapshotStore,
 )
-from app.services.generation_persistence_errors import (
+from app.services.generation.persistence.errors import (
     InputSnapshotAlreadyExistsError,
     InputSnapshotCorruptError,
     InputSnapshotValidationError,

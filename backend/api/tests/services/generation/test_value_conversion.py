@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.services.generation.value_conversion import convert_value
+from app.services.generation.engine.value_conversion import convert_value
 
 
 @pytest.mark.parametrize(

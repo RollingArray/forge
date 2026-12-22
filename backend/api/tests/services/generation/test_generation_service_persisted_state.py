@@ -7,7 +7,7 @@ from app.models.generation_model import (
     GenerationJobResponse,
     GenerationJobStatus,
 )
-from app.services.generation_service import GenerationService
+from app.services.generation.orchestration.service import GenerationService
 
 
 DATA_MODEL_ID = "MODEL-TEST"

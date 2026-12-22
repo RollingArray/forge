@@ -21,7 +21,7 @@ from pathlib import Path
 from threading import Event
 
 from app.models.generation_analysis_model import GenerationAnalysisProgress
-from app.services.generation_analysis_status_store import (
+from app.services.generation.analysis.status_store import (
     GenerationAnalysisStatusStore,
 )
 

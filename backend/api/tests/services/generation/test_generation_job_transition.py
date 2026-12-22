@@ -5,7 +5,7 @@ from threading import Event, Thread
 import pytest
 
 from app.repositories.file_lock import FileLockTimeout
-from app.services.generation_job_transition import (
+from app.services.generation.execution.job_transition import (
     generation_job_transition_lock,
     lifecycle_transition_lock_path,
 )

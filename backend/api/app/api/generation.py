@@ -60,22 +60,22 @@ from app.core.ai_settings import load_ai_configuration
 from app.services.ai_service import AIService
 from app.services.ai_generation_configuration_service import AIGenerationConfigurationService
 from app.services.data_model_access_service import DataModelAccessService
-from app.services.generation_service import GenerationService
-from app.services.generation_event_broker import (
+from app.services.generation.orchestration.service import GenerationService
+from app.services.generation.events.event_broker import (
     GenerationEventBroker,
     SSE_DIAGNOSTICS_ENABLED,
 )
-from app.services.generation_checkpoint_store import GenerationCheckpointStore
-from app.services.generation_analysis_status_store import GenerationAnalysisStatusStore
-from app.services.generation_analysis_event_broker import GenerationAnalysisEventBroker
-from app.services.generation_analysis_coordinator import GenerationAnalysisCoordinator
-from app.services.generation_validation_analysis_service import GenerationValidationAnalysisService
-from app.services.generation_quality_analysis_service import GenerationQualityAnalysisService
-from app.services.generation_validation_store import GenerationValidationStore
-from app.services.generation_quality_store import GenerationQualityStore
-from app.services.generation.artifact_writer import GenerationArtifactWriter
+from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
+from app.services.generation.analysis.status_store import GenerationAnalysisStatusStore
+from app.services.generation.analysis.event_broker import GenerationAnalysisEventBroker
+from app.services.generation.analysis.coordinator import GenerationAnalysisCoordinator
+from app.services.generation.analysis.validation_service import GenerationValidationAnalysisService
+from app.services.generation.analysis.quality_service import GenerationQualityAnalysisService
+from app.services.generation.persistence.validation_store import GenerationValidationStore
+from app.services.generation.persistence.quality_store import GenerationQualityStore
+from app.services.generation.artifacts.writer import GenerationArtifactWriter
 from app.services.ollama_ai_provider import OllamaAIProvider
-from app.services.specification_validation_error import SpecificationValidationError
+from app.services.specification.validation.errors import SpecificationValidationError
 
 
 def _count_csv_data_rows(path: Path) -> int:

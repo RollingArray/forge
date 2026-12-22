@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.models.generation_log_model import GenerationLogEntry
-from app.services.generation_log_store import GenerationLogStore
+from app.services.generation.persistence.log_store import GenerationLogStore
 
 
 def _store(root: Path) -> GenerationLogStore:

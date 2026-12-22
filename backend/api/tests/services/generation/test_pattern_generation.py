@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.generation.generator import GenerationError, Generator
+from app.services.generation.engine.generator import GenerationError, Generator
 
 
 def pattern_field(pattern):

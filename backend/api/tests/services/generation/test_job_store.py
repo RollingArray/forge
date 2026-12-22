@@ -33,9 +33,9 @@ from app.models.generation_model import (
     GenerationLifecyclePhase,
     GenerationResumeIntent,
 )
-from app.services import generation_file_persistence
-from app.services.generation_job_store import GenerationJobStore
-from app.services.generation_persistence_errors import (
+from app.repositories import file_persistence
+from app.services.generation.persistence.job_store import GenerationJobStore
+from app.services.generation.persistence.errors import (
     JobRecordCorruptError,
     JobRecordValidationError,
     PersistenceOperationError,
@@ -159,7 +159,7 @@ def test_failed_job_replacement_preserves_previous_file(
         raise PermissionError("access denied")
 
     monkeypatch.setattr(
-        generation_file_persistence.os,
+        file_persistence.os,
         "replace",
         fail_replace,
     )

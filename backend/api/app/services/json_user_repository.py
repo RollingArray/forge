@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from app.interfaces.auth_user import AuthUser
 from app.interfaces.user_repository import UserRepository
-from app.services.generation_file_persistence import (
+from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )

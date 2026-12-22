@@ -22,7 +22,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-import app.services.generation_service as generation_service_module
+import app.services.generation.orchestration.service as generation_service_module
 from app.constants.generation import DEFAULT_GENERATION_CHUNK_SIZE
 from app.models.generation_model import (
     GenerationEntityProgress,
@@ -34,13 +34,13 @@ from app.models.generation_model import (
 from app.models.generation_persistence import (
     GenerationFinalizationStatus,
 )
-from app.services.generation_job_control_store import (
+from app.services.generation.persistence.job_control_store import (
     GenerationJobControlRequest,
     GenerationJobControlStore,
 )
-from app.services.generation_checkpoint_store import compute_specification_hash
-from app.services.generation_job_store import GenerationJobStore
-from app.services.generation_service import GenerationService
+from app.services.generation.persistence.checkpoint_store import compute_specification_hash
+from app.services.generation.persistence.job_store import GenerationJobStore
+from app.services.generation.orchestration.service import GenerationService
 
 DATA_MODEL_ID = "MODEL-CONTROL-TEST"
 JOB_ID = "JOB-CONTROL-TEST"

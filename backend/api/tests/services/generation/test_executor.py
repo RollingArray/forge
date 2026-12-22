@@ -144,8 +144,8 @@ class V2FakeCheckpointStore:
 
 import pytest
 
-from app.services.generation.executor import GenerationExecutor
-from app.services.generation_planner import (
+from app.services.generation.execution.executor import GenerationExecutor
+from app.services.generation.planning.planner import (
     GenerationEntityPlan,
     GenerationPlan,
     GenerationPlanner,
@@ -251,11 +251,11 @@ def test_executor_persists_ai_generated_semantic_values(
     monkeypatch,
 ) -> None:
     from app.constants.generation import GENERATION_ALGORITHM_VERSION
-    from app.services.generation.artifact_reader import GenerationArtifactReader
-    from app.services.generation.artifact_writer import GenerationArtifactWriter
-    from app.services.generation.executor import GenerationExecutor
-    from app.services.generation_semantic_store import GenerationSemanticStore
-    from app.services.generation_checkpoint_store import GenerationCheckpointStore
+    from app.services.generation.artifacts.reader import GenerationArtifactReader
+    from app.services.generation.artifacts.writer import GenerationArtifactWriter
+    from app.services.generation.execution.executor import GenerationExecutor
+    from app.services.generation.persistence.semantic_store import GenerationSemanticStore
+    from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
 
     semantic_values = [
         "Hydraulic Pump",
@@ -386,10 +386,10 @@ def test_executor_uses_250_row_checkpoint_chunks(
     monkeypatch,
 ) -> None:
     from app.constants.generation import GENERATION_ALGORITHM_VERSION
-    from app.services.generation.artifact_reader import GenerationArtifactReader
-    from app.services.generation.artifact_writer import GenerationArtifactWriter
-    from app.services.generation.executor import GenerationExecutor
-    from app.services.generation_checkpoint_store import GenerationCheckpointStore
+    from app.services.generation.artifacts.reader import GenerationArtifactReader
+    from app.services.generation.artifacts.writer import GenerationArtifactWriter
+    from app.services.generation.execution.executor import GenerationExecutor
+    from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
 
     data_model_id = "FORGE-CHUNK-SIZE-MODEL"
     job_id = "FORGE-CHUNK-SIZE-TEST"
@@ -603,7 +603,7 @@ class FakeArtifactReader:
 
 
 def test_restore_entity_key_space_from_artifacts() -> None:
-    from app.services.generation.context import GenerationContext
+    from app.services.generation.engine.context import GenerationContext
 
     artifact_reader = FakeArtifactReader(
         {
@@ -735,7 +735,7 @@ def test_entity_is_not_fully_committed_until_finalization_is_committed() -> None
 
 
 def test_restore_entity_key_space_converts_artifact_identity_types() -> None:
-    from app.services.generation.context import GenerationContext
+    from app.services.generation.engine.context import GenerationContext
 
     artifact_reader = FakeArtifactReader(
         {
@@ -904,11 +904,11 @@ def test_get_durable_generated_rows_returns_checkpoint_total() -> None:
 
 def test_executor_resumes_partial_entity_from_checkpoint(tmp_path) -> None:
     from app.constants.generation import GENERATION_ALGORITHM_VERSION
-    from app.services.generation.artifact_reader import GenerationArtifactReader
-    from app.services.generation.artifact_writer import GenerationArtifactWriter
-    from app.services.generation.executor import GenerationExecutor
-    from app.services.generation_checkpoint_store import GenerationCheckpointStore
-    from app.services.generation_semantic_store import GenerationSemanticStore
+    from app.services.generation.artifacts.reader import GenerationArtifactReader
+    from app.services.generation.artifacts.writer import GenerationArtifactWriter
+    from app.services.generation.execution.executor import GenerationExecutor
+    from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
+    from app.services.generation.persistence.semantic_store import GenerationSemanticStore
 
     data_model_id = "FORGE-RESUME-MODEL"
     job_id = "FORGE-RESUME-TEST"
@@ -1076,12 +1076,12 @@ def test_resume_with_missing_semantic_store_reconstructs_values_from_artifacts(
     from copy import deepcopy
 
     from app.constants.generation import GENERATION_ALGORITHM_VERSION
-    from app.services.generation.artifact_reader import GenerationArtifactReader
-    from app.services.generation.artifact_writer import GenerationArtifactWriter
-    from app.services.generation.executor import GenerationExecutor
-    from app.services.generation_checkpoint_store import GenerationCheckpointStore
-    from app.services.generation_persistence_errors import ArtifactIntegrityError
-    from app.services.generation_semantic_store import (
+    from app.services.generation.artifacts.reader import GenerationArtifactReader
+    from app.services.generation.artifacts.writer import GenerationArtifactWriter
+    from app.services.generation.execution.executor import GenerationExecutor
+    from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
+    from app.services.generation.persistence.errors import ArtifactIntegrityError
+    from app.services.generation.persistence.semantic_store import (
         GenerationSemanticStore,
         SemanticStoreIntegrityError,
     )
@@ -1416,11 +1416,11 @@ def test_executor_enforces_mandatory_parent_participation(
     relationship_type: str,
 ) -> None:
     from app.constants.generation import GENERATION_ALGORITHM_VERSION
-    from app.services.generation.artifact_reader import GenerationArtifactReader
-    from app.services.generation.artifact_writer import GenerationArtifactWriter
-    from app.services.generation.executor import GenerationExecutor
-    from app.services.generation_checkpoint_store import GenerationCheckpointStore
-    from app.services.generation_planner import GenerationPlanner
+    from app.services.generation.artifacts.reader import GenerationArtifactReader
+    from app.services.generation.artifacts.writer import GenerationArtifactWriter
+    from app.services.generation.execution.executor import GenerationExecutor
+    from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
+    from app.services.generation.planning.planner import GenerationPlanner
 
     specification = {
         "entities": [
@@ -1563,11 +1563,11 @@ def test_executor_excludes_previous_chunk_values_for_unique_semantics(
     monkeypatch,
 ) -> None:
     from app.constants.generation import GENERATION_ALGORITHM_VERSION
-    from app.services.generation.artifact_reader import GenerationArtifactReader
-    from app.services.generation.artifact_writer import GenerationArtifactWriter
-    from app.services.generation.executor import GenerationExecutor
-    from app.services.generation_semantic_store import GenerationSemanticStore
-    from app.services.generation_checkpoint_store import GenerationCheckpointStore
+    from app.services.generation.artifacts.reader import GenerationArtifactReader
+    from app.services.generation.artifacts.writer import GenerationArtifactWriter
+    from app.services.generation.execution.executor import GenerationExecutor
+    from app.services.generation.persistence.semantic_store import GenerationSemanticStore
+    from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
 
     data_model_id = "FORGE-UNIQUE-REGRESSION"
     job_id = "FORGE-UNIQUE-CHUNK-TEST"
@@ -1867,11 +1867,11 @@ def test_executor_enforces_one_to_one_with_optional_parent_participation(
     monkeypatch,
 ) -> None:
     from app.constants.generation import GENERATION_ALGORITHM_VERSION
-    from app.services.generation.artifact_reader import GenerationArtifactReader
-    from app.services.generation.artifact_writer import GenerationArtifactWriter
-    from app.services.generation.executor import GenerationExecutor
-    from app.services.generation_checkpoint_store import GenerationCheckpointStore
-    from app.services.generation_planner import GenerationPlanner
+    from app.services.generation.artifacts.reader import GenerationArtifactReader
+    from app.services.generation.artifacts.writer import GenerationArtifactWriter
+    from app.services.generation.execution.executor import GenerationExecutor
+    from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
+    from app.services.generation.planning.planner import GenerationPlanner
 
     specification = {
         "entities": [
@@ -2016,12 +2016,12 @@ def _build_vocabulary_activity_executor(
     target_rows: int = 10,
 ):
     from app.constants.generation import GENERATION_ALGORITHM_VERSION
-    from app.services.generation.artifact_reader import GenerationArtifactReader
-    from app.services.generation.artifact_writer import GenerationArtifactWriter
-    from app.services.generation.executor import GenerationExecutor
-    from app.services.generation_checkpoint_store import GenerationCheckpointStore
-    from app.services.generation_log_store import GenerationLogStore
-    from app.services.generation_semantic_store import GenerationSemanticStore
+    from app.services.generation.artifacts.reader import GenerationArtifactReader
+    from app.services.generation.artifacts.writer import GenerationArtifactWriter
+    from app.services.generation.execution.executor import GenerationExecutor
+    from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
+    from app.services.generation.persistence.log_store import GenerationLogStore
+    from app.services.generation.persistence.semantic_store import GenerationSemanticStore
 
     data_model_id = "FORGE-VOCABULARY-ACTIVITY-MODEL"
     job_id = "FORGE-VOCABULARY-ACTIVITY-TEST"
@@ -2434,7 +2434,7 @@ def test_executor_accepts_larger_persisted_vocabulary_for_smaller_target(
 
 
 def test_incremental_rss_bytes_reports_growth_above_entity_baseline():
-    from app.services.generation.executor import _incremental_rss_bytes
+    from app.services.generation.execution.executor import _incremental_rss_bytes
 
     baseline = 500 * 1024 * 1024
 
@@ -2445,7 +2445,7 @@ def test_incremental_rss_bytes_reports_growth_above_entity_baseline():
 
 
 def test_incremental_rss_bytes_returns_zero_when_rss_decreases():
-    from app.services.generation.executor import _incremental_rss_bytes
+    from app.services.generation.execution.executor import _incremental_rss_bytes
 
     baseline = 650 * 1024 * 1024
 
@@ -2456,7 +2456,7 @@ def test_incremental_rss_bytes_returns_zero_when_rss_decreases():
 
 
 def test_incremental_rss_bytes_returns_zero_when_rss_is_unchanged():
-    from app.services.generation.executor import _incremental_rss_bytes
+    from app.services.generation.execution.executor import _incremental_rss_bytes
 
     baseline = 500 * 1024 * 1024
 

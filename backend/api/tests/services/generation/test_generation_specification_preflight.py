@@ -28,13 +28,13 @@ from app.models.generation_model import (
     GenerationJobResponse,
     GenerationJobStatus,
 )
-from app.services.generation_planner import (
+from app.services.generation.planning.planner import (
     GenerationEntityPlan,
     GenerationPlan,
 )
-from app.services.generation_service import GenerationService
-from app.services.generation_checkpoint_store import compute_specification_hash
-from app.services.specification_validation_error import (
+from app.services.generation.orchestration.service import GenerationService
+from app.services.generation.persistence.checkpoint_store import compute_specification_hash
+from app.services.specification.validation.errors import (
     SpecificationValidationError,
 )
 

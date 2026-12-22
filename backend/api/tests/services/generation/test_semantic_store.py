@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services.generation_semantic_store import (
+from app.services.generation.persistence.semantic_store import (
     GenerationSemanticStore,
     SemanticStoreIntegrityError,
 )

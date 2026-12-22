@@ -9,11 +9,11 @@ from app.models.generation_persistence import (
     GenerationArtifactEvidence,
     GenerationFinalizationStatus,
 )
-from app.services.generation_checkpoint_store import (
+from app.services.generation.persistence.checkpoint_store import (
     GenerationCheckpointStore,
     compute_specification_hash,
 )
-from app.services.generation_persistence_errors import (
+from app.services.generation.persistence.errors import (
     ArtifactIntegrityError,
     CheckpointCorruptError,
     CheckpointIdentityMismatchError,

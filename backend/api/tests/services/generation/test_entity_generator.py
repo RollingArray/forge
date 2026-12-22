@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.generation.context import GenerationContext
-from app.services.generation.entity_generator import (
+from app.services.generation.engine.context import GenerationContext
+from app.services.generation.engine.entity_generator import (
     EntityGenerationError,
     EntityGenerator,
 )
@@ -1379,7 +1379,7 @@ def test_context_add_rows_is_idempotent_at_same_global_positions() -> None:
 def test_context_rejects_duplicate_identity_at_different_rows() -> None:
     import pytest
 
-    from app.services.generation.context import (
+    from app.services.generation.engine.context import (
         GenerationContextIntegrityError,
     )
 
@@ -1408,7 +1408,7 @@ def test_context_rejects_duplicate_identity_at_different_rows() -> None:
 def test_context_rejects_conflicting_identity_at_same_row() -> None:
     import pytest
 
-    from app.services.generation.context import (
+    from app.services.generation.engine.context import (
         GenerationContextIntegrityError,
     )
 
@@ -1437,7 +1437,7 @@ def test_context_rejects_conflicting_identity_at_same_row() -> None:
 def test_context_rejects_unordered_key_space_restoration() -> None:
     import pytest
 
-    from app.services.generation.context import (
+    from app.services.generation.engine.context import (
         GenerationContextIntegrityError,
     )
 
@@ -1454,7 +1454,7 @@ def test_context_rejects_unordered_key_space_restoration() -> None:
 def test_context_chunk_registration_is_atomic_on_duplicate_identity() -> None:
     import pytest
 
-    from app.services.generation.context import (
+    from app.services.generation.engine.context import (
         GenerationContextIntegrityError,
     )
 

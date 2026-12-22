@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from app.services import generation_file_persistence as persistence
-from app.services.generation_quality_store import GenerationQualityStore
-from app.services.generation_validation_store import GenerationValidationStore
+from app.repositories import file_persistence as persistence
+from app.services.generation.persistence.quality_store import GenerationQualityStore
+from app.services.generation.persistence.validation_store import GenerationValidationStore
 
 
 @pytest.fixture(

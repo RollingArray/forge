@@ -4,7 +4,7 @@ from app.services.dependency_ordering import (
     DependencyCycleError,
     resolve_dependency_order,
 )
-from app.services.generation_planner import (
+from app.services.generation.planning.planner import (
     ForeignKeyDependency,
     GenerationEntityPlan,
     GenerationPlan,

@@ -12,7 +12,7 @@ from app.models.pattern_preview_model import (
     PatternPreviewRequestModel,
     PatternPreviewResponseModel,
 )
-from app.services.generation.pattern_engine import (
+from app.services.generation.engine.pattern_engine import (
     PatternEngine,
     PatternSyntaxError,
 )

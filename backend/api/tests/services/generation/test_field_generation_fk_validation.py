@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.generation_planner import (
+from app.services.generation.planning.planner import (
     GenerationPlanner,
     GenerationPlanningError,
 )

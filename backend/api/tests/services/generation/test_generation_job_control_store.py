@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.generation_job_control_store import (
+from app.services.generation.persistence.job_control_store import (
     GenerationJobControlRequest,
     GenerationJobControlStore,
 )

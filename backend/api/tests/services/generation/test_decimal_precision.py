@@ -7,7 +7,7 @@ from app.services.decimal_precision import (
     scaled_integer_to_decimal,
 )
 from app.services.field_generation_validation import validate_field_generation
-from app.services.generation.generator import GenerationError, Generator
+from app.services.generation.engine.generator import GenerationError, Generator
 
 
 def decimal_field(

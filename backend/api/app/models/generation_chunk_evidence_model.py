@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from app.models.generation_persistence_utils import _require_aware_datetime
+from app.models.generation_persistence_validation import _require_aware_datetime
 from app.models.persistence_model import PersistenceModel
 from app.models.generation_artifact_evidence_model import GenerationArtifactEvidence
 
