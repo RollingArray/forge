@@ -92,37 +92,37 @@ async function importPopulatedSpecification(
     (
       compositeForeignKey
         ? [
-            'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
-            'Customer,TENANT_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Customer,ORGANIZATION_ID,IDENTIFIER,2,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
-            'Order,ORDER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Order,TENANT_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Order,ORGANIZATION_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Order,REGION_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Order,VENDOR_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Order,SUPPLIER_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Order,ORDER_NUMBER,STRING,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
-            'Supplier,SUPPLIER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Supplier,SUPPLIER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
-            'Vendor,REGION_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Vendor,VENDOR_ID,IDENTIFIER,2,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'entity,field,type,identity_position,identity_strategy,identity_start,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
+            'Customer,TENANT_ID,IDENTIFIER,1,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Customer,ORGANIZATION_ID,IDENTIFIER,2,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Customer,CUSTOMER_NAME,STRING,,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+            'Order,ORDER_ID,IDENTIFIER,1,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Order,TENANT_ID,IDENTIFIER,,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Order,ORGANIZATION_ID,IDENTIFIER,,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Order,REGION_ID,IDENTIFIER,,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Order,VENDOR_ID,IDENTIFIER,,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Order,SUPPLIER_ID,IDENTIFIER,,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Order,ORDER_NUMBER,STRING,,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
+            'Supplier,SUPPLIER_ID,IDENTIFIER,1,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Supplier,SUPPLIER_NAME,STRING,,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+            'Vendor,REGION_ID,IDENTIFIER,1,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Vendor,VENDOR_ID,IDENTIFIER,2,SEQUENTIAL_ID,1,,,,,,,,,,,,',
           ]
         : [
-            'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
-            'Customer,CUSTOMER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
+            'entity,field,type,identity_position,identity_strategy,identity_start,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
+            'Customer,CUSTOMER_ID,IDENTIFIER,1,SEQUENTIAL_ID,1,,,,,,,,,,,,',
             includeSemanticField
-              ? 'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,SEMANTIC,,,,,,,Customer legal or trading name,VOCABULARY,'
-              : 'Customer,CUSTOMER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
-            'Order,ORDER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
-            'Order,CUSTOMER_ID,IDENTIFIER,,SEQUENTIAL_ID,,,,,,,,,,,,',
+              ? 'Customer,CUSTOMER_NAME,STRING,,,,RANDOM,,SEMANTIC,,,,,,,Customer legal or trading name,VOCABULARY,'
+              : 'Customer,CUSTOMER_NAME,STRING,,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+            'Order,ORDER_ID,IDENTIFIER,1,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+            'Order,CUSTOMER_ID,IDENTIFIER,,SEQUENTIAL_ID,1,,,,,,,,,,,,',
             compositeIdentity
-              ? 'Order,ORDER_NUMBER,IDENTIFIER,2,SEQUENTIAL_ID,,,,,,,,,,,,'
-              : 'Order,ORDER_NUMBER,STRING,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
+              ? 'Order,ORDER_NUMBER,IDENTIFIER,2,SEQUENTIAL_ID,1,,,,,,,,,,,,'
+              : 'Order,ORDER_NUMBER,STRING,,,,RANDOM,,RANDOM_STRING,,,8,24,ALPHANUMERIC,,,,',
             ...(includeNoIdentityEntity
               ? [
-                  'Supplier,SUPPLIER_ID,IDENTIFIER,1,SEQUENTIAL_ID,,,,,,,,,,,,',
-                  'Supplier,SUPPLIER_NAME,STRING,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
+                  'Supplier,SUPPLIER_ID,IDENTIFIER,1,SEQUENTIAL_ID,1,,,,,,,,,,,,',
+                  'Supplier,SUPPLIER_NAME,STRING,,,,RANDOM,,RANDOM_STRING,,,8,40,ALPHANUMERIC,,,,',
                 ]
               : []),
           ]

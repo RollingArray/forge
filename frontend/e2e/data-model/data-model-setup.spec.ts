@@ -72,7 +72,7 @@ test.describe('DM01 - Data Model Setup', () => {
         {
           name: 'Fields & Keys',
           header:
-            'entity,field,type,identity_position,identity_strategy,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
+            'entity,field,type,identity_position,identity_strategy,identity_start,generation_strategy,distribution,generator,minimum,maximum,minimum_length,maximum_length,character_set,pattern,semantic_description,semantic_mode,values',
         },
         {
           name: 'Foreign Keys',
