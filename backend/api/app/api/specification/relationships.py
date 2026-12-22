@@ -20,7 +20,7 @@ from fastapi import Depends, HTTPException, status
 from app.core.authentication_dependency import get_authenticated_user
 from app.interfaces.auth_user import AuthUser
 from app.models.specification_relationship_model import CreateRelationshipRequest, DeleteRelationshipRequest, UpdateRelationshipRequest
-from app.services.specification_validation_error import SpecificationValidationError
+from app.services.specification.validation.errors import SpecificationValidationError
 from app.api.specification.dependencies import data_model_access_service, specification_service
 
 router = APIRouter()

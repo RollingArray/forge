@@ -22,11 +22,11 @@ from app.services.activity_service import ActivityService
 from app.repositories.json_data_model_repository import JsonDataModelRepository
 from app.repositories.json_specification_repository import JsonSpecificationRepository
 from app.services.population_service import PopulationService
-from app.services.specification_service import SpecificationService
-from app.services.specification_validation_service import SpecificationValidationService
-from app.services.specification_import.service import SpecificationImportService
-from app.services.specification_csv.replacement.service import SpecificationCsvReplacementService
-from app.services.specification_csv.export_service import SpecificationCsvExportService
+from app.services.specification.core.service import SpecificationService
+from app.services.specification.validation.service import SpecificationValidationService
+from app.services.specification.imports.service import SpecificationImportService
+from app.services.specification.csv.replacement.service import SpecificationCsvReplacementService
+from app.services.specification.csv.export_service import SpecificationCsvExportService
 
 logger = logging.getLogger(__name__)
 

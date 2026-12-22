@@ -8,7 +8,7 @@ from app.services.population.adapter import (
 )
 from app.services.population.allocator import allocate_population_target
 from app.services.population.planner import build_population_plan
-from app.services.specification_service import SpecificationService
+from app.services.specification.core.service import SpecificationService
 
 
 class PopulationService:

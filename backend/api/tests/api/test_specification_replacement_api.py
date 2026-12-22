@@ -19,7 +19,7 @@ from app.models.specification_import_model import (
 from app.repositories.json_specification_repository import (
     JsonSpecificationRepository,
 )
-from app.services.specification_csv.export_service import (
+from app.services.specification.csv.export_service import (
     SpecificationCsvExportService,
 )
 

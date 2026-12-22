@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from app.services.specification_defaults import (
+from app.services.specification.defaults.service import (
     apply_specification_defaults,
 )
 

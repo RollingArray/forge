@@ -18,7 +18,7 @@ from app.models.specification_relationship_model import (
     DeleteRelationshipRequest,
     UpdateRelationshipRequest,
 )
-from app.services.specification_validation_error import SpecificationValidationError
+from app.services.specification.validation.errors import SpecificationValidationError
 
 
 def test_proposal_keeps_propose_status_when_validation_fails(monkeypatch):
@@ -161,7 +161,7 @@ def test_manual_save_records_population_default_assumptions(monkeypatch):
 
     def save_specification(**kwargs):
         specification = kwargs["specification"]
-        from app.services.specification_defaults import (
+        from app.services.specification.defaults.service import (
             apply_specification_defaults,
         )
 

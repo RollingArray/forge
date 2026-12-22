@@ -1,4 +1,4 @@
-from app.services.specification_validation_service import (
+from app.services.specification.validation.service import (
     SpecificationValidationService,
 )
 

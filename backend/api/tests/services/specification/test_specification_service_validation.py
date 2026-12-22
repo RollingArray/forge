@@ -9,9 +9,9 @@ from app.models.specification_field_model import (
     CreateFieldRequest,
     UpdateFieldRequest,
 )
-from app.services.specification_service import SpecificationService
-from app.services.specification_validation_service import SpecificationValidationService
-from app.services.specification_validation_error import (
+from app.services.specification.core.service import SpecificationService
+from app.services.specification.validation.service import SpecificationValidationService
+from app.services.specification.validation.errors import (
     SpecificationValidationError,
 )
 from app.models.specification_foreign_key_model import (

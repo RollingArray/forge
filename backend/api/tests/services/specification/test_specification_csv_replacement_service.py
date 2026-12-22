@@ -5,10 +5,10 @@ import json
 import pytest
 from pathlib import Path
 
-from app.services.specification_csv.export_service import (
+from app.services.specification.csv.export_service import (
     SpecificationCsvExportService,
 )
-from app.services.specification_csv.replacement.service import (
+from app.services.specification.csv.replacement.service import (
     SpecificationCsvReplacementService,
 )
 
@@ -504,10 +504,10 @@ def test_replacement_supports_new_entity_with_multiple_fields():
     import csv
     import io
 
-    from app.services.specification_csv.export_service import (
+    from app.services.specification.csv.export_service import (
         SpecificationCsvExportService,
     )
-    from app.services.specification_csv.replacement.service import (
+    from app.services.specification.csv.replacement.service import (
         SpecificationCsvReplacementService,
     )
 

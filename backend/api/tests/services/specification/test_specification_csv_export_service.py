@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services.specification_csv.export_service import (
+from app.services.specification.csv.export_service import (
     SpecificationCsvExportService,
 )
 

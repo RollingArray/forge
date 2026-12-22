@@ -17,7 +17,7 @@ Responsibilities:
 
 from __future__ import annotations
 
-from app.services.specification_defaults import apply_specification_defaults
+from app.services.specification.defaults.service import apply_specification_defaults
 
 
 def normalize_and_validate_specification(
