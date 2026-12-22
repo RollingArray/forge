@@ -25,13 +25,13 @@ import csv
 from pathlib import Path
 from typing import Any, Iterator
 
+from app.core.data_paths import DATA_ROOT
 from app.models.generation_persistence import GenerationChunkEvidence
 from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
 from app.services.generation.persistence.errors import (
     ArtifactIntegrityError,
     CheckpointValidationError,
 )
-
 
 class GenerationArtifactReader:
     """Stream committed generation artifacts using the v2 manifest."""
@@ -41,7 +41,7 @@ class GenerationArtifactReader:
         checkpoint_store: GenerationCheckpointStore | None = None,
     ) -> None:
         self._data_directory = (
-            Path(__file__).resolve().parents[3] / "data"
+            DATA_ROOT
         )
         self._checkpoint_store = (
             checkpoint_store

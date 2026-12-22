@@ -1,23 +1,35 @@
-"""
-File: json_data_model_repository.py
-Purpose: JSON-backed FORGE data model repository.
+"""File: json_data_model_repository.py
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+JSON Data Model Repository
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide JSON-backed persistence for FORGE data models.
+
+Responsibilities:
+-----------------
+- Create, retrieve, update, and delete data models.
+- Retrieve models by owner or identifier.
+- Read and write persisted data model records.
+- Convert persisted records into data model instances.
 """
+
 
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 from uuid import uuid4
 
+from app.core.data_paths import DATA_ROOT
 from app.interfaces.data_model import DataModel
 from app.interfaces.data_model_repository import DataModelRepository
 from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )
-
 
 DEFAULT_DATA_MODEL_COLOR = "#7C5CFC"
 
@@ -26,11 +38,7 @@ class JsonDataModelRepository(DataModelRepository):
     """Persist FORGE data models in a local JSON store."""
 
     def __init__(self) -> None:
-        self._file_path = (
-            Path(__file__).resolve().parents[2]
-            / "data"
-            / "data_models.json"
-        )
+        self._file_path = DATA_ROOT / "data_models.json"
         self._ensure_store()
 
     def create(

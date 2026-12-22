@@ -22,6 +22,7 @@ import json
 import os
 from pathlib import Path
 
+from app.core.data_paths import DATA_ROOT
 from app.interfaces.ai_generation_configuration_repository import (
     AIGenerationConfigurationRepository,
 )
@@ -32,7 +33,6 @@ from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )
-
 
 class JsonAIGenerationConfigurationRepository(
     AIGenerationConfigurationRepository
@@ -50,7 +50,7 @@ class JsonAIGenerationConfigurationRepository(
         self._data_directory = (
             Path(data_directory)
             if data_directory is not None
-            else Path(__file__).resolve().parents[2] / "data"
+            else DATA_ROOT
         )
         self._legacy_file_path = (
             Path(legacy_file_path)

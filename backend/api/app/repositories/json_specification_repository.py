@@ -1,9 +1,22 @@
-"""
-File: json_specification_repository.py
-Purpose: JSON-backed FORGE specification repository.
+"""File: json_specification_repository.py
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+JSON Specification Repository
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide JSON-backed persistence and revision control for specifications.
+
+Responsibilities:
+-----------------
+- Create or retrieve specification records.
+- Save and read specification content.
+- Manage specification revisions and transactions.
+- Detect revision conflicts during conditional saves.
+- Delete persisted specifications.
 """
 
 from __future__ import annotations
@@ -14,8 +27,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
+from app.core.data_paths import DATA_ROOT
 from app.repositories.file_lock import file_lock_transaction
-
 
 FORGE_VERSION = "1.0.0"
 FORGE_VOCABULARY_VERSION = "1.0"
@@ -30,7 +43,7 @@ class JsonSpecificationRepository:
 
     def __init__(self) -> None:
         self._data_directory = (
-            Path(__file__).resolve().parents[2] / "data"
+            DATA_ROOT
         )
 
     def get_or_create(

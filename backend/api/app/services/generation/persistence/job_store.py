@@ -25,6 +25,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from app.core.data_paths import DATA_MODEL_ROOT
 from app.models.generation_model import (
     GenerationJobRecord,
     GenerationJobStatus,
@@ -39,16 +40,11 @@ from app.services.generation.persistence.errors import (
     PersistenceOperationError,
 )
 
-
 class GenerationJobStore:
     """Persist internal generation job records."""
 
     def __init__(self) -> None:
-        self._root = (
-            Path(__file__).resolve().parents[2]
-            / "data"
-            / "data_model"
-        )
+        self._root = DATA_MODEL_ROOT
 
     def _job_path(self, data_model_id: str, job_id: str) -> Path:
         return (

@@ -23,18 +23,16 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+from app.core.data_paths import DATA_MODEL_ROOT
 from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )
-
 from .log_recovery import GenerationLogRecoveryMixin
-
 from app.models.generation_log_model import (
     GenerationLogDocument,
     GenerationLogEntry,
 )
-
 
 GENERATION_LOG_SCHEMA_VERSION = 1
 
@@ -47,11 +45,7 @@ class GenerationLogStore(GenerationLogRecoveryMixin):
     """Persist ordered generation history in an append-only JSONL journal."""
 
     def __init__(self, root: Path | None = None) -> None:
-        self._root = root or (
-            Path(__file__).resolve().parents[2]
-            / "data"
-            / "data_model"
-        )
+        self._root = root or DATA_MODEL_ROOT
         self._documents: dict[Path, GenerationLogDocument] = {}
         self._journal_sizes: dict[Path, int] = {}
         self._sequence_numbers: dict[Path, int] = {}

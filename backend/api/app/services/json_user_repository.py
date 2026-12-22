@@ -1,16 +1,30 @@
-"""
-File: json_user_repository.py
-Purpose: JSON-backed FORGE user repository.
+"""File: json_user_repository.py
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+JSON User Repository
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide JSON-backed persistence and retrieval of FORGE users.
+
+Responsibilities:
+-----------------
+- Retrieve users by email address or identifier.
+- Search users.
+- Create users and update profile information.
+- Normalize email addresses.
+- Convert persisted records into authenticated user models.
 """
+
 
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 from uuid import uuid4
 
+from app.core.data_paths import DATA_ROOT
 from app.interfaces.auth_user import AuthUser
 from app.interfaces.user_repository import UserRepository
 from app.repositories.file_persistence import (
@@ -18,16 +32,11 @@ from app.repositories.file_persistence import (
     generation_file_lock,
 )
 
-
 class JsonUserRepository(UserRepository):
     """Persist FORGE users in a local JSON store."""
 
     def __init__(self) -> None:
-        self._file_path = (
-            Path(__file__).resolve().parents[2]
-            / "data"
-            / "users.json"
-        )
+        self._file_path = DATA_ROOT / "users.json"
 
         self._ensure_store()
 

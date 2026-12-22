@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Iterator
 from uuid import uuid4
 
+from app.core.data_paths import DATA_MODEL_ROOT
 from app.models.generation_analysis_model import (
     GenerationAnalysisProgress,
     GenerationAnalysisStatusRecord,
@@ -34,13 +35,12 @@ from app.repositories.file_persistence import (
 )
 from app.repositories.file_lock import file_lock_transaction
 
-
 class GenerationAnalysisStatusStore:
     """Durable lifecycle records for validation and quality analysis."""
 
     def __init__(self, root: Path | None = None) -> None:
         self._root = root or (
-            Path(__file__).resolve().parents[2] / "data" / "data_model"
+            DATA_MODEL_ROOT
         )
 
     @staticmethod

@@ -17,19 +17,16 @@ Responsibilities:
 - Manage pause, resume, cancellation, recovery, and generation events.
 """
 
-from app.services.generation.mixins.checkpoint_validation import GenerationServiceCheckpointValidationMixin
-from app.services.generation.mixins.result_projection import project_generation_entities
-from app.services.generation.mixins.checkpoint_projection import GenerationServiceCheckpointProjectionMixin
-import time
 import logging
+import time
 from threading import Lock
 from uuid import uuid4
 
-
+from app.services.generation.mixins.checkpoint_validation import GenerationServiceCheckpointValidationMixin
+from app.services.generation.mixins.result_projection import project_generation_entities
+from app.services.generation.mixins.checkpoint_projection import GenerationServiceCheckpointProjectionMixin
 from app.services.generation.execution.lease import generation_execution_lease
 from app.services.generation.orchestration.e2e_gate import _wait_for_generation_e2e_gate
-
-
 from app.models.generation_model import GenerationJobResponse, GenerationJobStatus, GenerationJobRecord
 from app.services.ai_service import AIService
 from app.services.ai_generation_configuration_service import AIGenerationConfigurationService
@@ -42,13 +39,12 @@ from app.services.generation.persistence.job_control_store import GenerationJobC
 from app.services.generation.execution.job_transition import (
     generation_job_transition_lock,
 )
+from app.services.generation.events.event_broker import GenerationEventBroker, SSE_DIAGNOSTICS_ENABLED
 from app.services.generation.persistence.quality_store import GenerationQualityStore
 from app.services.generation.persistence.validation_store import GenerationValidationStore
-from app.services.generation.events.event_broker import GenerationEventBroker, SSE_DIAGNOSTICS_ENABLED
 from app.services.generation.persistence.log_store import GenerationLogStore
 from app.services.specification.core.service import SpecificationService
 from app.services.specification.validation.service import SpecificationValidationService
-
 
 logger = logging.getLogger(__name__)
 
@@ -143,7 +139,6 @@ class GenerationService(GenerationServiceJobStartMixin, GenerationServiceAIFacto
             self,
             data_model_id=data_model_id,
             job_id=job_id,
-            _service_file=__file__,
             _execution_lease=generation_execution_lease,
             _uuid_factory=uuid4,
         )

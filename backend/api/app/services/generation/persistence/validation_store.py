@@ -25,21 +25,17 @@ import json
 from pathlib import Path
 from typing import Any
 
+from app.core.data_paths import DATA_MODEL_ROOT
 from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )
 
-
 class GenerationValidationStore:
     """Persist validation evidence for a generation job."""
 
     def __init__(self) -> None:
-        self._root = (
-            Path(__file__).resolve().parents[2]
-            / "data"
-            / "data_model"
-        )
+        self._root = DATA_MODEL_ROOT
 
     def _validation_path(
         self,

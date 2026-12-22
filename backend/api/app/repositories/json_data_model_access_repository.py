@@ -1,16 +1,29 @@
-"""
-File: json_data_model_access_repository.py
-Purpose: JSON-backed FORGE data model access repository.
+"""File: json_data_model_access_repository.py
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+JSON Data Model Access Repository
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Manage persisted user access and roles for FORGE data models.
+
+Responsibilities:
+-----------------
+- Grant access to data models.
+- Retrieve access records by data model and user.
+- Update access roles and revoke access.
+- Read and write the access repository.
+- Convert persisted records into access models.
 """
 
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 from uuid import uuid4
 
+from app.core.data_paths import DATA_ROOT
 from app.constants.data_model_access import DataModelAccessRole
 from app.interfaces.data_model_access import DataModelAccess
 from app.interfaces.data_model_access_repository import (
@@ -21,15 +34,12 @@ from app.repositories.file_persistence import (
     generation_file_lock,
 )
 
-
 class JsonDataModelAccessRepository(DataModelAccessRepository):
     """Persist FORGE data model access in a local JSON store."""
 
     def __init__(self) -> None:
         self._file_path = (
-            Path(__file__).resolve().parents[2]
-            / "data"
-            / "data_model_access.json"
+            DATA_ROOT / "data_model_access.json"
         )
 
         self._ensure_store()

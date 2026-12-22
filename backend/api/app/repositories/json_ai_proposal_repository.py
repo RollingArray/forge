@@ -1,6 +1,21 @@
-"""
-File: json_ai_proposal_repository.py
-Purpose: JSON-backed persistence for FORGE AI proposals.
+"""File: json_ai_proposal_repository.py
+
+JSON AI Proposal Repository
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide JSON-backed persistence for FORGE AI generation proposals.
+
+Responsibilities:
+-----------------
+- Create and persist AI proposal records.
+- Retrieve proposals by identifier.
+- Resolve proposal storage paths.
+- Convert persisted records into AI proposal models.
 """
 
 from __future__ import annotations
@@ -13,18 +28,14 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
+from app.core.data_paths import AI_PROPOSALS_ROOT
 from app.interfaces.ai_proposal import AIProposal
-
 
 class JsonAIProposalRepository:
     """Persist each AI proposal as an independent JSON record."""
 
     def __init__(self) -> None:
-        self._data_directory = (
-            Path(__file__).resolve().parents[2]
-            / "data"
-            / "ai_proposals"
-        )
+        self._data_directory = AI_PROPOSALS_ROOT
         self._lock = Lock()
         self._data_directory.mkdir(parents=True, exist_ok=True)
 

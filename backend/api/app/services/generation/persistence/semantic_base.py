@@ -20,8 +20,8 @@ Responsibilities:
 
 from __future__ import annotations
 
+from app.core.data_paths import DATA_MODEL_ROOT
 from ._semantic_support import *
-
 
 class SemanticBaseMixin:
     SCHEMA_VERSION = "2.0"
@@ -33,11 +33,7 @@ class SemanticBaseMixin:
     )
 
     def __init__(self) -> None:
-        self._root = (
-            Path(__file__).resolve().parents[2]
-            / "data"
-            / "data_model"
-        )
+        self._root = DATA_MODEL_ROOT
 
     @classmethod
     def _validate_path_component(cls, value: str, label: str) -> str:

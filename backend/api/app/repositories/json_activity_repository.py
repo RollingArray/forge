@@ -1,6 +1,22 @@
-"""
-File: json_activity_repository.py
-Purpose: Append-only JSONL persistence for FORGE activity events.
+"""File: json_activity_repository.py
+
+JSON Activity Repository
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide append-only JSONL persistence for FORGE activity events.
+
+Responsibilities:
+-----------------
+- Persist activity events in independently locked partitions.
+- Retrieve recent activity by owner and data model.
+- Maintain and rebuild activity indexes.
+- Repair incomplete event-log tails.
+- Convert between persisted records and activity models.
 """
 
 import json
@@ -11,17 +27,17 @@ from pathlib import Path
 from typing import Any, Iterator
 from uuid import uuid4
 
+from app.core.data_paths import DATA_ROOT
 from app.repositories.file_lock import file_lock_transaction
 from app.interfaces.activity import Activity
 from app.interfaces.activity_repository import ActivityRepository
-
 
 class JsonActivityRepository(ActivityRepository):
     """Persist activity events in independently locked JSONL partitions."""
 
     def __init__(self) -> None:
         self._data_directory = (
-            Path(__file__).resolve().parents[2] / "data" / "activity"
+            DATA_ROOT / "activity"
         )
         self._lock_directory = self._data_directory / ".locks"
 

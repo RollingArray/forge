@@ -15,15 +15,14 @@ Responsibilities:
 - Handle file-lock acquisition failures during execution.
 - Return the resulting generation job response."""
 
-from pathlib import Path
 
+from app.core.data_paths import DATA_MODEL_ROOT
 from app.repositories.file_lock import FileLockTimeout
 from app.models.generation_model import (
     GenerationJobResponse,
     GenerationJobStatus,
     GenerationLifecyclePhase,
 )
-
 
 class GenerationServiceExecutionMixin:
     """Own the lifecycle of a scheduled generation worker."""
@@ -56,9 +55,7 @@ class GenerationServiceExecutionMixin:
 
             try:
                 job_directory = (
-                    Path(__file__).resolve().parents[2]
-                    / "data"
-                    / "data_model"
+                    DATA_MODEL_ROOT
                     / data_model_id
                     / "generation"
                     / job_id

@@ -22,6 +22,7 @@ Responsibilities:
 from enum import StrEnum
 from pathlib import Path
 
+from app.core.data_paths import DATA_MODEL_ROOT
 from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
@@ -29,7 +30,6 @@ from app.repositories.file_persistence import (
 from app.services.generation.persistence.errors import (
     PersistenceOperationError,
 )
-
 
 class GenerationJobControlRequest(StrEnum):
     PAUSE = "PAUSE"
@@ -40,11 +40,7 @@ class GenerationJobControlStore:
     """Persist control requests independently of generation job metadata."""
 
     def __init__(self) -> None:
-        self._root = (
-            Path(__file__).resolve().parents[2]
-            / "data"
-            / "data_model"
-        )
+        self._root = DATA_MODEL_ROOT
 
     def _control_path(self, data_model_id: str, job_id: str) -> Path:
         return (

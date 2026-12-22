@@ -21,14 +21,14 @@ Responsibilities:
 
 from __future__ import annotations
 
-from .consolidation import GenerationArtifactConsolidationMixin
-
 import hashlib
 import csv
 import io
 from pathlib import Path
 from typing import Any, Sequence
 
+from .consolidation import GenerationArtifactConsolidationMixin
+from app.core.data_paths import DATA_ROOT
 from app.models.generation_persistence import (
     GenerationArtifactEvidence,
 )
@@ -42,7 +42,6 @@ from app.services.generation.persistence.errors import (
     CheckpointValidationError,
 )
 
-
 class GenerationArtifactWriter(GenerationArtifactConsolidationMixin):
     """Publish and commit generated entity chunks and consolidated outputs."""
 
@@ -51,7 +50,7 @@ class GenerationArtifactWriter(GenerationArtifactConsolidationMixin):
         checkpoint_store: GenerationCheckpointStore | None = None,
     ) -> None:
         self._data_directory = (
-            Path(__file__).resolve().parents[3] / "data"
+            DATA_ROOT
         )
         self._checkpoint_store = (
             checkpoint_store

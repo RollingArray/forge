@@ -1,11 +1,26 @@
-"""
-File: workspace_service.py
-Purpose: FORGE workspace business service.
+"""File: workspace_service.py
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Workspace Service
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide workspace-level business operations and activity aggregation.
+
+Responsibilities:
+-----------------
+- Calculate workspace metrics.
+- Retrieve available workspace templates.
+- Retrieve paginated workspace activity.
+- Retrieve activity associated with individual data models.
+- Transform activity records into workspace activity representations.
+- Build human-readable activity descriptions.
 """
 
+from app.core.data_paths import DATA_MODEL_ROOT
 from app.constants.activity import (
     ACTIVITY_PRESENTATION,
     ActivityType,
@@ -27,7 +42,6 @@ from app.repositories.json_data_model_access_repository import (
 )
 from app.services.json_user_repository import JsonUserRepository
 from app.services.activity_service import ActivityService
-
 
 class WorkspaceService:
     def __init__(
@@ -67,9 +81,8 @@ class WorkspaceService:
 
         import csv
         import json
-        from pathlib import Path
 
-        data_root = Path(__file__).resolve().parents[2] / "data" / "data_model"
+        data_root = DATA_MODEL_ROOT
         total_entities = 0
         generated_datasets = 0
         total_records = 0

@@ -15,8 +15,8 @@ Responsibilities:
 - Coordinate recovery using persisted checkpoint state.
 - Handle recovery lock timeouts and lifecycle transitions."""
 
-from pathlib import Path
 
+from app.core.data_paths import DATA_MODEL_ROOT
 from app.repositories.file_lock import FileLockTimeout
 from app.services.generation.execution.lease import generation_execution_lease
 from app.services.generation.execution.job_transition import generation_job_transition_lock
@@ -39,9 +39,7 @@ class GenerationServiceRecoveryMixin:
                 job_id = persisted_job.job_id
 
                 job_directory = (
-                    Path(__file__).resolve().parents[2]
-                    / "data"
-                    / "data_model"
+                    DATA_MODEL_ROOT
                     / data_model_id
                     / "generation"
                     / job_id

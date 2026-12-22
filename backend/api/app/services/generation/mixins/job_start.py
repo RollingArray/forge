@@ -17,11 +17,9 @@ Responsibilities:
 
 from __future__ import annotations
 
-from pathlib import Path
-
+from app.core.data_paths import DATA_MODEL_ROOT
 from app.models.generation_model import GenerationJobStatus
 from app.services.generation.mixins.start_recovery import GenerationServiceStartRecoveryMixin
-
 
 class GenerationServiceJobStartMixin:
     def start_job(
@@ -29,15 +27,12 @@ class GenerationServiceJobStartMixin:
         data_model_id: str,
         job_id: str,
         *,
-        _service_file,
         _execution_lease,
         _uuid_factory,
     ) -> GenerationJobResponse | None:
         """Prepare a generation job while holding its execution lease."""
         job_directory = (
-            Path(_service_file).resolve().parents[2]
-            / "data"
-            / "data_model"
+            DATA_MODEL_ROOT
             / data_model_id
             / "generation"
             / job_id

@@ -1,7 +1,24 @@
+"""File: json_favorite_repository.py
+
+JSON Favorite Repository
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide per-user JSON persistence for FORGE favorites.
+
+Responsibilities:
+-----------------
+- Create and retrieve user favorites.
+- Delete favorite records.
+- Resolve storage paths for individual users.
+- Read and write favorite records.
+- Convert persisted records into favorite models.
 """
-File: json_favorite_repository.py
-Purpose: Per-user JSON persistence for Favorites.
-"""
+
 
 import hashlib
 import json
@@ -9,13 +26,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+from app.core.data_paths import FAVORITES_ROOT
 from app.interfaces.favorite import Favorite, FavoriteResourceType, JOB_RESOURCE_TYPES
 from app.interfaces.favorite_repository import FavoriteRepository
 from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
 )
-
 
 class JsonFavoriteRepository(FavoriteRepository):
     """Persist each user's Favorites in a separate JSON file."""
@@ -24,9 +41,7 @@ class JsonFavoriteRepository(FavoriteRepository):
         self._root = (
             root
             if root is not None
-            else Path(__file__).resolve().parents[2]
-            / "data"
-            / "favorites"
+            else FAVORITES_ROOT
         )
         self._root.mkdir(parents=True, exist_ok=True)
 
