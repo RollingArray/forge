@@ -1,9 +1,20 @@
 """
-File: users.py
-Purpose: FORGE user directory API.
+File: __init__.py
+Title: User Directory API
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Expose user directory and search endpoints.
+
+Responsibilities:
+-----------------
+- Search users by query.
+- Return structured user search results.
+- Coordinate user directory repository access.
 """
 
 from fastapi import APIRouter, Depends, Query, status

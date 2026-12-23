@@ -1,6 +1,21 @@
 """
-File: favorites.py
-Purpose: Authenticated Favorites API for data models and executions.
+File: __init__.py
+Title: Favorites API
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Expose authenticated favorites management endpoints.
+
+Responsibilities:
+-----------------
+- Create and remove favorite resources.
+- Retrieve authenticated user favorites.
+- Validate visibility of favorited resources.
+- Coordinate data model and generation repositories.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -15,7 +30,7 @@ from app.models.favorite_model import (
 from app.repositories.json_data_model_repository import JsonDataModelRepository
 from app.repositories.json_favorite_repository import JsonFavoriteRepository
 from app.services.data_model.data_model_access_service import DataModelAccessService
-from app.api.generation import generation_service
+from app.api.generation.dependencies import generation_service
 
 
 router = APIRouter(prefix="/favorites", tags=["Favorites"])

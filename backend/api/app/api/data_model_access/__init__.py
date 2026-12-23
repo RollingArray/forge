@@ -1,9 +1,21 @@
 """
-File: data_model_access.py
-Purpose: Data model collaboration and access API endpoints for FORGE.
+File: __init__.py
+Title: Data Model Access API
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Expose data model collaboration and access management endpoints.
+
+Responsibilities:
+-----------------
+- Grant and update data model access.
+- Retrieve data model access information.
+- Enforce access roles and permissions.
+- Coordinate user and data model repositories.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status

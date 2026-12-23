@@ -1,5 +1,20 @@
 """
-FORGE Advanced Pattern Generation preview API.
+File: __init__.py
+Title: Pattern Preview API
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Expose advanced pattern generation preview endpoints.
+
+Responsibilities:
+-----------------
+- Accept and validate pattern preview requests.
+- Generate reproducible sample values.
+- Report pattern syntax and validation errors.
 """
 
 import hashlib
@@ -38,7 +53,7 @@ def preview_pattern(
 
     if not pattern.strip():
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Pattern must contain at least one non-whitespace character.",
         )
 
@@ -58,7 +73,7 @@ def preview_pattern(
             )
         except PatternSyntaxError as exc:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=str(exc),
             ) from exc
 

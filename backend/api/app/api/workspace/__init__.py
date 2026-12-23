@@ -1,3 +1,23 @@
+"""
+File: __init__.py
+Title: Workspace API
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Expose workspace metrics, activity, and template endpoints.
+
+Responsibilities:
+-----------------
+- Retrieve workspace metrics.
+- Retrieve workspace activity information.
+- Provide workspace templates.
+- Coordinate workspace service operations.
+"""
+
 from fastapi import APIRouter, Depends, Query, status
 
 from app.core.authentication_dependency import get_authenticated_user

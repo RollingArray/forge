@@ -1,9 +1,21 @@
 """
-File: data_models.py
-Purpose: Data model API endpoints for FORGE.
+File: __init__.py
+Title: Data Model API
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Expose data model lifecycle and execution context endpoints.
+
+Responsibilities:
+-----------------
+- Create and update data models.
+- Retrieve data model details and listings.
+- Coordinate data model access and workspace services.
+- Provide generation execution context.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -26,7 +38,7 @@ from app.models.execution_context_model import (
     ExecutionContextResponse,
 )
 from app.models.generation_model import GenerationJobStatus
-from app.api.generation import generation_service
+from app.api.generation.dependencies import generation_service
 
 
 

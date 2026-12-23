@@ -1,6 +1,21 @@
 """
-File: auth.py
-Purpose: Authentication API endpoints for FORGE.
+File: __init__.py
+Title: Authentication API
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Expose authentication and magic-link API endpoints.
+
+Responsibilities:
+-----------------
+- Handle magic-link authentication requests.
+- Verify authentication tokens and establish sessions.
+- Resolve authenticated user identity.
+- Enforce authentication-related domain restrictions.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
