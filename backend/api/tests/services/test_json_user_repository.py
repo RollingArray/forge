@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-import app.services.json_user_repository as user_repository_module
-from app.services.json_user_repository import JsonUserRepository
+import app.repositories.json_user_repository as user_repository_module
+from app.repositories.json_user_repository import JsonUserRepository
 
 
 def _repository_for_path(path):

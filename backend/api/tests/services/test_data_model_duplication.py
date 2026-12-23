@@ -7,7 +7,7 @@ import pytest
 
 from app.constants.activity import ActivityType
 from app.interfaces.data_model import DataModel
-from app.services.data_model_service import DataModelService
+from app.services.data_model.data_model_service import DataModelService
 
 
 OWNER_ID = "owner-1"
