@@ -5,6 +5,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api import ai as ai_api
+from app.api.ai import dependencies as ai_dependencies
 from app.api import specification as specification_api
 from app.interfaces.ai_provider import AIWholeSpecificationProposal
 from app.interfaces.auth_user import AuthUser
@@ -34,12 +35,12 @@ def test_proposal_keeps_propose_status_when_validation_fails(monkeypatch):
     )
 
     monkeypatch.setattr(
-        ai_api,
+        ai_dependencies,
         "_ai_service",
         SimpleNamespace(propose_whole_specification=lambda **kwargs: proposal),
     )
     monkeypatch.setattr(
-        ai_api,
+        ai_dependencies,
         "_specification_validation_service",
         SimpleNamespace(
             validate=lambda specification: {

@@ -5,6 +5,7 @@ import pytest
 from fastapi import BackgroundTasks, HTTPException
 
 from app.api import generation as generation_api
+from app.api.generation import dependencies as generation_dependencies
 from app.api import specification as specification_api
 from app.constants.activity import ActivityType
 from app.interfaces.auth_user import AuthUser
@@ -115,12 +116,12 @@ def test_create_generation_job_returns_422_for_invalid_specification(
     monkeypatch,
 ):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: True),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(
             create_job=lambda **kwargs: (_ for _ in ()).throw(
@@ -150,12 +151,12 @@ def test_start_generation_job_returns_422_for_invalid_specification(
     )
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: True),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         generation_service,
     )
@@ -194,12 +195,12 @@ def test_start_generation_job_records_start_and_resume_activity(
     recorded_activities = []
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: True),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(
             get_job=lambda **kwargs: previous_job,
@@ -207,7 +208,7 @@ def test_start_generation_job_records_start_and_resume_activity(
         ),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_repository",
         SimpleNamespace(
             get_by_id_any=lambda data_model_id: SimpleNamespace(
@@ -217,7 +218,7 @@ def test_start_generation_job_records_start_and_resume_activity(
         ),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "activity_service",
         SimpleNamespace(
             record=lambda **kwargs: recorded_activities.append(kwargs)
@@ -328,12 +329,12 @@ def test_start_generation_job_returns_409_when_execution_lease_is_busy(
         )
 
         monkeypatch.setattr(
-            generation_api,
+            generation_dependencies,
             "data_model_access_service",
             SimpleNamespace(can_generate=lambda **kwargs: True),
         )
         monkeypatch.setattr(
-            generation_api,
+            generation_dependencies,
             "generation_service",
             generation_service,
         )
@@ -509,12 +510,12 @@ def test_generation_readiness_returns_422_for_invalid_specification(
     monkeypatch,
 ):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: True),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(
             get_readiness=lambda **kwargs: (_ for _ in ()).throw(
@@ -560,12 +561,12 @@ def test_generation_control_routes_accept_running_job(
     )
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: True),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         service,
     )
@@ -601,12 +602,12 @@ def test_generation_control_routes_return_404_for_missing_job(
         raise ValueError("Generation job not found.")
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: True),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(**{service_method: request_control}),
     )
@@ -645,12 +646,12 @@ def test_generation_control_routes_return_409_for_invalid_transition(
         raise ValueError(detail)
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: True),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(**{service_method: request_control}),
     )
@@ -687,12 +688,12 @@ def test_generation_control_routes_hide_inaccessible_data_models(
         raise AssertionError("Service must not be called.")
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: False),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(
             pause_job=unexpected_call,
