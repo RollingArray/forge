@@ -20,7 +20,11 @@ import traceback
 from datetime import datetime, timezone
 from math import ceil
 
-from app.models.generation_log_model import GenerationLogEntry
+from app.models.generation_log_model import (
+    GenerationLogEntry,
+    GenerationLogStage,
+    GenerationLogStatus,
+)
 from app.models.generation_model import (
     GenerationEntityStatus,
     GenerationJobStatus,
@@ -212,16 +216,16 @@ def handle_generation_execution_failure(
         entry=GenerationLogEntry(
             sequence=0,
             stage=(
-                "CHUNK_COMMITTED"
+                GenerationLogStage.CHUNK_COMMITTED
                 if is_partial
-                else "COMPLETED"
+                else GenerationLogStage.COMPLETED
                 if is_completed
-                else "FAILED"
+                else GenerationLogStage.FAILED
             ),
             status=(
-                "COMPLETED"
+                GenerationLogStatus.COMPLETED
                 if is_partial or is_completed
-                else "FAILED"
+                else GenerationLogStatus.FAILED
             ),
             generated_rows=usable_rows,
             error_type=type(exc).__name__,

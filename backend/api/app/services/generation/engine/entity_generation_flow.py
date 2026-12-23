@@ -15,11 +15,17 @@ Responsibilities:
 - Forward chunk lifecycle, progress and field activity callbacks."""
 
 from __future__ import annotations
-from typing import Any, Callable
-from app.services.generation.engine.context import GenerationContext
-from app.services.generation.engine.entity_relationship_preparation import prepare_relationship_assignments
 
-def generate_entity(generator, *, entity: dict[str, Any], foreign_keys: list[dict[str, Any]], context: GenerationContext, mandatory_relationships: list[dict[str, Any]] | None=None, one_to_one_relationships: list[dict[str, Any]] | None=None, chunk_size: int=50, start_chunk: int=1, chunk_numbers: list[int] | tuple[int, ...] | None=None, on_chunk_start: Callable[[str, int, int, int], None] | None=None, on_chunk_completed: Callable[[str, int, int, int, list[dict[str, Any]]], None] | None=None, on_chunk_progress: Callable[[str, int, int, int], None] | None=None, on_field_activity: Callable[[str, int, str, str], None] | None=None, error_type) -> int:
+from typing import Any, Callable
+
+from app.models.generation_log_model import GenerationLogStatus
+from app.services.generation.engine.context import GenerationContext
+from app.services.generation.engine.entity_relationship_preparation import (
+    prepare_relationship_assignments,
+)
+
+
+def generate_entity(generator, *, entity: dict[str, Any], foreign_keys: list[dict[str, Any]], context: GenerationContext, mandatory_relationships: list[dict[str, Any]] | None=None, one_to_one_relationships: list[dict[str, Any]] | None=None, chunk_size: int=50, start_chunk: int=1, chunk_numbers: list[int] | tuple[int, ...] | None=None, on_chunk_start: Callable[[str, int, int, int], None] | None=None, on_chunk_completed: Callable[[str, int, int, int, list[dict[str, Any]]], None] | None=None, on_chunk_progress: Callable[[str, int, int, int], None] | None=None, on_field_activity: Callable[[str, int, str, GenerationLogStatus], None] | None=None, error_type) -> int:
     """Generate the configured population in bounded execution chunks."""
     entity_name = entity['name']
     population = entity.get('population') or {}
@@ -79,7 +85,7 @@ def generate_entity(generator, *, entity: dict[str, Any], foreign_keys: list[dic
         chunk_rows: list[dict[str, Any]] = []
         if on_field_activity is not None:
             for field in fields:
-                on_field_activity(entity_name, chunk_number, field['name'], 'STARTED')
+                on_field_activity(entity_name, chunk_number, field['name'], GenerationLogStatus.STARTED)
         for local_index, row_index in enumerate(range(chunk_start, chunk_end)):
             row = generator._row_generator.generate_row(entity_name=entity_name, fields=fields, foreign_keys=foreign_keys, context=context, row_number=row_index + 1, chunk_number=chunk_number, initial_values=identity_rows[local_index])
             chunk_rows.append(row)
@@ -87,7 +93,7 @@ def generate_entity(generator, *, entity: dict[str, Any], foreign_keys: list[dic
                 on_chunk_progress(entity_name, chunk_number, len(chunk_rows), chunk_end - chunk_start)
         if on_field_activity is not None:
             for field in fields:
-                on_field_activity(entity_name, chunk_number, field['name'], 'COMPLETED')
+                on_field_activity(entity_name, chunk_number, field['name'], GenerationLogStatus.COMPLETED)
         generated_rows += len(chunk_rows)
         context.add_rows(entity_name=entity_name, rows=chunk_rows, identity_fields=identity_fields, row_start=chunk_start)
         if on_chunk_completed is not None:

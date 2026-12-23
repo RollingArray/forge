@@ -15,14 +15,23 @@ Responsibilities:
 - Track semantic call progress during generation.
 - Raise executor errors when UNIQUE semantic generation fails."""
 from __future__ import annotations
+
 from time import perf_counter
-from app.models.generation_log_model import GenerationLogEntry
+
+from app.models.generation_log_model import (
+    GenerationLogEntry,
+    GenerationLogStage,
+    GenerationLogStatus,
+)
 from app.services.ai.service import AIService
 from app.services.generation.events.event_broker import GenerationEventBroker
+from app.services.generation.execution.executor_errors import GenerationExecutionError
+from app.services.generation.execution.executor_unique_progress import (
+    ExecutorUniqueSemanticProgress,
+)
 from app.services.generation.persistence.log_store import GenerationLogStore
 from app.services.generation.persistence.semantic_store import GenerationSemanticStore
-from app.services.generation.execution.executor_errors import GenerationExecutionError
-from app.services.generation.execution.executor_unique_progress import ExecutorUniqueSemanticProgress
+
 
 class ExecutorUniqueSemanticGeneration:
     """Generate and persist missing UNIQUE semantic assignments."""
@@ -41,7 +50,7 @@ class ExecutorUniqueSemanticGeneration:
             missing_count = len(missing_row_indices)
             semantic_call_number = 0
             semantic_progress = ExecutorUniqueSemanticProgress(event_broker=self._event_broker, chunk_semantic_calls=chunk_semantic_calls, entity_name=entity_name, field_name=field_name, chunk_number=chunk_number, data_model_id=data_model_id, job_id=job_id)
-            semantic_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage='SEMANTIC_GENERATION', status='STARTED', field_name=field_name, chunk_number=chunk_number, requested_count=missing_count))
+            semantic_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage=GenerationLogStage.SEMANTIC_GENERATION, status=GenerationLogStatus.STARTED, field_name=field_name, chunk_number=chunk_number, requested_count=missing_count))
             if self._event_broker is not None:
                 self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type='GENERATION_ACTIVITY', data=semantic_activity.model_dump(mode='json', exclude_none=True))
             semantic_started_at = perf_counter()
@@ -59,7 +68,7 @@ class ExecutorUniqueSemanticGeneration:
             new_assignments = dict(zip(missing_row_indices, semantic_batch, strict=True))
             self._semantic_store.commit_unique_values(data_model_id=data_model_id, job_id=job_id, entity_name=entity_name, field_name=field_name, values_by_row=new_assignments)
             values_by_row.update(new_assignments)
-            semantic_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage='SEMANTIC_GENERATION', status='COMPLETED', field_name=field_name, chunk_number=chunk_number, requested_count=missing_count, elapsed_seconds=semantic_elapsed_seconds))
+            semantic_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage=GenerationLogStage.SEMANTIC_GENERATION, status=GenerationLogStatus.COMPLETED, field_name=field_name, chunk_number=chunk_number, requested_count=missing_count, elapsed_seconds=semantic_elapsed_seconds))
             if self._event_broker is not None:
                 self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type='GENERATION_ACTIVITY', data=semantic_activity.model_dump(mode='json', exclude_none=True))
         return values_by_row

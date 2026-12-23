@@ -17,8 +17,12 @@ Responsibilities:
 
 from datetime import datetime, timezone
 
+from app.models.generation_log_model import (
+    GenerationLogEntry,
+    GenerationLogStage,
+    GenerationLogStatus,
+)
 from app.models.generation_model import GenerationJobStatus
-from app.models.generation_log_model import GenerationLogEntry
 
 
 class GenerationServiceExecutionFinalizationMixin:
@@ -80,11 +84,15 @@ class GenerationServiceExecutionFinalizationMixin:
             job.status == GenerationJobStatus.COMPLETED
         )
         terminal_stage = (
-            "COMPLETED"
+            GenerationLogStage.COMPLETED
             if is_successful_completion
-            else "FAILED"
+            else GenerationLogStage.FAILED
         )
-        terminal_status = terminal_stage
+        terminal_status = (
+            GenerationLogStatus.COMPLETED
+            if is_successful_completion
+            else GenerationLogStatus.FAILED
+        )
 
         self._generation_log_store.append(
             data_model_id=job.data_model_id,

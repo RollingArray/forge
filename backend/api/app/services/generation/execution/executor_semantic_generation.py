@@ -19,12 +19,16 @@ from __future__ import annotations
 
 from time import perf_counter
 
-from app.models.generation_log_model import GenerationLogEntry
+from app.models.generation_log_model import (
+    GenerationLogEntry,
+    GenerationLogStage,
+    GenerationLogStatus,
+)
 from app.services.ai.service import AIService
 from app.services.generation.events.event_broker import GenerationEventBroker
+from app.services.generation.execution.executor_errors import GenerationExecutionError
 from app.services.generation.persistence.log_store import GenerationLogStore
 from app.services.generation.persistence.semantic_store import GenerationSemanticStore
-from app.services.generation.execution.executor_errors import GenerationExecutionError
 
 
 class ExecutorSemanticGeneration:
@@ -68,7 +72,7 @@ class ExecutorSemanticGeneration:
             attempt_number = int(progress['attempt_number'])
             self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type='SEMANTIC_CALL_PROGRESS', data={'entity_name': entity_name, 'field_name': field['name'], 'status': progress['status'], 'attempt_number': attempt_number, 'call_number': attempt_number, 'max_attempts': progress['max_attempts'], 'requested_count': progress['requested_count'], 'returned_count': progress.get('returned_count'), 'new_unique_count': progress.get('new_unique_count'), 'duplicate_count': progress.get('duplicate_count'), 'total_count': progress['total_count'], 'total_unique_count': progress['total_unique_count'], 'elapsed_seconds': progress.get('elapsed_seconds'), 'refill': progress['refill']})
 
-        semantic_started_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage='SEMANTIC_GENERATION', status='STARTED', field_name=field['name'], requested_count=effective_vocabulary_size))
+        semantic_started_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage=GenerationLogStage.SEMANTIC_GENERATION, status=GenerationLogStatus.STARTED, field_name=field['name'], requested_count=effective_vocabulary_size))
 
         if self._event_broker is not None:
             self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type='GENERATION_ACTIVITY', data=semantic_started_activity.model_dump(mode='json', exclude_none=True))
@@ -82,14 +86,14 @@ class ExecutorSemanticGeneration:
             self._semantic_store.save_vocabulary(data_model_id=data_model_id, job_id=job_id, entity_name=entity_name, field_name=field['name'], values=semantic_values)
         except Exception as exc:
             semantic_elapsed_seconds = perf_counter() - semantic_started_at
-            semantic_failed_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage='SEMANTIC_GENERATION', status='FAILED', field_name=field['name'], requested_count=effective_vocabulary_size, elapsed_seconds=semantic_elapsed_seconds, error_type=type(exc).__name__, error_message=str(exc)))
+            semantic_failed_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage=GenerationLogStage.SEMANTIC_GENERATION, status=GenerationLogStatus.FAILED, field_name=field['name'], requested_count=effective_vocabulary_size, elapsed_seconds=semantic_elapsed_seconds, error_type=type(exc).__name__, error_message=str(exc)))
             if self._event_broker is not None:
                 self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type='GENERATION_ACTIVITY', data=semantic_failed_activity.model_dump(mode='json', exclude_none=True))
             raise
 
         semantic_elapsed_seconds = perf_counter() - semantic_started_at
 
-        semantic_completed_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage='SEMANTIC_GENERATION', status='COMPLETED', field_name=field['name'], requested_count=effective_vocabulary_size, elapsed_seconds=semantic_elapsed_seconds))
+        semantic_completed_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage=GenerationLogStage.SEMANTIC_GENERATION, status=GenerationLogStatus.COMPLETED, field_name=field['name'], requested_count=effective_vocabulary_size, elapsed_seconds=semantic_elapsed_seconds))
 
         if self._event_broker is not None:
             self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type='GENERATION_ACTIVITY', data=semantic_completed_activity.model_dump(mode='json', exclude_none=True))

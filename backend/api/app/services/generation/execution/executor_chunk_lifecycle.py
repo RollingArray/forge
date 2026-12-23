@@ -16,10 +16,17 @@ Responsibilities:
 - Maintain lifecycle state for the active entity execution."""
 
 from __future__ import annotations
+
 from time import perf_counter
 from typing import Any
-from app.models.generation_log_model import GenerationLogEntry
+
+from app.models.generation_log_model import (
+    GenerationLogEntry,
+    GenerationLogStage,
+    GenerationLogStatus,
+)
 from app.services.generation.execution.run import GenerationChunkRun
+
 
 def _incremental_rss_bytes(baseline_bytes: int, observed_bytes: int) -> int:
     return max(0, observed_bytes - baseline_bytes)
@@ -55,13 +62,13 @@ class ExecutorChunkLifecycle:
         self.chunk_peak_memory_bytes[chunk_number] = current_rss_bytes
         self.entity_peak_memory_bytes = max(self.entity_peak_memory_bytes, _incremental_rss_bytes(self._entity_start_memory_bytes, current_rss_bytes))
         self.chunk_semantic_calls[chunk_number] = []
-        activity = self._executor._generation_log_store.append(data_model_id=self._data_model_id, job_id=self._job_id, entry=GenerationLogEntry(sequence=0, entity_name=self._entity_name, stage='CHUNK_GENERATION', status='STARTED', chunk_number=chunk_number), persist=False)
+        activity = self._executor._generation_log_store.append(data_model_id=self._data_model_id, job_id=self._job_id, entry=GenerationLogEntry(sequence=0, entity_name=self._entity_name, stage=GenerationLogStage.CHUNK_GENERATION, status=GenerationLogStatus.STARTED, chunk_number=chunk_number), persist=False)
         if self._executor._event_broker is not None:
             self._executor._event_broker.publish(data_model_id=self._data_model_id, job_id=self._job_id, event_type='GENERATION_ACTIVITY', data=activity.model_dump(mode='json', exclude_none=True))
         self._executor._unique_semantics.prepare(entity=self._entity, target_rows=self._target_rows, data_model_id=self._data_model_id, job_id=self._job_id, entity_name=self._entity_name, chunk_number=chunk_number, chunk_start=chunk_start, chunk_end=chunk_end, context=self._context, chunk_semantic_calls=self.chunk_semantic_calls, before_semantic_call=self._before_semantic_call)
 
-    def handle_field_activity(self, completed_entity_name: str, chunk_number: int, field_name: str, status: str) -> None:
-        activity = self._executor._generation_log_store.append(data_model_id=self._data_model_id, job_id=self._job_id, entry=GenerationLogEntry(sequence=0, entity_name=completed_entity_name, stage='FIELD_GENERATION', status=status, field_name=field_name, chunk_number=chunk_number), persist=False)
+    def handle_field_activity(self, completed_entity_name: str, chunk_number: int, field_name: str, status: GenerationLogStatus) -> None:
+        activity = self._executor._generation_log_store.append(data_model_id=self._data_model_id, job_id=self._job_id, entry=GenerationLogEntry(sequence=0, entity_name=completed_entity_name, stage=GenerationLogStage.FIELD_GENERATION, status=status, field_name=field_name, chunk_number=chunk_number), persist=False)
         if self._executor._event_broker is not None:
             self._executor._event_broker.publish(data_model_id=self._data_model_id, job_id=self._job_id, event_type='GENERATION_ACTIVITY', data=activity.model_dump(mode='json', exclude_none=True))
 

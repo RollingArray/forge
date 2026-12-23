@@ -15,21 +15,36 @@ Responsibilities:
 - Select deterministic Cartesian positions for generated identities.
 - Validate locally generated identity values and uniqueness."""
 from __future__ import annotations
-from app.services.generation.engine.entity_generation_flow import generate_entity
-from app.services.generation.engine.entity_identity_values import local_identity_values, validate_identity_uniqueness
-from app.services.generation.engine.entity_identity_allocation import allocate_fk_identity
-from app.services.generation.engine.entity_cartesian_selection import (
-    permutation_multiplier as calculate_permutation_multiplier,
-    select_cartesian_indexes,
-)
-from app.services.generation.engine.entity_mandatory_cartesian import select_mandatory_cartesian_indexes
-from bisect import bisect_right
+
 import random
+from bisect import bisect_right
 from itertools import product
 from typing import Any, Callable
+
+from app.models.generation_log_model import GenerationLogStatus
 from app.services.generation.engine.context import GenerationContext
+from app.services.generation.engine.entity_cartesian_selection import (
+    permutation_multiplier as calculate_permutation_multiplier,
+)
+from app.services.generation.engine.entity_cartesian_selection import (
+    select_cartesian_indexes,
+)
+from app.services.generation.engine.entity_generation_flow import generate_entity
+from app.services.generation.engine.entity_identity_allocation import (
+    allocate_fk_identity,
+)
+from app.services.generation.engine.entity_identity_values import (
+    local_identity_values,
+    validate_identity_uniqueness,
+)
+from app.services.generation.engine.entity_mandatory_cartesian import (
+    select_mandatory_cartesian_indexes,
+)
+from app.services.generation.engine.entity_mandatory_components import (
+    resolve_mandatory_components,
+)
 from app.services.generation.engine.row_generator import RowGenerator
-from app.services.generation.engine.entity_mandatory_components import resolve_mandatory_components
+
 
 class EntityGenerationError(ValueError):
     """Raised when an entity cannot be generated."""
@@ -42,7 +57,7 @@ class EntityGenerator:
         self._random = random.Random(seed)
         self._row_generator = RowGenerator(seed=seed)
 
-    def generate(self, *, entity: dict[str, Any], foreign_keys: list[dict[str, Any]], context: GenerationContext, mandatory_relationships: list[dict[str, Any]] | None=None, one_to_one_relationships: list[dict[str, Any]] | None=None, chunk_size: int=50, start_chunk: int=1, chunk_numbers: list[int] | tuple[int, ...] | None=None, on_chunk_start: Callable[[str, int, int, int], None] | None=None, on_chunk_completed: Callable[[str, int, int, int, list[dict[str, Any]]], None] | None=None, on_chunk_progress: Callable[[str, int, int, int], None] | None=None, on_field_activity: Callable[[str, int, str, str], None] | None=None) -> int:
+    def generate(self, *, entity: dict[str, Any], foreign_keys: list[dict[str, Any]], context: GenerationContext, mandatory_relationships: list[dict[str, Any]] | None=None, one_to_one_relationships: list[dict[str, Any]] | None=None, chunk_size: int=50, start_chunk: int=1, chunk_numbers: list[int] | tuple[int, ...] | None=None, on_chunk_start: Callable[[str, int, int, int], None] | None=None, on_chunk_completed: Callable[[str, int, int, int, list[dict[str, Any]]], None] | None=None, on_chunk_progress: Callable[[str, int, int, int], None] | None=None, on_field_activity: Callable[[str, int, str, GenerationLogStatus], None] | None=None) -> int:
         return generate_entity(generator=self, error_type=EntityGenerationError, entity=entity, foreign_keys=foreign_keys, context=context, mandatory_relationships=mandatory_relationships, one_to_one_relationships=one_to_one_relationships, chunk_size=chunk_size, start_chunk=start_chunk, chunk_numbers=chunk_numbers, on_chunk_start=on_chunk_start, on_chunk_completed=on_chunk_completed, on_chunk_progress=on_chunk_progress, on_field_activity=on_field_activity)
 
     @staticmethod

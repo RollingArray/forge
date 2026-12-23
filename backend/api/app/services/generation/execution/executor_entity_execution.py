@@ -23,15 +23,23 @@ from typing import Any
 
 import psutil
 
+from app.models.generation_log_model import (
+    GenerationLogEntry,
+    GenerationLogStage,
+    GenerationLogStatus,
+)
 from app.models.generation_model import GenerationSemanticCallProgress
-from app.models.generation_log_model import GenerationLogEntry
 from app.services.generation.engine.context import GenerationContext
-from app.services.generation.execution.run import GenerationEntityRun
 from app.services.generation.engine.entity_generator import EntityGenerator
-from app.services.generation.planning.planner import GenerationPlan
+from app.services.generation.execution.executor_chunk_lifecycle import (
+    ExecutorChunkLifecycle,
+)
 from app.services.generation.execution.executor_errors import GenerationExecutionError
-from app.services.generation.execution.executor_chunk_lifecycle import ExecutorChunkLifecycle
-from app.services.generation.execution.executor_relationship_mapping import build_entity_relationships
+from app.services.generation.execution.executor_relationship_mapping import (
+    build_entity_relationships,
+)
+from app.services.generation.execution.run import GenerationEntityRun
+from app.services.generation.planning.planner import GenerationPlan
 
 
 class GenerationExecutorEntityExecutionMixin:
@@ -94,8 +102,8 @@ class GenerationExecutorEntityExecutionMixin:
             entry=GenerationLogEntry(
                 sequence=0,
                 entity_name=entity_name,
-                stage="ENTITY_GENERATION",
-                status="STARTED",
+                stage=GenerationLogStage.ENTITY_GENERATION,
+                status=GenerationLogStatus.STARTED,
             ),
         )
         if self._event_broker is not None:
@@ -245,8 +253,8 @@ class GenerationExecutorEntityExecutionMixin:
             entry=GenerationLogEntry(
                 sequence=0,
                 entity_name=entity_name,
-                stage="ENTITY_GENERATION",
-                status="COMPLETED",
+                stage=GenerationLogStage.ENTITY_GENERATION,
+                status=GenerationLogStatus.COMPLETED,
                 generated_rows=durable_generated_rows,
                 elapsed_seconds=entity_elapsed_seconds,
                 throughput_rows_per_second=(
