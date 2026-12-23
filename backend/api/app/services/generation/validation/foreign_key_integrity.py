@@ -73,7 +73,7 @@ def validate_foreign_key_integrity(
             )
 
             if (
-                resolution.status != "MAPPED"
+                not resolution.is_mapped
                 or resolution.foreign_key is None
                 or resolution.direction is None
             ):

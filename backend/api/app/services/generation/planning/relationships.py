@@ -20,14 +20,23 @@ Responsibilities:
 
 
 from __future__ import annotations
-from .configuration import _validate_entity_reference
+
 import math
-from dataclasses import dataclass
 from decimal import Decimal
-from app.services.shared.validation.field_generation import validate_field_generation
-from app.services.shared.dependency.ordering import DependencyCycleError, resolve_dependency_order
-from app.services.shared.relationships.endpoint import ForeignKeyMapping, normalize_foreign_key_mappings, parse_relationship_endpoint, resolve_relationship_mapping
-from .models import GenerationPlanningError, ForeignKeyDependency, RelationshipDependency, RelationshipGroup, ConstraintDefinition, GenerationEntityPlan, GenerationPlan
+
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
+from app.services.shared.relationships.endpoint import (
+    ForeignKeyMapping,
+    resolve_relationship_mapping,
+)
+
+from .configuration import _validate_entity_reference
+from .models import (
+    ConstraintDefinition,
+    GenerationPlanningError,
+    RelationshipDependency,
+    RelationshipGroup,
+)
 
 
 def _build_relationship_groups(
@@ -59,7 +68,7 @@ def _build_relationship_groups(
         )
 
         mapping = resolution.foreign_key
-        mapped = resolution.status == "MAPPED" and mapping is not None
+        mapped = resolution.status == RelationshipResolutionStatus.MAPPED and mapping is not None
 
         if mapped:
             assert mapping is not None

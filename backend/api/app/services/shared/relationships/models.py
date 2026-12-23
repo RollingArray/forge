@@ -19,6 +19,7 @@ Responsibilities:
 
 from dataclasses import dataclass
 
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 
 
 @dataclass(frozen=True)
@@ -50,7 +51,7 @@ class ForeignKeyMapping:
 class RelationshipResolution:
     """Result of resolving one relationship against declared foreign keys."""
 
-    status: str
+    status: RelationshipResolutionStatus
     source: RelationshipEndpoint | None
     target: RelationshipEndpoint | None
     relationship_type: str
@@ -65,4 +66,4 @@ class RelationshipResolution:
 
     @property
     def is_mapped(self) -> bool:
-        return self.status == "MAPPED"
+        return self.status == RelationshipResolutionStatus.MAPPED

@@ -18,6 +18,7 @@ Responsibilities:
 - Preserve compatibility with existing service consumers.
 """
 
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.shared.relationships.models import (
     ForeignKeyMapping,
     RelationshipEndpoint,
@@ -32,10 +33,11 @@ from app.services.shared.relationships.resolution import (
 )
 
 __all__ = [
-    "RelationshipEndpoint",
     "ForeignKeyMapping",
+    "RelationshipEndpoint",
     "RelationshipResolution",
-    "parse_relationship_endpoint",
+    "RelationshipResolutionStatus",
     "normalize_foreign_key_mappings",
+    "parse_relationship_endpoint",
     "resolve_relationship_mapping",
 ]

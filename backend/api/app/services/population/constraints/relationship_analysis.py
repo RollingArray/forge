@@ -21,14 +21,15 @@ from __future__ import annotations
 
 from typing import Any
 
-from .models import (
-    ConstraintAnalysis,
-    RelationshipAnalysis,
-)
-
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.shared.relationships.endpoint import (
     ForeignKeyMapping,
     resolve_relationship_mapping,
+)
+
+from .models import (
+    ConstraintAnalysis,
+    RelationshipAnalysis,
 )
 
 
@@ -126,7 +127,7 @@ def analyze_relationships(
                 reason=reason,
             ))
 
-        if resolution.status == "INVALID":
+        if resolution.status == RelationshipResolutionStatus.INVALID:
             reason = resolution.reason or "Invalid relationship declaration."
             add_relationship("INVALID", reason)
             _diagnostic(
@@ -138,7 +139,7 @@ def analyze_relationships(
             )
             continue
 
-        if resolution.status == "UNSUPPORTED":
+        if resolution.status == RelationshipResolutionStatus.UNSUPPORTED:
             reason = resolution.reason or "Unsupported relationship declaration."
             add_relationship("UNSUPPORTED", reason)
 
@@ -211,7 +212,7 @@ def analyze_relationships(
             )
             continue
 
-        if resolution.status != "MAPPED":
+        if resolution.status != RelationshipResolutionStatus.MAPPED:
             reason = resolution.reason or "Relationship FK mapping is unresolved."
             add_relationship("UNMAPPED", reason)
             _diagnostic(

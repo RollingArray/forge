@@ -21,6 +21,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from app.models.generation_validation_status_model import GenerationValidationStatus
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.generation.validation.relationship_cardinality import (
     evaluate_relationship_cardinality,
 )
@@ -81,17 +82,17 @@ def evaluate_relationship(
             f"{canonical_foreign_key_error}"
         )
 
-    elif resolution.status == "INVALID":
+    elif resolution.status == RelationshipResolutionStatus.INVALID:
         status = GenerationValidationStatus.FAILED
         details["reason"] = resolution.reason
 
-    elif resolution.status == "UNSUPPORTED":
+    elif resolution.status == RelationshipResolutionStatus.UNSUPPORTED:
         details["reason"] = resolution.reason
 
-    elif resolution.status == "UNMAPPED":
+    elif resolution.status == RelationshipResolutionStatus.UNMAPPED:
         details["reason"] = resolution.reason
 
-    elif resolution.status == "MAPPED":
+    elif resolution.status == RelationshipResolutionStatus.MAPPED:
         source = resolution.source
         target = resolution.target
         foreign_key = resolution.foreign_key

@@ -20,19 +20,20 @@ import asyncio
 from datetime import datetime, timezone
 
 import pytest
-from fastapi import HTTPException
-
 from app.api import generation as generation_api
 from app.api.generation import dependencies as generation_dependencies
 from app.interfaces.auth_user import AuthUser
-from app.models.generation_analysis_model import GenerationAnalysisStatusRecord
+from app.models.generation_analysis_model import (
+    GenerationAnalysisStatus,
+    GenerationAnalysisStatusRecord,
+)
 from app.services.generation.analysis.event_broker import (
     GenerationAnalysisEventBroker,
 )
 from app.services.generation.analysis.status_store import (
     GenerationAnalysisStatusStore,
 )
-
+from fastapi import HTTPException
 
 USER = AuthUser(
     user_id="test-user",
@@ -137,7 +138,7 @@ def test_analysis_events_stream_live_status_and_close_on_completion(monkeypatch)
         assert "event: ANALYSIS_SNAPSHOT" in snapshot
 
         completed = record.model_copy(
-            update={"status": "COMPLETED", "completed_at": datetime.now(timezone.utc)}
+            update={"status": GenerationAnalysisStatus.COMPLETED, "completed_at": datetime.now(timezone.utc)}
         )
 
         # The broker publishes the complete persisted status snapshot.

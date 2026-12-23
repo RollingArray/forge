@@ -20,13 +20,13 @@ Responsibilities:
 
 from typing import Any
 
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.shared.relationships.models import (
     ForeignKeyMapping,
     RelationshipEndpoint,
     RelationshipResolution,
 )
 from app.services.shared.relationships.parsing import parse_relationship_endpoint
-
 
 
 def resolve_relationship_mapping(
@@ -48,7 +48,7 @@ def resolve_relationship_mapping(
 
     if not isinstance(relationship, dict):
         return RelationshipResolution(
-            status="INVALID",
+            status=RelationshipResolutionStatus.INVALID,
             source=None,
             target=None,
             relationship_type="UNKNOWN",
@@ -81,7 +81,7 @@ def resolve_relationship_mapping(
         )
     except ValueError as exc:
         return RelationshipResolution(
-            status="INVALID",
+            status=RelationshipResolutionStatus.INVALID,
             source=source,
             target=target,
             relationship_type=relationship_type,
@@ -96,7 +96,7 @@ def resolve_relationship_mapping(
         or target_participation not in {"MANDATORY", "OPTIONAL"}
     ):
         return RelationshipResolution(
-            status="INVALID",
+            status=RelationshipResolutionStatus.INVALID,
             source=source,
             target=target,
             relationship_type=relationship_type,
@@ -108,7 +108,7 @@ def resolve_relationship_mapping(
 
     if relationship_type == "MANY_TO_MANY":
         return RelationshipResolution(
-            status="UNSUPPORTED",
+            status=RelationshipResolutionStatus.UNSUPPORTED,
             source=source,
             target=target,
             relationship_type=relationship_type,
@@ -123,7 +123,7 @@ def resolve_relationship_mapping(
 
     if relationship_type not in {"ONE_TO_ONE", "ONE_TO_MANY", "MANY_TO_ONE"}:
         return RelationshipResolution(
-            status="UNSUPPORTED",
+            status=RelationshipResolutionStatus.UNSUPPORTED,
             source=source,
             target=target,
             relationship_type=relationship_type,
@@ -203,7 +203,7 @@ def resolve_relationship_mapping(
             code = "RELATIONSHIP_FK_NOT_FOUND"
 
         return RelationshipResolution(
-            status="UNMAPPED",
+            status=RelationshipResolutionStatus.UNMAPPED,
             source=source,
             target=target,
             relationship_type=relationship_type,
@@ -222,7 +222,7 @@ def resolve_relationship_mapping(
     )
 
     return RelationshipResolution(
-        status="MAPPED",
+        status=RelationshipResolutionStatus.MAPPED,
         source=source,
         target=target,
         relationship_type=relationship_type,
