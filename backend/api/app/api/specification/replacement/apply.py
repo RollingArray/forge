@@ -94,7 +94,7 @@ async def specification_replacement_apply(
             )
             if converted["issues"]:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail={
                         "message": "The replacement CSV contains errors.",
                         "issues": converted["issues"],
@@ -109,7 +109,7 @@ async def specification_replacement_apply(
 
             if not validation.get("can_continue", False):
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail={
                         "message": (
                             "The replacement specification failed Model Validation."

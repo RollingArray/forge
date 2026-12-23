@@ -89,7 +89,7 @@ async def specification_replacement_validate(
 
             if converted["issues"]:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail={
                         "message": "The replacement CSV contains conversion errors.",
                         "issues": converted["issues"],

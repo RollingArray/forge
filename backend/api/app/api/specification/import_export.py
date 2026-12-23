@@ -172,7 +172,7 @@ async def specification_import_apply(
 
             if not merged["can_apply"]:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail={
                         "message": "The CSV import contains conflicts or validation issues.",
                         "summary": merged["summary"],

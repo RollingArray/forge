@@ -69,7 +69,7 @@ def _require_valid_specification_for_progression(
     result = specification_validation_service.validate(specification)
     if not result.get("can_continue", False):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=result,
         )
 

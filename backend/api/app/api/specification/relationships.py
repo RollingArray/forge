@@ -53,7 +53,7 @@ async def create_relationship(
         )
     except SpecificationValidationError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=exc.result,
         ) from exc
     except ValueError as exc:
@@ -99,7 +99,7 @@ async def update_relationship(
         )
     except SpecificationValidationError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=exc.result,
         ) from exc
     except ValueError as exc:
