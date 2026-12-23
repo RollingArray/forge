@@ -24,7 +24,7 @@ from app.services.generation.artifacts.reader import GenerationArtifactReader
 from app.services.generation.events.event_broker import GenerationEventBroker
 from app.services.generation.persistence.log_store import GenerationLogStore
 from app.services.generation.persistence.semantic_store import GenerationSemanticStore
-from app.services.ai_service import AIService
+from app.services.ai.service import AIService
 from app.services.generation.execution.executor_errors import GenerationExecutionError
 from app.services.generation.execution.executor_unique_generation import ExecutorUniqueSemanticGeneration
 from app.services.generation.execution.executor_unique_recovery import ExecutorUniqueSemanticRecovery

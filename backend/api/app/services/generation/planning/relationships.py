@@ -24,9 +24,9 @@ from .configuration import _validate_entity_reference
 import math
 from dataclasses import dataclass
 from decimal import Decimal
-from app.services.field_generation_validation import validate_field_generation
-from app.services.dependency_ordering import DependencyCycleError, resolve_dependency_order
-from app.services.relationship_endpoint import ForeignKeyMapping, normalize_foreign_key_mappings, parse_relationship_endpoint, resolve_relationship_mapping
+from app.services.shared.validation.field_generation import validate_field_generation
+from app.services.shared.dependency.ordering import DependencyCycleError, resolve_dependency_order
+from app.services.shared.relationships.endpoint import ForeignKeyMapping, normalize_foreign_key_mappings, parse_relationship_endpoint, resolve_relationship_mapping
 from .models import GenerationPlanningError, ForeignKeyDependency, RelationshipDependency, RelationshipGroup, ConstraintDefinition, GenerationEntityPlan, GenerationPlan
 
 

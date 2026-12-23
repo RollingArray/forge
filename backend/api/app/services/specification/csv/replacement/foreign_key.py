@@ -24,7 +24,7 @@ import json
 from typing import Any
 
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
-from app.services.relationship_endpoint import (
+from app.services.shared.relationships.endpoint import (
     normalize_foreign_key_mappings,
     resolve_relationship_mapping,
 )

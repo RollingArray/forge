@@ -20,8 +20,8 @@ Responsibilities:
 from typing import Any
 
 
-from app.services.field_generation_validation import validate_field_generation
-from app.services.relationship_endpoint import parse_relationship_endpoint
+from app.services.shared.validation.field_generation import validate_field_generation
+from app.services.shared.relationships.endpoint import parse_relationship_endpoint
 from app.services.population.constraint_analysis import (
     analyze_specification_constraints,
 )

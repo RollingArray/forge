@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from app.services.relationship_endpoint import (
+from app.services.shared.relationships.endpoint import (
     normalize_foreign_key_mappings,
     resolve_relationship_mapping,
 )

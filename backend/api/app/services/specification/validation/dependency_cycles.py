@@ -16,7 +16,7 @@ Responsibilities:
 - Report dependency cycles through the supplied finding callback.
 """
 
-from app.services.dependency_ordering import (
+from app.services.shared.dependency.ordering import (
     DependencyCycleError,
     resolve_dependency_order,
 )

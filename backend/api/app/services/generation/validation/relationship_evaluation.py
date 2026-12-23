@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from app.services.relationship_endpoint import resolve_relationship_mapping
+from app.services.shared.relationships.endpoint import resolve_relationship_mapping
 from app.services.generation.validation.relationship_rows import (
     prepare_relationship_rows,
 )

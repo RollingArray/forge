@@ -20,7 +20,7 @@ from __future__ import annotations
 from time import perf_counter
 
 from app.models.generation_log_model import GenerationLogEntry
-from app.services.ai_service import AIService
+from app.services.ai.service import AIService
 from app.services.generation.events.event_broker import GenerationEventBroker
 from app.services.generation.persistence.log_store import GenerationLogStore
 from app.services.generation.persistence.semantic_store import GenerationSemanticStore

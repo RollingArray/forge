@@ -26,7 +26,7 @@ from app.services.specification.csv.export_service import (
     SpecificationCsvExportService,
 )
 from app.services.specification.csv.parser import SpecificationCsvParser
-from app.services.relationship_endpoint import (
+from app.services.shared.relationships.endpoint import (
     normalize_foreign_key_mappings,
     resolve_relationship_mapping,
 )

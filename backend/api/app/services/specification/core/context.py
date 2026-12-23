@@ -21,7 +21,7 @@ from app.interfaces.data_model_repository import DataModelRepository
 from app.interfaces.specification_repository import SpecificationRepository
 from app.repositories.json_data_model_repository import JsonDataModelRepository
 from app.repositories.json_specification_repository import JsonSpecificationRepository
-from app.services.activity_service import ActivityService
+from app.services.activity.activity_service import ActivityService
 from app.services.specification.validation.errors import SpecificationValidationError
 from app.services.specification.validation.service import SpecificationValidationService
 

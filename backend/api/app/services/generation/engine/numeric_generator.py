@@ -24,7 +24,7 @@ import random
 from decimal import Decimal, localcontext
 from typing import Any
 
-from app.services.decimal_precision import (
+from app.services.shared.numeric.decimal_precision import (
     decimal_to_scaled_integer,
     scaled_integer_to_decimal,
 )

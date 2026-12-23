@@ -28,8 +28,8 @@ from app.services.generation.mixins.checkpoint_projection import GenerationServi
 from app.services.generation.execution.lease import generation_execution_lease
 from app.services.generation.orchestration.e2e_gate import _wait_for_generation_e2e_gate
 from app.models.generation_model import GenerationJobResponse, GenerationJobStatus, GenerationJobRecord
-from app.services.ai_service import AIService
-from app.services.ai_generation_configuration_service import AIGenerationConfigurationService
+from app.services.ai.service import AIService
+from app.services.ai.generation_configuration_service import AIGenerationConfigurationService
 from app.services.generation.planning.planner import GenerationPlanner
 from app.services.generation.execution.run_service import GenerationRunService
 from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore

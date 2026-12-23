@@ -23,7 +23,7 @@ from typing import Any
 
 from app.interfaces.data_model_repository import DataModelRepository
 from app.interfaces.specification_repository import SpecificationRepository
-from app.services.activity_service import ActivityService
+from app.services.activity.activity_service import ActivityService
 from app.models.specification_entity_model import (
     CreateEntityRequest,
     UpdateEntityRequest,
@@ -48,7 +48,7 @@ from app.constants.activity import ActivityType
 from app.services.specification.validation.service import SpecificationValidationService
 from app.services.specification.validation.errors import SpecificationValidationError
 from app.services.specification.defaults.service import apply_specification_defaults
-from app.services.relationship_endpoint import parse_relationship_endpoint
+from app.services.shared.relationships.endpoint import parse_relationship_endpoint
 from app.repositories.json_data_model_repository import JsonDataModelRepository
 from app.repositories.json_specification_repository import JsonSpecificationRepository
 from app.services.specification.core.context import SpecificationContext

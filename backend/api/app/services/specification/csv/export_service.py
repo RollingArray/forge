@@ -23,7 +23,7 @@ import io
 import json
 from collections.abc import Mapping
 
-from app.services.relationship_endpoint import parse_relationship_endpoint
+from app.services.shared.relationships.endpoint import parse_relationship_endpoint
 from app.services.specification.csv.field_exporter import SpecificationCsvFieldExporter
 from typing import Any
 

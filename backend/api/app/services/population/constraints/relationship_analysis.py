@@ -26,7 +26,7 @@ from .models import (
     RelationshipAnalysis,
 )
 
-from app.services.relationship_endpoint import (
+from app.services.shared.relationships.endpoint import (
     ForeignKeyMapping,
     resolve_relationship_mapping,
 )

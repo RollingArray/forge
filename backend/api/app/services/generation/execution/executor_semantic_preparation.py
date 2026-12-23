@@ -22,7 +22,7 @@ from typing import Callable
 
 from app.constants.generation import SEMANTIC_VOCABULARY_SIZE
 from app.models.generation_log_model import GenerationLogEntry
-from app.services.ai_service import AIService
+from app.services.ai.service import AIService
 from app.services.generation.engine.context import GenerationContext
 from app.services.generation.events.event_broker import GenerationEventBroker
 from app.services.generation.persistence.log_store import GenerationLogStore

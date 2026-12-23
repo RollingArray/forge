@@ -18,9 +18,9 @@ from __future__ import annotations
 
 """AI service construction for generation jobs."""
 
-from app.services.ai_service import AIService
+from app.services.ai.service import AIService
 from app.core.ai_settings import AIConfiguration, load_ai_configuration
-from app.services.ollama_ai_provider import OllamaAIProvider
+from app.services.ollama.provider import OllamaAIProvider
 
 
 class GenerationServiceAIFactoryMixin:

@@ -28,7 +28,7 @@ from app.services.generation.engine.entity_generator import EntityGenerator
 from app.services.generation.artifacts.writer import GenerationArtifactWriter
 from app.services.generation.planning.planner import GenerationPlan
 from app.constants.generation import SEMANTIC_VOCABULARY_SIZE
-from app.services.ai_service import AIService
+from app.services.ai.service import AIService
 from app.services.generation.persistence.semantic_store import GenerationSemanticStore
 from app.services.generation.persistence.checkpoint_store import GenerationCheckpointStore
 from app.services.generation.events.event_broker import GenerationEventBroker

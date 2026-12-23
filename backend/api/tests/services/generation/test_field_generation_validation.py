@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.field_generation_validation import (
+from app.services.shared.validation.field_generation import (
     validate_field_generation,
 )
 

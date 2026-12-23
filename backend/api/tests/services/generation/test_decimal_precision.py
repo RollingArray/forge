@@ -2,11 +2,11 @@ from decimal import Decimal
 
 import pytest
 
-from app.services.decimal_precision import (
+from app.services.shared.numeric.decimal_precision import (
     decimal_to_scaled_integer,
     scaled_integer_to_decimal,
 )
-from app.services.field_generation_validation import validate_field_generation
+from app.services.shared.validation.field_generation import validate_field_generation
 from app.services.generation.engine.generator import GenerationError, Generator
 
 

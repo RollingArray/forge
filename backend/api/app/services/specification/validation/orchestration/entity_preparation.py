@@ -17,7 +17,7 @@ Responsibilities:
 - Build entity field and field-type lookup structures.
 """
 
-from app.services.field_generation_validation import validate_field_generation
+from app.services.shared.validation.field_generation import validate_field_generation
 
 
 def prepare_entity_validation(self, specification, entities, add):

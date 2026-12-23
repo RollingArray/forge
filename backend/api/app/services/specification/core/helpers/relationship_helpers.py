@@ -17,7 +17,7 @@ Responsibilities:
 """
 
 from typing import Any
-from app.services.relationship_endpoint import parse_relationship_endpoint
+from app.services.shared.relationships.endpoint import parse_relationship_endpoint
 
 def _build_foreign_key_name(
     source_entity: str,

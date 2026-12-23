@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.dependency_ordering import (
+from app.services.shared.dependency.ordering import (
     DependencyCycleError,
     resolve_dependency_order,
 )

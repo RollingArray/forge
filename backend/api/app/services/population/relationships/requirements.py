@@ -25,7 +25,7 @@ Responsibilities:
 from dataclasses import dataclass
 from typing import Any
 
-from app.services.relationship_endpoint import parse_relationship_endpoint
+from app.services.shared.relationships.endpoint import parse_relationship_endpoint
 from ..model import EntityPopulation
 
 
