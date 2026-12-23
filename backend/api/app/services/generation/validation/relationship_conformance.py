@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from app.models.generation_validation_status_model import GenerationValidationStatus
 from app.services.generation.validation.relationship_evaluation import (
     evaluate_relationship,
 )
@@ -58,7 +59,7 @@ def evaluate_relationship_conformance(
 
     for result in rule_results:
         if (
-            result["status"] != "FAILED"
+            result["status"] != GenerationValidationStatus.FAILED
             or result["category"] != "RELATIONSHIP_CARDINALITY"
         ):
             continue

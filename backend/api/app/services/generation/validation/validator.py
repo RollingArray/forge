@@ -249,34 +249,6 @@ class GenerationValidator:
                 errors=errors,
             )
         )
-        evidence.rule_results = rule_results
-
-        rule_status_counts = {
-            status: sum(
-                1 for result in rule_results
-                if result["status"] == status
-            )
-            for status in ("PASSED", "FAILED", "NOT_EVALUATED")
-        }
-
-        evidence.coverage.update({
-            "conformance_rules_reported": len(rule_results),
-            "conformance_rules_passed": rule_status_counts["PASSED"],
-            "conformance_rules_failed": rule_status_counts["FAILED"],
-            "conformance_rules_not_evaluated": (
-                rule_status_counts["NOT_EVALUATED"]
-            ),
-            "conformance_status": (
-                "NON_CONFORMANT"
-                if rule_status_counts["FAILED"]
-                else (
-                    "INCOMPLETE"
-                    if rule_status_counts["NOT_EVALUATED"]
-                    else "CONFORMANT"
-                )
-            ),
-        })
-
         return finalize_validation(
             evidence=evidence,
             rule_results=rule_results,

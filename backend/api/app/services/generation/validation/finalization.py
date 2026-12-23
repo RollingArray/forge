@@ -23,6 +23,7 @@ from typing import Any
 from app.interfaces.generation_validation_result import (
     GenerationValidationResult,
 )
+from app.models.generation_validation_status_model import GenerationValidationStatus
 
 
 def finalize_validation(
@@ -42,22 +43,22 @@ def finalize_validation(
             1 for result in rule_results
             if result["status"] == status
         )
-        for status in ("PASSED", "FAILED", "NOT_EVALUATED")
+        for status in (GenerationValidationStatus.PASSED, GenerationValidationStatus.FAILED, GenerationValidationStatus.NOT_EVALUATED)
     }
 
     evidence.coverage.update({
         "conformance_rules_reported": len(rule_results),
-        "conformance_rules_passed": rule_status_counts["PASSED"],
-        "conformance_rules_failed": rule_status_counts["FAILED"],
+        "conformance_rules_passed": rule_status_counts[GenerationValidationStatus.PASSED],
+        "conformance_rules_failed": rule_status_counts[GenerationValidationStatus.FAILED],
         "conformance_rules_not_evaluated": (
-            rule_status_counts["NOT_EVALUATED"]
+            rule_status_counts[GenerationValidationStatus.NOT_EVALUATED]
         ),
         "conformance_status": (
             "NON_CONFORMANT"
-            if rule_status_counts["FAILED"]
+            if rule_status_counts[GenerationValidationStatus.FAILED]
             else (
                 "INCOMPLETE"
-                if rule_status_counts["NOT_EVALUATED"]
+                if rule_status_counts[GenerationValidationStatus.NOT_EVALUATED]
                 else "CONFORMANT"
             )
         ),

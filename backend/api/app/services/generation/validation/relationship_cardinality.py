@@ -22,6 +22,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.models.generation_validation_status_model import GenerationValidationStatus
+
 
 def _row_key(
     row: dict[str, Any],
@@ -49,7 +51,7 @@ def _key_is_complete(key: tuple[Any, ...]) -> bool:
 
 def evaluate_relationship_cardinality(
     *,
-    status: str,
+    status: GenerationValidationStatus,
     details: dict[str, Any],
     child_rows: list[dict[str, Any]],
     parent_rows: list[dict[str, Any]],
@@ -65,7 +67,7 @@ def evaluate_relationship_cardinality(
     relationship_type: str,
     source_participation: str | None,
     target_participation: str | None,
-) -> tuple[str, dict[str, Any]]:
+) -> tuple[GenerationValidationStatus, dict[str, Any]]:
     if not child_rows or not parent_rows:
         details["reason"] = (
             "At least one endpoint has no generated "
@@ -74,7 +76,7 @@ def evaluate_relationship_cardinality(
         )
 
     elif child_missing or parent_missing:
-        status = "FAILED"
+        status = GenerationValidationStatus.FAILED
         details["reason"] = (
             "One or more generated rows are missing a "
             "declared relationship endpoint field."
@@ -221,7 +223,7 @@ def evaluate_relationship_cardinality(
             )
 
         if reasons:
-            status = "FAILED"
+            status = GenerationValidationStatus.FAILED
             details["reasons"] = reasons
             details["reason"] = (
                 "Row-level relationship checks found "
@@ -231,14 +233,14 @@ def evaluate_relationship_cardinality(
             child_conversion_error_count
             or parent_conversion_error_count
         ):
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
             details["reason"] = (
                 "One or more relationship endpoint values "
                 "could not be converted to their declared "
                 "types; conformance cannot be established."
             )
         else:
-            status = "PASSED"
+            status = GenerationValidationStatus.PASSED
             details["reason"] = (
                 "Canonical FK mapping, parent endpoint "
                 "uniqueness, reference validity, "

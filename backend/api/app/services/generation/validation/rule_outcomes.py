@@ -20,6 +20,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.models.generation_validation_status_model import GenerationValidationStatus
+
 
 def evaluate_rule_outcomes(
     *,
@@ -37,7 +39,7 @@ def evaluate_rule_outcomes(
     def record_rule(
         rule_id: str,
         category: str,
-        status: str,
+        status: GenerationValidationStatus,
         *,
         details: dict[str, Any] | None = None,
     ) -> None:
@@ -45,21 +47,21 @@ def evaluate_rule_outcomes(
             "rule_id": rule_id,
             "category": category,
             "status": status,
-            "evaluated": status != "NOT_EVALUATED",
+            "evaluated": status != GenerationValidationStatus.NOT_EVALUATED,
             "details": details or {},
         })
 
     for field_id, metric in semantic_unique_metrics.items():
         if metric["duplicate_count"]:
-            status = "FAILED"
+            status = GenerationValidationStatus.FAILED
         elif (
             metric["evaluation_error"]
             or metric["rows_checked"] == 0
             or metric["missing_value_count"]
         ):
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
         else:
-            status = "PASSED"
+            status = GenerationValidationStatus.PASSED
 
         record_rule(
             f"semantic_unique:{field_id}",
@@ -68,7 +70,7 @@ def evaluate_rule_outcomes(
             details=metric,
         )
 
-        if status == "FAILED":
+        if status == GenerationValidationStatus.FAILED:
             errors.append(
                 f"{field_id}: semantic UNIQUE field contains "
                 f"{metric['duplicate_count']} duplicate value(s)."
@@ -83,23 +85,23 @@ def evaluate_rule_outcomes(
         record_rule(
             f"population:{entity_name}",
             "POPULATION",
-            "PASSED" if metric["complete"] else "FAILED",
+            GenerationValidationStatus.PASSED if metric["complete"] else GenerationValidationStatus.FAILED,
             details=metric,
         )
 
     for entity_name, metric in identity_entities.items():
         if metric.get("conversion_error_count"):
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
         elif metric["rows_checked"] == 0:
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
         elif (
             metric["duplicate_count"]
             or metric["missing_field_count"]
             or metric["null_component_count"]
         ):
-            status = "FAILED"
+            status = GenerationValidationStatus.FAILED
         else:
-            status = "PASSED"
+            status = GenerationValidationStatus.PASSED
 
         record_rule(
             f"identity:{entity_name}",
@@ -113,13 +115,13 @@ def evaluate_rule_outcomes(
             metric["evaluation_error_count"]
             or metric.get("conversion_error_count")
         ):
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
         elif metric["violation_count"] or metric["missing_field_count"]:
-            status = "FAILED"
+            status = GenerationValidationStatus.FAILED
         elif metric["rows_checked"] == 0:
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
         else:
-            status = "PASSED"
+            status = GenerationValidationStatus.PASSED
 
         record_rule(
             f"constraint:{name}",
@@ -130,11 +132,11 @@ def evaluate_rule_outcomes(
 
     for entity_name, metric in schema_entities.items():
         if metric["rows_checked"] == 0:
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
         elif metric["missing_fields"] or metric["unexpected_fields"]:
-            status = "FAILED"
+            status = GenerationValidationStatus.FAILED
         else:
-            status = "PASSED"
+            status = GenerationValidationStatus.PASSED
 
         record_rule(
             f"schema:{entity_name}",
@@ -145,13 +147,13 @@ def evaluate_rule_outcomes(
 
     for field_id, metric in domain_fields.items():
         if metric["conversion_error_count"]:
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
         elif metric["invalid_count"] or metric["missing_count"]:
-            status = "FAILED"
+            status = GenerationValidationStatus.FAILED
         elif metric["rows_checked"] == 0:
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
         else:
-            status = "PASSED"
+            status = GenerationValidationStatus.PASSED
 
         record_rule(
             f"domain:{field_id}",
@@ -162,16 +164,16 @@ def evaluate_rule_outcomes(
 
     for name, metric in relationship_metrics.items():
         if metric["missing_field_count"]:
-            status = "FAILED"
+            status = GenerationValidationStatus.FAILED
         elif metric["invalid_reference_count"]:
-            status = "FAILED"
+            status = GenerationValidationStatus.FAILED
         elif (
             metric["conversion_error_count"]
             or metric["source_rows_checked"] == 0
         ):
-            status = "NOT_EVALUATED"
+            status = GenerationValidationStatus.NOT_EVALUATED
         else:
-            status = "PASSED"
+            status = GenerationValidationStatus.PASSED
 
         record_rule(
             f"foreign_key:{name}",

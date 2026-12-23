@@ -20,13 +20,14 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from app.services.shared.relationships.endpoint import resolve_relationship_mapping
-from app.services.generation.validation.relationship_rows import (
-    prepare_relationship_rows,
-)
+from app.models.generation_validation_status_model import GenerationValidationStatus
 from app.services.generation.validation.relationship_cardinality import (
     evaluate_relationship_cardinality,
 )
+from app.services.generation.validation.relationship_rows import (
+    prepare_relationship_rows,
+)
+from app.services.shared.relationships.endpoint import resolve_relationship_mapping
 
 
 def evaluate_relationship(
@@ -71,17 +72,17 @@ def evaluate_relationship(
         "resolution_status": resolution.status,
         "diagnostic_code": resolution.diagnostic_code,
     }
-    status = "NOT_EVALUATED"
+    status = GenerationValidationStatus.NOT_EVALUATED
 
     if canonical_foreign_key_error is not None:
-        status = "FAILED"
+        status = GenerationValidationStatus.FAILED
         details["reason"] = (
             "Foreign-key declarations could not be normalized: "
             f"{canonical_foreign_key_error}"
         )
 
     elif resolution.status == "INVALID":
-        status = "FAILED"
+        status = GenerationValidationStatus.FAILED
         details["reason"] = resolution.reason
 
     elif resolution.status == "UNSUPPORTED":
@@ -104,7 +105,7 @@ def evaluate_relationship(
             or resolution.parent_entity is None
             or resolution.direction is None
         ):
-            status = "FAILED"
+            status = GenerationValidationStatus.FAILED
             details["reason"] = (
                 "Canonical relationship resolution returned an "
                 "incomplete mapping."
@@ -181,7 +182,7 @@ def evaluate_relationship(
                 or missing_source_fields
                 or missing_target_fields
             ):
-                status = "FAILED"
+                status = GenerationValidationStatus.FAILED
                 details["reason"] = (
                     "A declared relationship endpoint entity or "
                     "field does not exist in the specification."
@@ -248,6 +249,6 @@ def evaluate_relationship(
         "rule_id": f"relationship:{index}:{source_ref}->{target_ref}",
         "category": "RELATIONSHIP_CARDINALITY",
         "status": status,
-        "evaluated": status != "NOT_EVALUATED",
+        "evaluated": status != GenerationValidationStatus.NOT_EVALUATED,
         "details": details or {},
     }
