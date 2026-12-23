@@ -6,6 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api import generation as generation_api
+from app.api.generation import dependencies as generation_dependencies
 from app.interfaces.auth_user import AuthUser
 from app.models.generation_model import (
     GenerationEntityStatus,
@@ -53,7 +54,7 @@ def make_job(**overrides):
 
 def configure_access(monkeypatch, allowed=True):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: allowed),
     )
@@ -62,7 +63,7 @@ def configure_access(monkeypatch, allowed=True):
 def invoke(job, monkeypatch):
     configure_access(monkeypatch)
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(get_job=lambda **kwargs: job),
     )
@@ -179,7 +180,7 @@ def test_execution_summary_throughput_handles_edge_cases(
 def test_execution_summary_returns_404_when_access_is_denied(monkeypatch):
     configure_access(monkeypatch, allowed=False)
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(
             get_job=lambda **kwargs: pytest.fail(
@@ -204,7 +205,7 @@ def test_execution_summary_returns_404_when_access_is_denied(monkeypatch):
 def test_execution_summary_returns_404_when_job_is_missing(monkeypatch):
     configure_access(monkeypatch)
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(get_job=lambda **kwargs: None),
     )
@@ -226,7 +227,7 @@ def test_execution_summary_returns_404_for_mismatched_data_model(monkeypatch):
     job = make_job(data_model_id="another-model")
     configure_access(monkeypatch)
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(get_job=lambda **kwargs: job),
     )

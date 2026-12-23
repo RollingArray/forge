@@ -23,6 +23,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api import generation as generation_api
+from app.api.generation import dependencies as generation_dependencies
 from app.interfaces.auth_user import AuthUser
 from app.models.generation_model import GenerationQualityProfile
 
@@ -82,7 +83,7 @@ def make_job(**overrides):
 
 def configure_access(monkeypatch, allowed=True):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: allowed),
     )
@@ -90,7 +91,7 @@ def configure_access(monkeypatch, allowed=True):
 
 def configure_job(monkeypatch, job):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(get_job=lambda **kwargs: job),
     )
@@ -102,7 +103,7 @@ def configure_job(monkeypatch, job):
         return value
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_quality_store",
         SimpleNamespace(get=get_quality),
     )
@@ -169,7 +170,7 @@ def test_get_generation_quality_returns_404_when_access_is_denied(
 ):
     configure_access(monkeypatch, allowed=False)
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(
             get_job=lambda **kwargs: pytest.fail(
@@ -422,7 +423,7 @@ def test_quality_summary_marks_missing_metric_value_unavailable(monkeypatch):
 def test_quality_summary_returns_404_when_access_is_denied(monkeypatch):
     configure_access(monkeypatch, allowed=False)
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(
             get_job=lambda **kwargs: pytest.fail(

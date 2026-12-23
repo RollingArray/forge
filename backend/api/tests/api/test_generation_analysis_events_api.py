@@ -23,6 +23,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api import generation as generation_api
+from app.api.generation import dependencies as generation_dependencies
 from app.interfaces.auth_user import AuthUser
 from app.models.generation_analysis_model import GenerationAnalysisStatusRecord
 from app.services.generation.analysis.event_broker import (
@@ -67,14 +68,14 @@ def configure_endpoint(monkeypatch, record, *, allowed=True):
     store = GenerationAnalysisStatusStore()
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         type("Access", (), {
             "can_generate": staticmethod(lambda **kwargs: allowed)
         })(),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         type("Generation", (), {
             "get_job": staticmethod(
@@ -85,14 +86,14 @@ def configure_endpoint(monkeypatch, record, *, allowed=True):
         })(),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         type("Store", (), {
             "get": staticmethod(lambda **kwargs: record)
         })(),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_event_broker",
         broker,
     )
@@ -156,14 +157,14 @@ def test_analysis_events_stream_live_status_and_close_on_completion(monkeypatch)
 
 def test_analysis_events_reject_missing_analysis(monkeypatch):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         type("Access", (), {
             "can_generate": staticmethod(lambda **kwargs: True)
         })(),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         type("Generation", (), {
             "get_job": staticmethod(
@@ -174,7 +175,7 @@ def test_analysis_events_reject_missing_analysis(monkeypatch):
         })(),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         type("Store", (), {"get": staticmethod(lambda **kwargs: None)})(),
     )

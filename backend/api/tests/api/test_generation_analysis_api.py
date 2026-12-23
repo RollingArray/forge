@@ -24,6 +24,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api import generation as generation_api
+from app.api.generation import dependencies as generation_dependencies
 from app.interfaces.auth_user import AuthUser
 from app.models.generation_model import GenerationJobStatus
 from app.models.generation_analysis_model import GenerationAnalysisProgress
@@ -80,12 +81,12 @@ def configure_common(monkeypatch, job=None, allowed=True):
     job = job or make_job()
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: allowed),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(get_job=lambda **kwargs: job),
     )
@@ -117,7 +118,7 @@ def test_post_analysis_queues_and_returns_original_queue_record(
         latest_status["value"] = make_record(analysis_type, status="RUNNING")
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         SimpleNamespace(
             queue=queue,
@@ -125,7 +126,7 @@ def test_post_analysis_queues_and_returns_original_queue_record(
         ),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_coordinator",
         SimpleNamespace(submit=submit),
     )
@@ -160,7 +161,7 @@ def test_duplicate_analysis_request_does_not_submit_another_worker(
     submitted = []
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         SimpleNamespace(
             queue=lambda **kwargs: (existing_record, False),
@@ -168,7 +169,7 @@ def test_duplicate_analysis_request_does_not_submit_another_worker(
         ),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_coordinator",
         SimpleNamespace(submit=lambda record: submitted.append(record)),
     )
@@ -210,7 +211,7 @@ def test_post_analysis_rejects_non_completed_generation(
     queue_calls = []
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         SimpleNamespace(
             queue=lambda **kwargs: queue_calls.append(kwargs),
@@ -244,7 +245,7 @@ def test_post_analysis_checks_access_before_queueing(
     queue_calls = []
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         SimpleNamespace(
             queue=lambda **kwargs: queue_calls.append(kwargs),
@@ -277,7 +278,7 @@ def test_analysis_status_returns_not_run_when_no_record_exists(
     configure_common(monkeypatch)
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         SimpleNamespace(get=lambda **kwargs: None),
     )
@@ -311,7 +312,7 @@ def test_analysis_status_exposes_persisted_progress(monkeypatch):
     persisted_record.progress = progress
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         SimpleNamespace(get=lambda **kwargs: persisted_record),
     )
@@ -336,7 +337,7 @@ def test_analysis_status_progress_is_null_when_not_run(monkeypatch):
     configure_common(monkeypatch)
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         SimpleNamespace(get=lambda **kwargs: None),
     )
@@ -368,7 +369,7 @@ def test_analysis_status_returns_persisted_record(
     persisted_record.completed_at = datetime.now(timezone.utc)
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_analysis_status_store",
         SimpleNamespace(get=lambda **kwargs: persisted_record),
     )

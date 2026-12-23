@@ -7,6 +7,7 @@ import pytest
 from fastapi import FastAPI
 
 from app.api import generation as generation_api
+from app.api.generation import dependencies as generation_dependencies
 from app.interfaces.auth_user import AuthUser
 from app.services.generation.events.event_broker import GenerationEventBroker
 
@@ -37,17 +38,17 @@ def make_job(status="RUNNING"):
 
 def configure_events_endpoint(monkeypatch, get_job, broker):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: True),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(get_job=get_job),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_event_broker",
         broker,
     )

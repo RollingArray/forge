@@ -6,6 +6,7 @@ import httpx
 from fastapi import FastAPI
 
 from app.api import generation as generation_api
+from app.api.generation import dependencies as generation_dependencies
 from app.interfaces.auth_user import AuthUser
 from app.models.generation_persistence import GenerationCheckpointManifest
 
@@ -52,7 +53,7 @@ def configure_endpoint(
     checkpoint=None,
 ):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(
             can_generate=lambda **kwargs: allowed
@@ -60,7 +61,7 @@ def configure_endpoint(
     )
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(
             get_job=lambda **kwargs: job
@@ -68,7 +69,7 @@ def configure_endpoint(
     )
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "checkpoint_store",
         SimpleNamespace(
             get=lambda **kwargs: checkpoint

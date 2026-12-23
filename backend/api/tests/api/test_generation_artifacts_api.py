@@ -7,6 +7,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api import generation as generation_api
+from app.api.generation import dependencies as generation_dependencies
 from app.interfaces.auth_user import AuthUser
 
 
@@ -38,7 +39,7 @@ def make_job(**overrides):
 
 def configure_access(monkeypatch, allowed=True):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_access_service",
         SimpleNamespace(can_generate=lambda **kwargs: allowed),
     )
@@ -46,7 +47,7 @@ def configure_access(monkeypatch, allowed=True):
 
 def configure_job(monkeypatch, job):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(get_job=lambda **kwargs: job),
     )
@@ -66,7 +67,7 @@ def write_csv(path, rows):
 
 def configure_artifact(monkeypatch, path):
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "artifact_writer",
         SimpleNamespace(
             get_entity_csv_path=lambda **kwargs: path,
@@ -103,7 +104,7 @@ def test_list_generation_artifacts_returns_existing_csv_files(
     configure_job(monkeypatch, job)
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "artifact_writer",
         SimpleNamespace(
             get_entity_csv_path=lambda data_model_id, job_id, entity_name:
@@ -223,7 +224,7 @@ def test_download_generation_artifact_returns_csv_and_records_activity(
 
     recorded = []
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "data_model_repository",
         SimpleNamespace(
             get_by_id_any=lambda data_model_id: SimpleNamespace(
@@ -233,7 +234,7 @@ def test_download_generation_artifact_returns_csv_and_records_activity(
         ),
     )
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "activity_service",
         SimpleNamespace(record=lambda **kwargs: recorded.append(kwargs)),
     )
@@ -288,7 +289,7 @@ def test_artifact_routes_return_404_when_access_is_denied(
 ):
     configure_access(monkeypatch, allowed=False)
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "generation_service",
         SimpleNamespace(
             get_job=lambda **kwargs: pytest.fail(
@@ -411,7 +412,7 @@ def test_preview_rejects_invalid_entity_path(
     configure_job(monkeypatch, make_job())
 
     monkeypatch.setattr(
-        generation_api,
+        generation_dependencies,
         "artifact_writer",
         SimpleNamespace(
             get_entity_csv_path=lambda **kwargs: (_ for _ in ()).throw(
