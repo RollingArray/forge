@@ -1,9 +1,22 @@
 """
-File: activity_service.py
-Purpose: FORGE activity business service.
+File: Activity Service
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Activity Service
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide application-level operations for recording and retrieving FORGE activity events.
+
+Responsibilities:
+-----------------
+- Record activity events for workspace owners.
+- Retrieve recent activity events.
+- Delegate activity persistence to the repository abstraction.
+- Preserve activity ownership and actor information.
 """
 
 from typing import Any

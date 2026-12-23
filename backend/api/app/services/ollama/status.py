@@ -69,7 +69,7 @@ class OllamaStatusMixin:
     def _get_models(self) -> list[dict[str, object]]:
         """Retrieve models currently available from Ollama."""
 
-        from app.services.ollama_ai_provider import urlopen
+        from app.services.ollama.provider import urlopen
 
         request = Request(
             f"{self._base_url}/api/tags",

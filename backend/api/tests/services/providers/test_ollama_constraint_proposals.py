@@ -5,7 +5,7 @@ import json
 import pytest
 
 from app.core.ai_settings import AIConfiguration
-from app.services.ollama_ai_provider import OllamaAIProvider
+from app.services.ollama.provider import OllamaAIProvider
 
 
 def _build_provider(monkeypatch, proposal_response):
@@ -46,7 +46,7 @@ def _build_provider(monkeypatch, proposal_response):
         )
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         fake_urlopen,
     )
 

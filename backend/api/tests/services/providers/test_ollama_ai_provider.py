@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from app.services.ollama_ai_provider import OllamaAIProvider
+from app.services.ollama.provider import OllamaAIProvider
 
 
 def _provider(
@@ -41,11 +41,11 @@ def _provider(
         )
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         fake_urlopen,
     )
 
-    from app.services.ollama_ai_provider import AIConfiguration
+    from app.services.ollama.provider import AIConfiguration
 
     return OllamaAIProvider(
         AIConfiguration(
@@ -85,11 +85,11 @@ def test_get_status_uses_configured_capability_timeout(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         fake_urlopen,
     )
 
-    from app.services.ollama_ai_provider import AIConfiguration
+    from app.services.ollama.provider import AIConfiguration
 
     provider = OllamaAIProvider(
         AIConfiguration(
@@ -261,11 +261,11 @@ def _refinement_provider(monkeypatch, refinement_response):
         )
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         fake_urlopen,
     )
 
-    from app.services.ollama_ai_provider import AIConfiguration
+    from app.services.ollama.provider import AIConfiguration
 
     provider = OllamaAIProvider(
         AIConfiguration(
@@ -598,11 +598,11 @@ def _whole_specification_provider(monkeypatch, responses):
         )
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         fake_urlopen,
     )
 
-    from app.services.ollama_ai_provider import AIConfiguration
+    from app.services.ollama.provider import AIConfiguration
 
     provider = OllamaAIProvider(
         AIConfiguration(
@@ -1065,11 +1065,11 @@ def _field_proposal_provider(monkeypatch, response):
         }))
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         fake_urlopen,
     )
 
-    from app.services.ollama_ai_provider import AIConfiguration
+    from app.services.ollama.provider import AIConfiguration
 
     provider = OllamaAIProvider(
         AIConfiguration(
@@ -1282,7 +1282,7 @@ def test_field_proposal_translates_network_errors(monkeypatch):
         raise URLError("connection refused")
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         fail_urlopen,
     )
 
@@ -1502,11 +1502,11 @@ def _proposal_provider(monkeypatch, proposal, *, transport_error=None):
         }))
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         fake_urlopen,
     )
 
-    from app.services.ollama_ai_provider import AIConfiguration
+    from app.services.ollama.provider import AIConfiguration
 
     provider = OllamaAIProvider(
         AIConfiguration(

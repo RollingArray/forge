@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.ai_service import AIService
+from app.services.ai.service import AIService
 
 
 class ScriptedProvider:

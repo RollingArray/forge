@@ -1,9 +1,23 @@
 """
-File: email_delivery_service.py
-Purpose: Deliver FORGE authentication emails through configured SMTP.
+File: Email Delivery Service
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Email Delivery Service
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Deliver FORGE authentication emails using the configured SMTP infrastructure.
+
+Responsibilities:
+-----------------
+- Load and validate SMTP configuration.
+- Prepare authentication email messages.
+- Render message content using the email template service.
+- Send messages through the configured SMTP server.
+- Handle delivery configuration and transport errors.
 """
 
 import json
@@ -12,14 +26,14 @@ import smtplib
 from email.message import EmailMessage
 from pathlib import Path
 
-from app.services.email_template_service import EmailTemplateService
+from app.services.email.email_template_service import EmailTemplateService
 
 
 class EmailDeliveryService:
     """Send passwordless sign-in emails using configured SMTP."""
 
     def __init__(self) -> None:
-        api_root = Path(__file__).resolve().parents[2]
+        api_root = Path(__file__).resolve().parents[3]
 
         with (api_root / "config" / "email.json").open(
             "r",
@@ -83,7 +97,7 @@ class EmailDeliveryService:
         message.set_content(text_body)
         message.add_alternative(html_body, subtype="html")
         html_part = message.get_payload()[-1]
-        assets_dir = Path(__file__).resolve().parents[1] / "assets" / "email"
+        assets_dir = Path(__file__).resolve().parents[2] / "assets" / "email"
         html_part.add_related(
             (assets_dir / "forge-logo.png").read_bytes(),
             maintype="image", subtype="png", cid="<forge-logo>",

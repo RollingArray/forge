@@ -1,6 +1,22 @@
 """
-File: email_template_service.py
-Purpose: Render reusable FORGE HTML email templates.
+File: Email Template Service
+
+Email Template Service
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Render reusable HTML email templates with message-specific context.
+
+Responsibilities:
+-----------------
+- Configure the email template loading environment.
+- Resolve templates from the email template directory.
+- Render templates using supplied context values.
+- Apply HTML autoescaping to template output.
 """
 
 from pathlib import Path
@@ -12,7 +28,7 @@ class EmailTemplateService:
     """Render HTML email templates using a shared template environment."""
 
     def __init__(self) -> None:
-        template_root = Path(__file__).resolve().parents[1] / "templates"
+        template_root = Path(__file__).resolve().parents[2] / "templates"
         self._environment = Environment(
             loader=FileSystemLoader(str(template_root)),
             autoescape=select_autoescape(

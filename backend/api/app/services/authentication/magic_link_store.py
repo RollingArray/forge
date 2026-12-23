@@ -1,6 +1,23 @@
 """
-File: magic_link_store.py
-Purpose: Secure, single-use magic-link token lifecycle.
+File: Magic Link Store
+
+Magic Link Store
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Maintain the lifecycle of temporary, single-use passwordless authentication tokens.
+
+Responsibilities:
+-----------------
+- Generate cryptographically secure verification tokens.
+- Store token hashes rather than plaintext tokens.
+- Track token expiration and associated email addresses.
+- Support token revocation and verification.
+- Remove expired token records safely.
 """
 
 import hashlib

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from app.services.ollama_ai_provider import OllamaAIProvider
+from app.services.ollama.provider import OllamaAIProvider
 
 
 def _entities(composite=False):
@@ -102,11 +102,11 @@ def _provider(monkeypatch, response, timeout=180.0):
         )
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         fake_urlopen,
     )
 
-    from app.services.ollama_ai_provider import AIConfiguration
+    from app.services.ollama.provider import AIConfiguration
 
     provider = OllamaAIProvider(
         AIConfiguration(
@@ -387,11 +387,11 @@ def test_foreign_key_proposal_rejects_invalid_structured_json(
             ).encode("utf-8")
 
     monkeypatch.setattr(
-        "app.services.ollama_ai_provider.urlopen",
+        "app.services.ollama.provider.urlopen",
         lambda request, timeout: FakeResponse(),
     )
 
-    from app.services.ollama_ai_provider import AIConfiguration
+    from app.services.ollama.provider import AIConfiguration
 
     provider = OllamaAIProvider(
         AIConfiguration(

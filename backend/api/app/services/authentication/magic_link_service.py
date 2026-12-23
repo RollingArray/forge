@@ -1,6 +1,23 @@
 """
-File: magic_link_authentication_service.py
-Purpose: Orchestrate passwordless FORGE sign-in.
+File: Magic Link Authentication Service
+
+Magic Link Authentication Service
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Orchestrate passwordless FORGE authentication using secure, single-use email verification links.
+
+Responsibilities:
+-----------------
+- Validate authentication requests and allowed email domains.
+- Create and manage passwordless sign-in requests.
+- Coordinate email delivery and token verification.
+- Resolve user identity and issue authentication tokens.
+- Record relevant authentication activity.
 """
 
 import json
@@ -13,18 +30,18 @@ from app.core.authentication_errors import DomainNotAllowedError
 from app.core.authentication_settings import load_authentication_configuration
 from app.core.token_service import TokenService
 from app.interfaces.auth_session import AuthSession
-from app.services.activity_service import ActivityService
-from app.services.ad_profile_service import ADProfileLookupError, ADProfileService
-from app.services.email_delivery_service import EmailDeliveryService
-from app.services.json_user_repository import JsonUserRepository
-from app.services.magic_link_store import MagicLinkStore
+from app.services.activity.activity_service import ActivityService
+from app.services.identity.ad_profile_service import ADProfileLookupError, ADProfileService
+from app.services.email.email_delivery_service import EmailDeliveryService
+from app.repositories.json_user_repository import JsonUserRepository
+from app.services.authentication.magic_link_store import MagicLinkStore
 
 
 class MagicLinkAuthenticationService:
     """Handle email-link requests and authenticated link verification."""
 
     def __init__(self) -> None:
-        api_root = Path(__file__).resolve().parents[2]
+        api_root = Path(__file__).resolve().parents[3]
         with (api_root / "config" / "email.json").open(
             "r", encoding="utf-8"
         ) as file:

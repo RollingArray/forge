@@ -21,7 +21,7 @@ from pydantic import ValidationError
 from app.core.ai_settings import AIConfiguration
 from app.models.ai_generation_configuration_model import AIGenerationOverrides
 from app.repositories.json_ai_generation_configuration_repository import JsonAIGenerationConfigurationRepository
-from app.services.ai_generation_configuration_service import AIGenerationConfigurationService
+from app.services.ai.generation_configuration_service import AIGenerationConfigurationService
 
 def defaults():
     return AIConfiguration(

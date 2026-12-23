@@ -17,7 +17,7 @@ Responsibilities:
 - Delegate semantic generation to its dedicated implementation module."""
 
 from math import ceil
-from app.services.ai_service_semantic_generation import generate_semantic_values as _generate_semantic_values
+from app.services.ai.semantic_generation import generate_semantic_values as _generate_semantic_values
 from typing import Callable
 
 from app.constants.generation import (
