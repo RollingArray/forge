@@ -1,3 +1,24 @@
+"""
+File: Population Service
+
+Population Service
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Coordinate population planning operations using FORGE specifications and population planning capabilities.
+
+Responsibilities:
+-----------------
+- Retrieve specification data required for population planning.
+- Build population plans for specification entities.
+- Coordinate candidate population planning.
+- Expose population planning results to application consumers.
+"""
+
 
 from dataclasses import asdict
 from typing import Any
