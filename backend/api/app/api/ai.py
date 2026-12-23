@@ -71,7 +71,7 @@ from app.models.ai_semantic_preview_model import (
     AISemanticPreviewModel,
     AISemanticPreviewRequestModel,
 )
-from app.services.ai_service import AIService
+from app.services.ai.service import AIService
 from app.repositories.json_specification_repository import (
     FORGE_VERSION,
     FORGE_VOCABULARY_VERSION,
@@ -82,9 +82,9 @@ from app.services.specification.validation.service import (
 from app.constants.activity import ActivityType
 from app.repositories.json_data_model_repository import JsonDataModelRepository
 from app.repositories.json_ai_proposal_repository import JsonAIProposalRepository
-from app.services.activity_service import ActivityService
-from app.services.data_model_access_service import DataModelAccessService
-from app.services.ollama_ai_provider import OllamaAIProvider
+from app.services.activity.activity_service import ActivityService
+from app.services.data_model.data_model_access_service import DataModelAccessService
+from app.services.ollama.provider import OllamaAIProvider
 
 router = APIRouter(
     prefix="/ai",

@@ -14,7 +14,7 @@ from app.models.favorite_model import (
 )
 from app.repositories.json_data_model_repository import JsonDataModelRepository
 from app.repositories.json_favorite_repository import JsonFavoriteRepository
-from app.services.data_model_access_service import DataModelAccessService
+from app.services.data_model.data_model_access_service import DataModelAccessService
 from app.api.generation import generation_service
 
 

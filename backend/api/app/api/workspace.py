@@ -8,7 +8,7 @@ from app.models.workspace_activity_model import (
     WorkspaceActivityModel,
     WorkspaceActivityPageModel,
 )
-from app.services.workspace_service import WorkspaceService
+from app.services.workspace.workspace_service import WorkspaceService
 
 
 router = APIRouter(

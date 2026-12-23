@@ -34,7 +34,7 @@ from app.core.authentication_dependency import get_authenticated_user
 from app.constants.activity import ActivityType
 from app.repositories.json_data_model_repository import JsonDataModelRepository
 from app.repositories.file_lock import FileLockTimeout
-from app.services.activity_service import ActivityService
+from app.services.activity.activity_service import ActivityService
 from app.interfaces.auth_user import AuthUser
 from app.models.generation_model import (
     GenerationArtifactPreviewResponse,
@@ -57,9 +57,9 @@ from app.models.generation_model import (
 from app.models.generation_log_model import GenerationLogEntryResponse, GenerationLogResponse
 from app.models.generation_persistence import GenerationCheckpointManifest
 from app.core.ai_settings import load_ai_configuration
-from app.services.ai_service import AIService
-from app.services.ai_generation_configuration_service import AIGenerationConfigurationService
-from app.services.data_model_access_service import DataModelAccessService
+from app.services.ai.service import AIService
+from app.services.ai.generation_configuration_service import AIGenerationConfigurationService
+from app.services.data_model.data_model_access_service import DataModelAccessService
 from app.services.generation.orchestration.service import GenerationService
 from app.services.generation.events.event_broker import (
     GenerationEventBroker,
@@ -74,7 +74,7 @@ from app.services.generation.analysis.quality_service import GenerationQualityAn
 from app.services.generation.persistence.validation_store import GenerationValidationStore
 from app.services.generation.persistence.quality_store import GenerationQualityStore
 from app.services.generation.artifacts.writer import GenerationArtifactWriter
-from app.services.ollama_ai_provider import OllamaAIProvider
+from app.services.ollama.provider import OllamaAIProvider
 from app.services.specification.validation.errors import SpecificationValidationError
 
 

@@ -26,10 +26,10 @@ from app.models.ai_generation_configuration_model import (
     AIGenerationConfigurationResponse,
     AIGenerationOverrides,
 )
-from app.services.ai_generation_configuration_service import (
+from app.services.ai.generation_configuration_service import (
     AIGenerationConfigurationService,
 )
-from app.services.data_model_access_service import DataModelAccessService
+from app.services.data_model.data_model_access_service import DataModelAccessService
 
 
 router = APIRouter(prefix="/data-models", tags=["AI Configuration"])

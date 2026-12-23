@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Query, status
 from app.core.authentication_dependency import get_authenticated_user
 from app.interfaces.auth_user import AuthUser
 from app.models.user_search_result_model import UserSearchResultModel
-from app.services.json_user_repository import JsonUserRepository
+from app.repositories.json_user_repository import JsonUserRepository
 
 
 router = APIRouter(

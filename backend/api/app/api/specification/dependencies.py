@@ -17,11 +17,11 @@ Responsibilities:
 """
 import logging
 from fastapi import HTTPException, status
-from app.services.data_model_access_service import DataModelAccessService
-from app.services.activity_service import ActivityService
+from app.services.data_model.data_model_access_service import DataModelAccessService
+from app.services.activity.activity_service import ActivityService
 from app.repositories.json_data_model_repository import JsonDataModelRepository
 from app.repositories.json_specification_repository import JsonSpecificationRepository
-from app.services.population_service import PopulationService
+from app.services.population.service import PopulationService
 from app.services.specification.core.service import SpecificationService
 from app.services.specification.validation.service import SpecificationValidationService
 from app.services.specification.imports.service import SpecificationImportService

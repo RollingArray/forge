@@ -16,9 +16,9 @@ from app.models.data_model_access_model import (
     GrantDataModelAccessRequestModel,
     UpdateDataModelAccessRequestModel,
 )
-from app.services.json_user_repository import JsonUserRepository
+from app.repositories.json_user_repository import JsonUserRepository
 from app.repositories.json_data_model_repository import JsonDataModelRepository
-from app.services.data_model_access_service import DataModelAccessService
+from app.services.data_model.data_model_access_service import DataModelAccessService
 
 
 router = APIRouter(

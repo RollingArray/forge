@@ -17,8 +17,8 @@ from app.models.magic_link_request_response_model import (
 from app.models.magic_link_verify_request_model import (
     MagicLinkVerifyRequestModel,
 )
-from app.services.ad_profile_service import ADProfileLookupError
-from app.services.magic_link_authentication_service import (
+from app.services.identity.ad_profile_service import ADProfileLookupError
+from app.services.authentication.magic_link_service import (
     MagicLinkAuthenticationService,
 )
 

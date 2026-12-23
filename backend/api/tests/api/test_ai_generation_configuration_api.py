@@ -26,7 +26,7 @@ from pydantic import ValidationError
 from app.api import ai_generation_configuration as ai_configuration_api
 from app.interfaces.auth_user import AuthUser
 from app.models.ai_generation_configuration_model import AIGenerationOverrides
-from app.services.ai_generation_configuration_service import AIGenerationConfigurationService
+from app.services.ai.generation_configuration_service import AIGenerationConfigurationService
 
 
 USER = AuthUser(
