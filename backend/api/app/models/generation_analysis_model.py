@@ -14,5 +14,18 @@ Responsibilities:
 - Preserve the established module import path for existing callers.
 - Delegate model definitions to their dedicated modules."""
 
-from app.models.generation_analysis_progress_model import GenerationAnalysisProgress
-from app.models.generation_analysis_status_record_model import GenerationAnalysisStatusRecord
+from app.models.generation_analysis_progress_model import (
+    GenerationAnalysisProgress,
+    GenerationAnalysisProgressStatus,
+)
+from app.models.generation_analysis_status_record_model import (
+    GenerationAnalysisStatus,
+    GenerationAnalysisStatusRecord,
+)
+
+__all__ = [
+    "GenerationAnalysisProgress",
+    "GenerationAnalysisProgressStatus",
+    "GenerationAnalysisStatus",
+    "GenerationAnalysisStatusRecord",
+]

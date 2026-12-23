@@ -16,12 +16,19 @@ Responsibilities:
 - Dispatch each analysis type to its corresponding analysis service.
 - Persist progress, completion, failure, and recovery state through the status store.
 """
+
 from concurrent.futures import Future, ThreadPoolExecutor
 from typing import Any
 
 from app.models.generation_analysis_model import (
     GenerationAnalysisProgress,
     GenerationAnalysisStatusRecord,
+)
+from app.models.generation_analysis_model import (
+    GenerationAnalysisProgressStatus as ProgressStatus,
+)
+from app.models.generation_analysis_model import (
+    GenerationAnalysisStatus as AnalysisStatus,
 )
 from app.services.generation.analysis.status_store import (
     GenerationAnalysisStatusStore,
@@ -69,15 +76,11 @@ class GenerationAnalysisCoordinator:
             thread_name_prefix="generation-analysis",
         )
 
-    def submit(
-        self, record: GenerationAnalysisStatusRecord
-    ) -> Future:
+    def submit(self, record: GenerationAnalysisStatusRecord) -> Future:
         """Schedule a previously queued analysis record."""
         if record.analysis_type not in self._services:
-            raise ValueError(
-                f"Unsupported analysis type: {record.analysis_type}"
-            )
-        if record.status != "QUEUED":
+            raise ValueError(f"Unsupported analysis type: {record.analysis_type}")
+        if record.status != AnalysisStatus.QUEUED:
             raise ValueError("Only QUEUED analysis records can be submitted.")
         return self._executor.submit(self.execute, record)
 
@@ -102,7 +105,9 @@ class GenerationAnalysisCoordinator:
             if running is None:
                 return None
 
-            def publish_persisted(updated: GenerationAnalysisStatusRecord | None) -> None:
+            def publish_persisted(
+                updated: GenerationAnalysisStatusRecord | None,
+            ) -> None:
                 """Publish only state accepted by the authoritative status store."""
                 if updated is None or self._event_broker is None:
                     return
@@ -126,7 +131,7 @@ class GenerationAnalysisCoordinator:
 
             report_progress(
                 stage="initialization",
-                status="STARTED",
+                status=ProgressStatus.STARTED,
                 message=f"Preparing {record.analysis_type} analysis",
             )
 
@@ -140,7 +145,7 @@ class GenerationAnalysisCoordinator:
                 error = f"{type(exc).__name__}: {exc}"
                 report_progress(
                     stage="analysis",
-                    status="FAILED",
+                    status=ProgressStatus.FAILED,
                     message=(
                         f"{record.analysis_type.capitalize()} analysis failed: "
                         f"{str(exc)[:400]}"
@@ -152,7 +157,7 @@ class GenerationAnalysisCoordinator:
 
             report_progress(
                 stage="complete",
-                status="COMPLETED",
+                status=ProgressStatus.COMPLETED,
                 message=f"{record.analysis_type.capitalize()} analysis completed",
             )
             completed = self._status_store.complete(running)

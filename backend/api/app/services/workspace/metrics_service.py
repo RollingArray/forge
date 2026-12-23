@@ -22,6 +22,12 @@ Responsibilities:
 from app.core.data_paths import DATA_MODEL_ROOT
 from app.interfaces.data_model_repository import DataModelRepository
 from app.interfaces.workspace_metrics import WorkspaceMetrics
+from app.models.generation_entity_status_model import (
+    GenerationEntityStatus as EntityStatus,
+)
+from app.models.generation_job_status_model import (
+    GenerationJobStatus as JobStatus,
+)
 
 
 class WorkspaceMetricsService:
@@ -69,22 +75,20 @@ class WorkspaceMetricsService:
                 except (OSError, json.JSONDecodeError):
                     continue
 
-                if job.get("status") != "COMPLETED":
+                if job.get("status") != JobStatus.COMPLETED:
                     continue
 
                 for entity in job.get("entities", []):
                     if not isinstance(entity, dict):
                         continue
-                    if entity.get("status") != "COMPLETED":
+                    if entity.get("status") != EntityStatus.COMPLETED:
                         continue
 
                     entity_name = entity.get("entity_name")
                     if not isinstance(entity_name, str) or not entity_name:
                         continue
 
-                    csv_path = (
-                        job_path.parent / "generated" / f"{entity_name}.csv"
-                    )
+                    csv_path = job_path.parent / "generated" / f"{entity_name}.csv"
                     if not csv_path.is_file():
                         continue
 
