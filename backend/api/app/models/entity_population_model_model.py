@@ -1,4 +1,6 @@
-"""Entity Population Model Model
+"""
+File: entity_population_model_model.py
+Title: Entity Population Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Population configuration for a FORGE entity.
+Represent the population configuration associated with a FORGE entity.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: count, scaling.
-- Implement model validation and behavior through: validate_count."""
+- Carry an optional non-negative population count.
+- Represent whether the entity population is fixed or scalable.
+- Reject boolean values where an integer population count is expected.
+- Reject unexpected configuration properties.
+"""
 
 from __future__ import annotations
 

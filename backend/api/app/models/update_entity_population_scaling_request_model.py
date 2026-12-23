@@ -1,4 +1,6 @@
-"""Update Entity Population Scaling Request Model
+"""
+File: update_entity_population_scaling_request_model.py
+Title: Update Entity Population Scaling Request Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to update the population scaling behavior of an entity.
+Define a request to update the population scaling mode of an entity.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: scaling.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Carry the replacement population scaling mode.
+- Use the shared PopulationScaling enumeration.
+- Reject unexpected request properties.
+"""
 
 from __future__ import annotations
 

@@ -1,15 +1,21 @@
 """
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
-
 File: field_proposal_prompt.py
-Purpose: Defines the system prompt for FORGE AI field proposals.
+Title: Field Proposal Prompt
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
 
-============================================================================
+Purpose:
+--------
+Define instructions for AI-assisted field proposals.
+
+Responsibilities:
+-----------------
+- Guide field definition generation.
+- Restrict proposals to supported field types.
+- Define field generation semantics.
+- Keep proposals advisory for application validation.
 """
 
 FIELD_PROPOSAL_SYSTEM_PROMPT = """

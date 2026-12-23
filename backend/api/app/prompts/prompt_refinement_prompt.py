@@ -1,4 +1,22 @@
-"""System instructions for iterative business-prompt refinement."""
+"""
+File: prompt_refinement_prompt.py
+Title: Business Prompt Refinement
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define instructions for refining business descriptions into clear requirements.
+
+Responsibilities:
+-----------------
+- Normalize informal business descriptions.
+- Preserve explicit user-provided business terminology.
+- Identify supported requirements and material gaps.
+- Return a structured refinement response without generating specifications.
+"""
 
 PROMPT_REFINEMENT_SYSTEM_PROMPT = r"""
 You are FORGE AI, helping a user turn an informal business description into a

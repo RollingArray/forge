@@ -1,9 +1,23 @@
 """
 File: specification_model.py
-Purpose: API model for FORGE model specifications.
+Title: Specification Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the canonical FORGE specification returned through the API.
+
+Responsibilities:
+-----------------
+- Expose specification and vocabulary versions.
+- Represent model metadata and generation configuration.
+- Include entities, relationships, and foreign keys.
+- Include constraints and dependency definitions.
+- Represent statistical behavior and generation scenarios.
+- Allow additional specification properties for extensibility.
 """
 
 from typing import Any

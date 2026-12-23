@@ -1,4 +1,6 @@
-"""Existing Foreign Key Request Model
+"""
+File: existing_foreign_key_request_model.py
+Title: Existing Foreign Key Request Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Identify an existing FORGE foreign key by name.
+Identify an existing FORGE foreign key for update or deletion operations.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: name.
-- Implement model validation and behavior through: validate_name."""
+- Carry the foreign key name.
+- Trim surrounding whitespace from the supplied name.
+- Reject empty or whitespace-only foreign key names.
+- Reject unexpected request properties.
+"""
 
 from __future__ import annotations
 

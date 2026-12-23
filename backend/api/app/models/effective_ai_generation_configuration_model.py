@@ -1,4 +1,6 @@
-"""Effective Ai Generation Configuration Model
+"""
+File: effective_ai_generation_configuration_model.py
+Title: Effective AI Generation Configuration Model
 
 Author:
 -------
@@ -6,12 +8,16 @@ Ranjoy Sen
 
 Purpose:
 --------
-Resolved configuration ready for a future generation job.
+Represent the resolved AI configuration used by a generation job.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: provider, base_url, model, thinking_level, keep_alive, capability_timeout_seconds, generation_timeout_seconds, temperature, top_p, top_k.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the selected provider, endpoint, and model.
+- Represent the configured thinking level and keep-alive duration.
+- Expose capability discovery and generation timeout settings.
+- Carry optional temperature, top-p, and top-k sampling parameters.
+- Reject unexpected configuration properties.
+"""
 
 from __future__ import annotations
 

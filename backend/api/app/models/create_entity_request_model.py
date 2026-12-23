@@ -1,4 +1,6 @@
-"""Create Entity Request Model
+"""
+File: create_entity_request_model.py
+Title: Create Entity Request Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to create a FORGE specification entity.
+Define and validate a request to add an entity to a FORGE specification.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: name, description, population.
-- Implement model validation and behavior through: validate_name."""
+- Represent the entity name and optional description.
+- Carry the optional entity population configuration.
+- Normalize the entity name before validation.
+- Reject missing, non-string, or whitespace-only entity names.
+"""
 
 from __future__ import annotations
 

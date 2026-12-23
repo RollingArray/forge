@@ -1,9 +1,21 @@
 """
 File: activity.py
-Purpose: FORGE activity constants.
+Title: Activity Constants
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define supported FORGE activity events and their presentation metadata.
+
+Responsibilities:
+-----------------
+- Define activity event types across application domains.
+- Provide presentation metadata for activity events.
+- Associate activity types with icons and accent styles.
+- Support consistent activity representation in the workspace.
 """
 
 from dataclasses import dataclass

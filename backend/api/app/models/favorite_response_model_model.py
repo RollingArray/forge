@@ -1,4 +1,6 @@
-"""Favorite Response Model Model
+"""
+File: favorite_response_model_model.py
+Title: Favorite Response Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Favorite details returned to the authenticated user.
+Represent a favorite resource returned to an authenticated FORGE user.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: favorite_id, resource_type, data_model_id, data_model_name, job_id, entity_name, status, created_at.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the favorite and its resource type.
+- Expose the associated data model and its display name.
+- Include optional job and generated entity references.
+- Report resource status and favorite creation time.
+"""
 
 from datetime import datetime
 

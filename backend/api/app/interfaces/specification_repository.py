@@ -1,9 +1,22 @@
 """
 File: specification_repository.py
-Purpose: Repository contract for FORGE model specifications.
+Title: Specification Repository Contract
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define persistence operations for canonical FORGE model specifications.
+
+Responsibilities:
+-----------------
+- Specify retrieval or creation of canonical specifications.
+- Define transactional access for specification modifications.
+- Support non-creating specification reads.
+- Specify revision-aware conditional persistence.
+- Define canonical specification save operations.
 """
 
 from abc import ABC, abstractmethod

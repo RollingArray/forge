@@ -1,9 +1,21 @@
 """
 File: data_model_permissions.py
-Purpose: Permission definitions for FORGE data model collaboration.
+Title: Data Model Permissions
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define data model permissions and their role-based assignments.
+
+Responsibilities:
+-----------------
+- Define supported data model permission values.
+- Associate permissions with collaboration access roles.
+- Provide canonical permission mappings.
+- Support consistent authorization decisions.
 """
 
 from enum import StrEnum

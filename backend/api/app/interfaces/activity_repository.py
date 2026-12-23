@@ -1,9 +1,21 @@
 """
 File: activity_repository.py
-Purpose: FORGE activity repository contract.
+Title: Activity Repository Contract
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define persistence operations for FORGE activity events.
+
+Responsibilities:
+-----------------
+- Specify activity event creation.
+- Define retrieval of recent activities by workspace owner.
+- Define retrieval of activities associated with a data model.
+- Provide a persistence abstraction for activity services.
 """
 
 from abc import ABC, abstractmethod

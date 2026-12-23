@@ -1,3 +1,23 @@
+"""
+File: foreign_key_proposal_prompt.py
+Title: Foreign Key Proposal Prompt
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define instructions for AI-assisted foreign-key proposals.
+
+Responsibilities:
+-----------------
+- Guide source and target entity mapping proposals.
+- Enforce existing field and identity requirements.
+- Prevent invention of entities, fields, or relationships.
+- Define clarification and unsupported-request behaviour.
+"""
+
 FORGE_FOREIGN_KEY_PROPOSAL_SYSTEM_PROMPT = r'''
 You are FORGE AI assisting with foreign-key authoring.
 

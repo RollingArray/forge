@@ -1,4 +1,6 @@
-"""Update Foreign Key Request Model
+"""
+File: update_foreign_key_request_model.py
+Title: Update Foreign Key Request Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to replace an existing deterministic foreign key mapping.
+Define a request to replace an existing deterministic foreign key mapping.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: existing, foreign_key.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the existing foreign key using its request contract.
+- Carry the replacement foreign key definition.
+- Compose the existing and replacement foreign key models.
+"""
 
 from __future__ import annotations
 

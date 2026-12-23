@@ -1,4 +1,6 @@
-"""Grant Data Model Access Request Model Model
+"""
+File: grant_data_model_access_request_model_model.py
+Title: Grant Data Model Access Request Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to grant a user access to a data model.
+Define a request to grant a user access to a FORGE data model.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: user_id, role.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the user receiving access.
+- Specify the data model access role to grant.
+- Use the shared access-role enumeration.
+"""
 
 from pydantic import BaseModel, ConfigDict
 

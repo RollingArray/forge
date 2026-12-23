@@ -1,9 +1,21 @@
 """
 File: data_model_repository.py
-Purpose: Repository contract for FORGE data models.
+Title: Data Model Repository Contract
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define persistence operations for FORGE data models.
+
+Responsibilities:
+-----------------
+- Specify data model creation and retrieval.
+- Define owner-scoped and unrestricted identifier lookups.
+- Specify updates to data model metadata.
+- Define deletion of owner-managed data models.
 """
 
 from abc import ABC, abstractmethod

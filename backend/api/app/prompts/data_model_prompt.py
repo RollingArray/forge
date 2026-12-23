@@ -1,15 +1,21 @@
 """
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
-
 File: data_model_prompt.py
-Purpose: Defines the system prompt for FORGE Data Model proposals.
+Title: Data Model Proposal Prompt
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
 
-============================================================================
+Purpose:
+--------
+Define instructions for AI-assisted data model proposals.
+
+Responsibilities:
+-----------------
+- Guide data model name and description generation.
+- Generate relevant business and technical tags.
+- Restrict output to data model metadata.
+- Prevent generation of entities and other specification sections.
 """
 
 DATA_MODEL_PROPOSAL_SYSTEM_PROMPT = """

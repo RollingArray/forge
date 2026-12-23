@@ -1,4 +1,6 @@
-"""Update Field Request Model
+"""
+File: update_field_request_model.py
+Title: Update Field Request Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to update an existing FORGE field.
+Define and validate a request to update an existing FORGE specification field.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: name, type, identity, generation.
-- Implement model validation and behavior through: validate_name."""
+- Carry optional field name and type updates.
+- Represent optional identity and generation configuration changes.
+- Trim the supplied field name before validation.
+- Reject non-string and whitespace-only field names.
+"""
 
 from __future__ import annotations
 

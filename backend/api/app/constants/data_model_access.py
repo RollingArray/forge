@@ -1,9 +1,20 @@
 """
 File: data_model_access.py
-Purpose: Access roles for shared FORGE data models.
+Title: Data Model Access Roles
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define access roles available for shared FORGE data models.
+
+Responsibilities:
+-----------------
+- Define supported data model access roles.
+- Distinguish contributor and viewer capabilities.
+- Provide canonical role values for collaboration services.
 """
 
 from enum import StrEnum

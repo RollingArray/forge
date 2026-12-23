@@ -1,9 +1,21 @@
 """
 File: user_repository.py
-Purpose: FORGE user repository contract.
+Title: User Repository Contract
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define persistence operations for FORGE user identities.
+
+Responsibilities:
+-----------------
+- Specify user lookup by email address and stable identifier.
+- Define creation of persistent user records.
+- Support user searches by email or display name.
+- Provide a persistence abstraction for identity services.
 """
 
 from abc import ABC, abstractmethod

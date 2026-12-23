@@ -1,5 +1,21 @@
 """
-Purpose: Defines the system prompt for FORGE entity proposals.
+File: entity_proposal_prompt.py
+Title: Entity Proposal Prompt
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define instructions for AI-assisted entity proposals.
+
+Responsibilities:
+-----------------
+- Guide generation of a single entity proposal.
+- Define entity naming and description requirements.
+- Establish default population guidance.
+- Restrict output to the supported entity response structure.
 """
 
 ENTITY_PROPOSAL_SYSTEM_PROMPT = """

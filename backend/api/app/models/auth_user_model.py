@@ -1,6 +1,21 @@
 """
 File: auth_user_model.py
-Purpose: Pydantic model for an authenticated FORGE user.
+Title: Authenticated User Model
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the user profile returned by FORGE authentication endpoints.
+
+Responsibilities:
+-----------------
+- Represent the authenticated user's identifier and email.
+- Expose display name and optional employee identification.
+- Carry optional profile attributes.
+- Provide the established camelCase response aliases.
 """
 
 from typing import Any

@@ -1,4 +1,6 @@
-"""Update Entity Request Model
+"""
+File: update_entity_request_model.py
+Title: Update Entity Request Model
 
 Author:
 -------
@@ -6,12 +8,16 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to update editable details and population of a FORGE entity.
+Define a request to update the editable properties of a FORGE entity.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: description, population, scaling.
-- Implement model validation and behavior through: validate_population."""
+- Carry the optional entity description.
+- Represent an optional non-negative population count.
+- Allow an optional population scaling mode.
+- Reject boolean values supplied as population counts.
+- Reject unexpected request properties.
+"""
 
 from __future__ import annotations
 

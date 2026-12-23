@@ -1,4 +1,6 @@
-"""Update Constraint Request Model
+"""
+File: update_constraint_request_model.py
+Title: Update Constraint Request Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to replace an existing FORGE constraint.
+Define the request to replace an existing FORGE specification constraint.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: existing, constraint.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the existing constraint using its deletion contract.
+- Carry the replacement constraint using its creation contract.
+- Reject unexpected request properties.
+"""
 
 from __future__ import annotations
 

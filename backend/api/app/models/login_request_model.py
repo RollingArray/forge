@@ -1,9 +1,20 @@
 """
 File: login_request_model.py
-Purpose: Pydantic model for the authentication login API request.
+Title: Login Request Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the request contract for FORGE authentication login.
+
+Responsibilities:
+-----------------
+- Accept the email address supplied for authentication.
+- Provide the request payload consumed by the login endpoint.
+- Represent the login input as a Pydantic model.
 """
 
 from pydantic import BaseModel

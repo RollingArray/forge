@@ -1,6 +1,21 @@
 """
 File: auth_user.py
-Purpose: Authenticated FORGE user identity.
+Title: Authenticated User Contract
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the stable identity representation of an authenticated FORGE user.
+
+Responsibilities:
+-----------------
+- Represent stable user identity and email address.
+- Capture the user's display name.
+- Support optional employee identification.
+- Preserve optional corporate profile attributes.
 """
 
 from dataclasses import dataclass

@@ -1,9 +1,20 @@
 """
 File: data_model_access.py
-Purpose: Domain interface for FORGE data model access.
+Title: Data Model Access Contract
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the domain representation of user access to a shared data model.
+
+Responsibilities:
+-----------------
+- Associate a user with a shared data model.
+- Represent the granted collaboration role.
+- Preserve the access grant timestamp.
 """
 
 from dataclasses import dataclass

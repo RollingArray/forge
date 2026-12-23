@@ -1,5 +1,21 @@
 """
-FORGE AI prompt for field constraint proposals.
+File: constraint_proposal_prompt.py
+Title: Field Constraint Proposal Prompt
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define instructions for AI-assisted field constraint proposals.
+
+Responsibilities:
+-----------------
+- Guide constraint proposal generation.
+- Restrict proposals to supported constraint operators.
+- Require structured constraint output.
+- Keep proposals advisory for application validation.
 """
 
 CONSTRAINT_PROPOSAL_SYSTEM_PROMPT = """

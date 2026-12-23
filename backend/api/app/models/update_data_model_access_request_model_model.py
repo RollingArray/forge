@@ -1,4 +1,6 @@
-"""Update Data Model Access Request Model Model
+"""
+File: update_data_model_access_request_model_model.py
+Title: Update Data Model Access Request Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-Define the UpdateDataModelAccessRequestModel data model used by FORGE.
+Define a request to change a user's access role for a FORGE data model.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: role.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Specify the replacement data model access role.
+- Use the shared access-role enumeration.
+- Provide the role update contract for access management workflows.
+"""
 
 from pydantic import BaseModel, ConfigDict
 

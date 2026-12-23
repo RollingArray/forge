@@ -1,9 +1,21 @@
 """
 File: data_model.py
-Purpose: Domain interface for FORGE data models.
+Title: Data Model Domain Contract
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the domain representation of a FORGE synthetic data model.
+
+Responsibilities:
+-----------------
+- Represent data model identity and ownership.
+- Capture descriptive metadata, color and tags.
+- Track the data model lifecycle status.
+- Preserve creation and modification timestamps.
 """
 
 from dataclasses import dataclass

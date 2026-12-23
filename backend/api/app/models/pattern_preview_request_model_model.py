@@ -1,4 +1,6 @@
-"""Pattern Preview Request Model Model
+"""
+File: pattern_preview_request_model_model.py
+Title: Pattern Preview Request Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to generate deterministic APG preview values.
+Define the request contract for generating deterministic APG pattern previews.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: pattern, sample_count.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Carry the pattern expression to preview.
+- Configure the requested sample count.
+- Constrain the sample count to the supported range of one to five.
+- Reject unexpected request properties.
+"""
 
 from pydantic import BaseModel, ConfigDict, Field
 

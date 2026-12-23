@@ -1,15 +1,20 @@
 """
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
-
 File: auth_session.py
-Purpose: Authenticated FORGE session contract.
+Title: Authentication Session Contract
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
 
-============================================================================
+Purpose:
+--------
+Define the authenticated session returned after successful FORGE login.
+
+Responsibilities:
+-----------------
+- Represent the issued access token.
+- Capture the token type.
+- Associate the authenticated user identity with the session.
 """
 
 from dataclasses import dataclass

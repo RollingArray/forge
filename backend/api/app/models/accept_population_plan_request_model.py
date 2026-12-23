@@ -1,4 +1,6 @@
-"""Accept Population Plan Request Model
+"""
+File: accept_population_plan_request_model.py
+Title: Accept Population Plan Request Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-Define the AcceptPopulationPlanRequest data model used by FORGE.
+Define the request contract for accepting a proposed population plan.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: populations.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Represent the accepted population counts by entity.
+- Reject unexpected request properties through strict model configuration.
+- Provide validated input for population plan acceptance workflows.
+"""
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 

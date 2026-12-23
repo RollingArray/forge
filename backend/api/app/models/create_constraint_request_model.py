@@ -1,4 +1,6 @@
-"""Create Constraint Request Model
+"""
+File: create_constraint_request_model.py
+Title: Create Constraint Request Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to create a FORGE constraint.
+Define and validate a request to create a FORGE specification constraint.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: entity, field, operator, value.
-- Implement model validation and behavior through: validate_name."""
+- Identify the entity and field to which the constraint applies.
+- Represent the constraint operator and comparison value.
+- Normalize entity and field names by trimming whitespace.
+- Reject empty entity and field identifiers.
+"""
 
 from __future__ import annotations
 

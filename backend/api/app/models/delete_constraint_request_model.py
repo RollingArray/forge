@@ -1,4 +1,6 @@
-"""Delete Constraint Request Model
+"""
+File: delete_constraint_request_model.py
+Title: Delete Constraint Request Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-Identifies an existing FORGE constraint.
+Define the identifying details of an existing FORGE constraint.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: entity, field, operator, value.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the entity and field associated with the constraint.
+- Represent the constraint operator and comparison value.
+- Provide the identifying contract required by constraint deletion workflows.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""Execution Context Job Model Model
+"""
+File: execution_context_job_model_model.py
+Title: Execution Context Job Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Minimal generation job information for navigation.
+Represent the generation job information needed by execution navigation.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: job_id, status, progress, total_target_rows, total_generated_rows, created_at.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the generation job and its current status.
+- Expose job progress as a value between zero and one.
+- Report target and generated row counts.
+- Include the job creation timestamp.
+"""
 
 from datetime import datetime
 

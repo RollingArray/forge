@@ -1,4 +1,6 @@
-"""Population Target Request Model
+"""
+File: population_target_request_model.py
+Title: Population Target Request Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Define the PopulationTargetRequest data model used by FORGE.
+Define and validate the requested target population for a generation operation.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: target, driver.
-- Implement model validation and behavior through: validate_target, validate_driver."""
+- Carry a positive target population count.
+- Identify the entity or population driver.
+- Reject boolean values supplied as population counts.
+- Validate and normalize the driver as a non-empty string.
+"""
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 

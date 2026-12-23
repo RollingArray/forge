@@ -1,8 +1,22 @@
 """
-Canonical vocabulary for FORGE specification authoring.
+File: specification_vocabulary.py
+Title: Specification Vocabulary
 
-Keep accepted API values here so specification models, AI proposal
-contracts and CSV import share the same definitions.
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define canonical literal types accepted by FORGE specifications.
+
+Responsibilities:
+-----------------
+- Define supported field and identity types.
+- Define generation strategies and distributions.
+- Define semantic generation and character-set values.
+- Define relationship and participation types.
+- Define supported constraint operators.
 """
 
 from typing import Literal

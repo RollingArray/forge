@@ -1,9 +1,21 @@
 """
 File: authentication_errors.py
-Purpose: Authentication errors used by the FORGE backend.
+Title: Authentication Errors
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define application exceptions for FORGE authentication failures.
+
+Responsibilities:
+-----------------
+- Provide a common authentication exception type.
+- Represent disallowed email-domain failures.
+- Represent missing development-user configuration.
+- Allow authentication failures to be handled consistently.
 """
 
 

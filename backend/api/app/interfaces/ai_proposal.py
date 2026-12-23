@@ -1,6 +1,21 @@
 """
 File: ai_proposal.py
-Purpose: Domain contract for persisted FORGE AI proposals.
+Title: AI Proposal Domain Contract
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the immutable domain representation of persisted AI proposals.
+
+Responsibilities:
+-----------------
+- Represent AI proposal identity and ownership.
+- Capture proposal type and structured payload.
+- Associate proposals with their originating data model.
+- Preserve proposal creation timestamps.
 """
 
 from dataclasses import dataclass

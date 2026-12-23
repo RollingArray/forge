@@ -1,15 +1,21 @@
 """
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
-
 File: ai_settings.py
-Purpose: Loads and validates FORGE AI configuration.
+Title: AI Configuration
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
 
-============================================================================
+Purpose:
+--------
+Load and validate the configuration used by the FORGE AI provider.
+
+Responsibilities:
+-----------------
+- Define the validated AI configuration schema.
+- Load AI settings from the application configuration file.
+- Reject unsupported configuration properties.
+- Provide validated settings to AI provider integrations.
 """
 
 import json

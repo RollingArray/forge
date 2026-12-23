@@ -1,4 +1,6 @@
-"""Update Entity Population Request Model
+"""
+File: update_entity_population_request_model.py
+Title: Update Entity Population Request Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to update a FORGE entity population.
+Define a request to update the population count of a FORGE entity.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: count.
-- Implement model validation and behavior through: validate_count."""
+- Carry the replacement non-negative population count.
+- Reject boolean values supplied as integer counts.
+- Reject unexpected request properties.
+"""
 
 from __future__ import annotations
 

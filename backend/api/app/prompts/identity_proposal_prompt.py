@@ -1,5 +1,21 @@
 """
-FORGE AI prompt for entity identity proposals.
+File: identity_proposal_prompt.py
+Title: Entity Identity Proposal Prompt
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define instructions for AI-assisted entity identity proposals.
+
+Responsibilities:
+-----------------
+- Identify existing fields selected for entity identity.
+- Prevent invention or substitution of fields.
+- Define proposal and clarification conditions.
+- Restrict responses to supported identity outcomes.
 """
 
 IDENTITY_PROPOSAL_SYSTEM_PROMPT = """

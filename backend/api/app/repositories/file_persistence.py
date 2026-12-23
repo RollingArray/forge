@@ -1,7 +1,22 @@
 """
-Shared, cross-platform persistence primitives for generation state files.
-"""
+File: file_persistence.py
+Title: Generation File Persistence
 
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide durable, atomic file persistence for generation state.
+
+Responsibilities:
+-----------------
+- Synchronize directory metadata where supported.
+- Coordinate generation file access across processes.
+- Atomically replace files using temporary files.
+- Retry transient Windows file replacement failures.
+"""
 from __future__ import annotations
 
 import errno

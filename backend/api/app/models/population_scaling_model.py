@@ -1,4 +1,6 @@
-"""Population Scaling Model
+"""
+File: population_scaling_model.py
+Title: Population Scaling
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-Controls whether an entity may scale with the dataset target.
+Define the population scaling modes available to FORGE specification entities.
 
 Responsibilities:
 -----------------
-- Define the model's domain values and configuration behavior.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Represent fixed population behavior.
+- Represent population behavior that scales with the dataset target.
+- Provide string-valued enumeration members for API and specification contracts.
+"""
 
 from __future__ import annotations
 

@@ -1,9 +1,21 @@
 """
 File: activity.py
-Purpose: FORGE activity domain contract.
+Title: Activity Domain Contract
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the immutable domain representation of a FORGE activity event.
+
+Responsibilities:
+-----------------
+- Represent persisted activity event identity and ownership.
+- Capture the activity actor, type, title and description.
+- Associate activities with data models and generation jobs.
+- Preserve event timestamps and optional metadata.
 """
 
 from dataclasses import dataclass

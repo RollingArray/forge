@@ -1,9 +1,21 @@
 """
 File: token_service.py
-Purpose: Create and validate development access tokens for FORGE.
+Title: Access Token Service
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Create and validate signed development access tokens for FORGE users.
+
+Responsibilities:
+-----------------
+- Load development token configuration.
+- Validate the configured JWT signing secret.
+- Create signed access tokens with user identity claims and expiry.
+- Validate access tokens and resolve authenticated user details.
 """
 
 from datetime import datetime, timedelta, timezone

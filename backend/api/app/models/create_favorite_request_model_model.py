@@ -1,4 +1,6 @@
-"""Create Favorite Request Model Model
+"""
+File: create_favorite_request_model_model.py
+Title: Create Favorite Request Model
 
 Author:
 -------
@@ -6,12 +8,16 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to favorite a data model or generation execution.
+Define the request contract for favoriting FORGE resources.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: resource_type, data_model_id, job_id, entity_name.
-- Implement model validation and behavior through: validate_resource_reference."""
+- Identify the favorite resource type and associated data model.
+- Carry optional job and generated entity references.
+- Require job identifiers for job-specific resource types.
+- Require entity names for generated-table favorites.
+- Reject references that do not match the selected resource type.
+"""
 
 from pydantic import BaseModel, ConfigDict, model_validator
 

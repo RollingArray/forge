@@ -1,5 +1,6 @@
 """
 File: generation_validation_result.py
+Title: Generation Validation Result
 
 Author:
 -------
@@ -7,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Defines the result contract returned by generation validation.
+Define the result contract returned by FORGE generation validation.
 
 Responsibilities:
 -----------------
-- Represent the overall validation outcome.
-- Expose validation counts, errors, warnings and evidence.
+- Represent the overall generation validation outcome.
+- Expose entity and generated-row counts.
+- Collect validation errors and warnings.
+- Provide structured validation evidence.
+- Expose derived validation error counts.
 """
 
 from dataclasses import dataclass, field

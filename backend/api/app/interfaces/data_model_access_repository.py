@@ -1,9 +1,21 @@
 """
 File: data_model_access_repository.py
-Purpose: Repository contract for FORGE data model access.
+Title: Data Model Access Repository Contract
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define persistence operations for data model collaboration access.
+
+Responsibilities:
+-----------------
+- Specify granting access to a user.
+- Define retrieval of access records by data model or user.
+- Specify lookup of an individual user's access.
+- Define role updates and access revocation.
 """
 
 from abc import ABC, abstractmethod

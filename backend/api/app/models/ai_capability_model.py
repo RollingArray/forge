@@ -1,15 +1,20 @@
 """
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
-
 File: ai_capability_model.py
-Purpose: Defines the API contract for FORGE AI capabilities.
+Title: AI Capability Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
 
-============================================================================
+Purpose:
+--------
+Define the API response describing the availability and configuration of FORGE AI.
+
+Responsibilities:
+-----------------
+- Report whether AI capabilities are currently available.
+- Identify the configured provider, execution mode, and model.
+- Expose a descriptive capability status message to API consumers.
 """
 
 from pydantic import BaseModel

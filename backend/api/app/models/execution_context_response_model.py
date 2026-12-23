@@ -1,4 +1,6 @@
-"""Execution Context Response Model
+"""
+File: execution_context_response_model.py
+Title: Execution Context Response Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-All data models available to the execution navigation selector.
+Define the response containing data models available to execution navigation.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: data_models.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Return the data models visible to the current user.
+- Use the execution context data model for each entry.
+- Default the collection to an empty list.
+"""
 
 from pydantic import BaseModel, Field
 

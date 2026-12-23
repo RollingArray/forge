@@ -1,4 +1,6 @@
-"""Create Foreign Key Request Model
+"""
+File: create_foreign_key_request_model.py
+Title: Create Foreign Key Request Model
 
 Author:
 -------
@@ -6,12 +8,16 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to create a deterministic FORGE foreign key.
+Define and validate a deterministic foreign key creation request.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: source_entity, source_fields, target_entity.
-- Implement model validation and behavior through: validate_entity_name, validate_source_fields."""
+- Identify the source entity and its participating fields.
+- Identify the target entity for the foreign key mapping.
+- Normalize source and target entity names.
+- Reject empty or duplicate source field names.
+- Ensure source field entries are valid non-empty strings.
+"""
 
 from __future__ import annotations
 

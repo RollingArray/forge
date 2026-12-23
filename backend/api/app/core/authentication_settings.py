@@ -1,9 +1,21 @@
 """
 File: authentication_settings.py
-Purpose: Load and validate FORGE authentication configuration.
+Title: Authentication Configuration
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Load and validate the configuration used by FORGE authentication.
+
+Responsibilities:
+-----------------
+- Define the development token configuration schema.
+- Define the application authentication configuration schema.
+- Load authentication settings from the configuration file.
+- Reject unsupported configuration properties.
 """
 
 import json

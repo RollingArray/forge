@@ -1,5 +1,23 @@
-# FORGE — Framework for Observed Rules, Generation & Engineered Data
-# Production API model for Data Model list responses.
+"""
+File: data_model_list_item_model.py
+Title: Data Model List Item Model
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the API representation of a data model in listing responses.
+
+Responsibilities:
+-----------------
+- Identify the data model and its owner.
+- Expose the model name, description, color, tags, and status.
+- Include creation and update timestamps.
+- Represent the current user's access role.
+- Expose entity and relationship summary counts.
+"""
 
 from datetime import datetime
 from typing import Literal

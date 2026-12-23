@@ -1,4 +1,6 @@
-"""Update Entity Identity Request Model
+"""
+File: update_entity_identity_request_model.py
+Title: Update Entity Identity Request Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to define the identity fields for a FORGE entity.
+Define and validate the identity fields for a FORGE specification entity.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: fields.
-- Implement model validation and behavior through: validate_fields."""
+- Carry the list of fields that define entity identity.
+- Require at least one identity field.
+- Trim surrounding whitespace from field names.
+- Reject empty and duplicate identity field names.
+"""
 
 from __future__ import annotations
 

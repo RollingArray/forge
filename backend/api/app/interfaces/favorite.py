@@ -1,6 +1,21 @@
 """
 File: favorite.py
-Purpose: Domain model for a user's favorite resource.
+Title: Favorite Domain Contract
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the domain representation of a user's favorited resource.
+
+Responsibilities:
+-----------------
+- Define supported favorite resource types.
+- Identify resource types associated with generation jobs.
+- Represent favorite ownership and resource references.
+- Preserve optional job and entity details with creation time.
 """
 
 from dataclasses import dataclass

@@ -1,15 +1,21 @@
 """
-============================================================================
-FORGE — Framework for Observed Rules, Generation & Engineered Data
-============================================================================
-
 File: semantic_prompt.py
-Purpose: Defines the system prompt for FORGE semantic field previews.
+Title: Semantic Preview Prompt
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
 
-============================================================================
+Purpose:
+--------
+Define instructions for AI-assisted semantic field value previews.
+
+Responsibilities:
+-----------------
+- Generate representative values for semantic fields.
+- Preserve the meaning of the supplied field description.
+- Enforce the required preview output format.
+- Request clarification when the input is ambiguous.
 """
 
 SEMANTIC_PREVIEW_SYSTEM_PROMPT = """

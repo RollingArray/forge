@@ -1,4 +1,6 @@
-"""Data Model Access Model Model
+"""
+File: data_model_access_model_model.py
+Title: Data Model Access Model
 
 Author:
 -------
@@ -6,12 +8,16 @@ Ranjoy Sen
 
 Purpose:
 --------
-Represent a data model access record in the API.
+Represent a user's access grant for a FORGE data model.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: data_model_id, user_id, display_name, email, role, granted_at.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the data model and user associated with the access grant.
+- Expose the user's display name and email address.
+- Represent the assigned access role.
+- Include the optional access grant timestamp.
+- Support model construction from compatible object attributes.
+"""
 
 from datetime import datetime
 

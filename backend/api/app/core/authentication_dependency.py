@@ -1,9 +1,21 @@
 """
 File: authentication_dependency.py
-Purpose: FastAPI authentication dependency for protected FORGE APIs.
+Title: Authentication Dependency
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Provide the FastAPI dependency for authenticating protected FORGE APIs.
+
+Responsibilities:
+-----------------
+- Extract Bearer credentials from incoming API requests.
+- Validate access tokens through the token service.
+- Resolve authenticated users for protected endpoints.
+- Return standardized unauthorized responses for invalid credentials.
 """
 
 from fastapi import Depends, HTTPException, status

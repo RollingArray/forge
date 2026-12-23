@@ -1,4 +1,6 @@
-"""Execution Context Data Model Model
+"""
+File: execution_context_data_model_model.py
+Title: Execution Context Data Model
 
 Author:
 -------
@@ -6,12 +8,14 @@ Ranjoy Sen
 
 Purpose:
 --------
-A visible data model and its generation jobs.
+Represent a visible data model and its associated generation jobs.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: data_model_id, name, jobs.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the data model and expose its display name.
+- Include the generation jobs associated with the data model.
+- Default the job collection to an empty list.
+"""
 
 from pydantic import BaseModel, Field
 

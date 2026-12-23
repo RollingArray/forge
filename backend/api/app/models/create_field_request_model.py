@@ -1,4 +1,6 @@
-"""Create Field Request Model
+"""
+File: create_field_request_model.py
+Title: Create Field Request Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Request to add a field to a FORGE entity.
+Define and validate a request to add a field to a FORGE entity.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: name, type, identity, generation.
-- Implement model validation and behavior through: validate_name."""
+- Represent the field name and specification field type.
+- Carry optional identity and generation configurations.
+- Normalize the field name before validation.
+- Reject non-string and whitespace-only field names.
+"""
 
 from __future__ import annotations
 

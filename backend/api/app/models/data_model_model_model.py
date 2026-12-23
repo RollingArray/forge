@@ -1,4 +1,6 @@
-"""Data Model Model Model
+"""
+File: data_model_model_model.py
+Title: Data Model Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-API representation of a FORGE data model.
+Define the API representation of a FORGE data model.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: data_model_id, owner_user_id, name, description, color, tags, status, created_at, updated_at.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Identify the data model and its owner.
+- Expose the model name, description, color, and tags.
+- Represent the current model status.
+- Include creation and update timestamps.
+"""
 
 from datetime import datetime
 

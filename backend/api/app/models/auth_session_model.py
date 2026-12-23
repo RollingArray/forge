@@ -1,9 +1,20 @@
 """
 File: auth_session_model.py
-Purpose: Pydantic model for an authenticated FORGE session.
+Title: Authentication Session Model
 
-Author: Ranjoy Sen
-Email: ranjoy.sen@collins.com
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define the API response returned after successful FORGE authentication.
+
+Responsibilities:
+-----------------
+- Represent the issued access token and token type.
+- Include the authenticated user's profile.
+- Provide the established camelCase response aliases.
 """
 
 from pydantic import BaseModel, ConfigDict

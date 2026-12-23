@@ -1,4 +1,6 @@
-"""Field Generation Model Model
+"""
+File: field_generation_model_model.py
+Title: Field Generation Model
 
 Author:
 -------
@@ -6,12 +8,16 @@ Ranjoy Sen
 
 Purpose:
 --------
-Generation configuration for a FORGE field.
+Represent the generation configuration associated with a FORGE specification field.
 
 Responsibilities:
 -----------------
-- Declare typed model fields: strategy, distribution, generator, parameters.
-- Provide a structured representation for the relevant FORGE API or service workflow."""
+- Represent the selected generation strategy.
+- Carry an optional probability distribution.
+- Represent the selected string generator.
+- Expose optional strategy-specific generation parameters.
+- Reject unexpected configuration properties.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""Persistence Model
+"""
+File: persistence_model.py
+Title: Persistence Model
 
 Author:
 -------
@@ -6,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Define the common strict configuration model used by persisted FORGE models.
+Provide the common immutable and strict Pydantic configuration for persisted models.
 
 Responsibilities:
 -----------------
-- Provide shared configuration behavior for persisted models.
-- Apply common validation and model configuration rules."""
+- Reject properties not declared by the persisted model.
+- Prevent mutation after model construction.
+- Validate assignments according to the shared model configuration.
+- Provide a common base for persistence model definitions.
+"""
 
 from __future__ import annotations
 

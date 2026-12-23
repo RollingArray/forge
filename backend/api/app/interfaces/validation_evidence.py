@@ -1,5 +1,6 @@
 """
 File: validation_evidence.py
+Title: Validation Evidence Contract
 
 Author:
 -------
@@ -7,12 +8,15 @@ Ranjoy Sen
 
 Purpose:
 --------
-Defines the evidence contract produced by generation validation.
+Define the structured evidence produced during generation validation.
 
 Responsibilities:
 -----------------
 - Represent evidence across validation categories.
 - Preserve machine-readable validation evidence.
+- Capture completeness, schema and key validation results.
+- Represent domain validity, coverage and rule outcomes.
+- Serialize collected evidence into a dictionary.
 """
 
 from dataclasses import dataclass, field

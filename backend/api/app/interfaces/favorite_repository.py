@@ -1,6 +1,21 @@
 """
 File: favorite_repository.py
-Purpose: Persistence contract for user favorites.
+Title: Favorite Repository Contract
+
+Author:
+-------
+Ranjoy Sen
+
+Purpose:
+--------
+Define persistence operations for user favorites.
+
+Responsibilities:
+-----------------
+- Specify favorite creation and duplicate handling.
+- Define retrieval of favorites by user identity.
+- Specify ownership-aware favorite deletion.
+- Provide a persistence abstraction for favorite services.
 """
 
 from abc import ABC, abstractmethod
