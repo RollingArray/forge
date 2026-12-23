@@ -1,17 +1,22 @@
 """
 File: file_lock.py
-Purpose: Cross-platform thread and process locking for FORGE repositories.
+Title: Cross-Platform File Locking
 
-Uses native operating-system locking APIs to coordinate repository access
-between independent FORGE processes on Unix-like and Windows systems.
+Author:
+-------
+Ranjoy Sen
 
-file_lock_transaction() provides:
-- Shared per-path thread locking.
-- Cross-process operating-system locking.
-- Safe nested transactions within the same thread.
-- Bounded acquisition with an explicit timeout.
+Purpose:
+--------
+Provide thread-safe and cross-process repository locking.
+
+Responsibilities:
+-----------------
+- Acquire exclusive operating-system file locks.
+- Coordinate threads using canonical lock paths.
+- Support nested transactions and bounded timeouts.
+- Handle inherited lock state safely after process forks.
 """
-
 import errno
 import os
 import threading
@@ -20,23 +25,18 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator, Self
 
-
 _RETRY_INTERVAL_SECONDS = 0.05
 _DEFAULT_TRANSACTION_TIMEOUT_SECONDS = 30.0
-
 
 class FileLockTimeout(TimeoutError):
     """Raised when a file lock cannot be acquired before its deadline."""
 
-
 class CrossPlatformFileLock:
     """
-    Manage an exclusive process-level lock for a repository file path.
+    Manage an exclusive process-level file lock.
 
-    The lock is acquired explicitly or through context-manager entry and
-    released when the context exits.
-
-    Passing no timeout preserves the original blocking behavior.
+    Supports explicit acquisition and context-manager use.
+    A missing timeout retains blocking acquisition.
     """
 
     def __init__(self, path: Path) -> None:
@@ -184,11 +184,9 @@ class CrossPlatformFileLock:
     def __exit__(self, exc_type, exc_value, traceback) -> None:
         self.release()
 
-
 def create_file_lock(path: Path) -> CrossPlatformFileLock:
-    """Return an unacquired process-safe lock for the specified path."""
+    """Create an unacquired process-safe lock."""
     return CrossPlatformFileLock(path)
-
 
 # Shared thread locks ensure that threads in this process coordinate before
 # attempting the OS lock. The registry is shared by all repository consumers.
@@ -200,24 +198,20 @@ _transaction_state = threading.local()
 # discoverable until their descriptors have been closed.
 _active_file_locks: dict[int, CrossPlatformFileLock] = {}
 
-
 def _before_fork() -> None:
     """Prevent registry mutation while the process is being forked."""
     _registry_guard.acquire()
-
 
 def _after_fork_parent() -> None:
     """Release the registry guard in the parent after fork."""
     _registry_guard.release()
 
-
 def _after_fork_child() -> None:
     """
-    Close inherited descriptor copies and reset process-local lock state.
+    Close inherited descriptors and reset child-process lock state.
 
-    Do not explicitly unlock inherited OS locks. On POSIX, flock ownership
-    is associated with the open-file description and the parent must retain
-    its lock until its own descriptor is released.
+    Never explicitly unlock inherited OS locks. POSIX flock ownership
+    remains associated with the open-file description.
     """
     global _registry_guard
     global _path_locks
@@ -242,7 +236,6 @@ def _after_fork_child() -> None:
     _active_file_locks = {}
     _registry_guard = threading.Lock()
 
-
 if hasattr(os, "register_at_fork"):
     os.register_at_fork(
         before=_before_fork,
@@ -250,12 +243,10 @@ if hasattr(os, "register_at_fork"):
         after_in_child=_after_fork_child,
     )
 
-
 def _canonical_lock_path(path: Path) -> tuple[str, Path]:
     resolved = Path(path).resolve()
     key = os.path.normcase(str(resolved))
     return key, Path(key)
-
 
 def _get_thread_lock(key: str) -> threading.RLock:
     with _registry_guard:
@@ -265,12 +256,10 @@ def _get_thread_lock(key: str) -> threading.RLock:
             _path_locks[key] = lock
         return lock
 
-
 def _remaining_time(deadline: float | None) -> float | None:
     if deadline is None:
         return None
     return max(0.0, deadline - time.monotonic())
-
 
 def _acquire_thread_lock(
     lock: threading.RLock,
@@ -290,24 +279,17 @@ def _acquire_thread_lock(
             f"Timed out acquiring thread lock: {path}"
         )
 
-
 @contextmanager
 def file_lock_transaction(
     lock_path: Path,
     timeout: float | None = _DEFAULT_TRANSACTION_TIMEOUT_SECONDS,
 ) -> Iterator[None]:
     """
-    Acquire a reentrant thread lock and an exclusive process lock.
+    Acquire reentrant thread and process locks for a canonical path.
 
-    Nested transactions for the same canonical path and thread acquire the
-    thread RLock again but reuse the outermost OS lock.
-
-    The timeout is a total acquisition budget covering both lock layers.
-    Pass None for an indefinite wait.
-
-    Forking from the current thread while it holds an active transaction
-    is unsupported. Forking from another thread is supported through
-    the registered child-process cleanup handlers.
+    Nested calls reuse the outer OS lock. Timeout covers both lock layers;
+    pass None to wait indefinitely. Forking while holding a transaction
+    is unsupported; forks from other threads use child cleanup handlers.
     """
 
     if timeout is not None and timeout < 0:
