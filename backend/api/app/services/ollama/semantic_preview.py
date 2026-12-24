@@ -21,6 +21,7 @@ import json
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 from app.prompts.semantic_prompt import SEMANTIC_PREVIEW_SYSTEM_PROMPT
+from app.constants.ai_proposal_vocabulary import PROPOSAL_STATUSES, PROPOSAL_STATUS_PROPOSE
 from app.interfaces.ai_provider import AISemanticPreview
 
 
@@ -60,11 +61,7 @@ class SemanticPreviewMixin:
                 "properties": {
                     "status": {
                         "type": "string",
-                        "enum": [
-                            "PROPOSE",
-                            "CLARIFY",
-                            "UNSUPPORTED",
-                        ],
+                        "enum": list(PROPOSAL_STATUSES),
                     },
                     "message": {
                         "type": "string",
@@ -137,11 +134,7 @@ class SemanticPreviewMixin:
         preview_message = preview.get("message")
         preview_values = preview.get("preview_values")
 
-        if preview_status not in {
-            "PROPOSE",
-            "CLARIFY",
-            "UNSUPPORTED",
-        }:
+        if preview_status not in PROPOSAL_STATUSES:
             raise RuntimeError(
                 "FORGE AI returned an invalid semantic preview status.",
             )
@@ -167,7 +160,7 @@ class SemanticPreviewMixin:
                 "FORGE AI semantic preview contains invalid STRING values.",
             )
 
-        if preview_status == "PROPOSE":
+        if preview_status == PROPOSAL_STATUS_PROPOSE:
             if len(preview_values) != 10:
                 raise RuntimeError(
                     "FORGE AI semantic preview must contain exactly 10 values.",

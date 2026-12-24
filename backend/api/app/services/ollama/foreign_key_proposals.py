@@ -25,6 +25,7 @@ import json
 from typing import Callable
 from urllib.error import URLError
 
+from app.constants.ai_proposal_vocabulary import PROPOSAL_EDIT_MODE, PROPOSAL_MODES, PROPOSAL_STATUSES, PROPOSAL_STATUS_PROPOSE
 from app.interfaces.ai_provider import AIForeignKeyProposal
 from app.prompts.foreign_key_proposal_prompt import (
     FORGE_FOREIGN_KEY_PROPOSAL_SYSTEM_PROMPT,
@@ -35,16 +36,16 @@ def _propose_foreign_key(model: str, request_foreign_key_proposal: Callable[[dic
     """Generate a structured FORGE foreign key proposal."""
     normalized_mode = mode.strip().upper()
     normalized_request = request.strip()
-    if normalized_mode not in {'CREATE', 'EDIT'}:
+    if normalized_mode not in PROPOSAL_MODES:
         raise ValueError('Foreign key proposal mode must be CREATE or EDIT.')
     if len(entities) < 2:
         raise ValueError('At least two entities are required for a foreign key proposal.')
     if not normalized_request:
         raise ValueError('Foreign key proposal request must not be empty.')
-    if normalized_mode == 'EDIT' and existing_foreign_key is None:
+    if normalized_mode == PROPOSAL_EDIT_MODE and existing_foreign_key is None:
         raise ValueError('Existing foreign key is required in EDIT mode.')
     payload = {'mode': normalized_mode, 'entities': entities, 'request': normalized_request, 'existing_foreign_key': existing_foreign_key}
-    request_payload = {'model': model, 'messages': [{'role': 'system', 'content': FORGE_FOREIGN_KEY_PROPOSAL_SYSTEM_PROMPT}, {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}], 'stream': False, 'format': {'type': 'object', 'properties': {'status': {'type': 'string', 'enum': ['PROPOSE', 'CLARIFY', 'UNSUPPORTED']}, 'message': {'type': 'string'}, 'proposal': {'type': ['object', 'null'], 'properties': {'source_entity': {'type': 'string'}, 'source_fields': {'type': 'array', 'items': {'type': 'string'}}, 'target_entity': {'type': 'string'}}, 'required': ['source_entity', 'source_fields', 'target_entity'], 'additionalProperties': False}}, 'required': ['status', 'message', 'proposal'], 'additionalProperties': False}}
+    request_payload = {'model': model, 'messages': [{'role': 'system', 'content': FORGE_FOREIGN_KEY_PROPOSAL_SYSTEM_PROMPT}, {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}], 'stream': False, 'format': {'type': 'object', 'properties': {'status': {'type': 'string', 'enum': list(PROPOSAL_STATUSES)}, 'message': {'type': 'string'}, 'proposal': {'type': ['object', 'null'], 'properties': {'source_entity': {'type': 'string'}, 'source_fields': {'type': 'array', 'items': {'type': 'string'}}, 'target_entity': {'type': 'string'}}, 'required': ['source_entity', 'source_fields', 'target_entity'], 'additionalProperties': False}}, 'required': ['status', 'message', 'proposal'], 'additionalProperties': False}}
     try:
         provider_response = request_foreign_key_proposal(request_payload)
     except (OSError, URLError) as exc:
@@ -64,11 +65,11 @@ def _propose_foreign_key(model: str, request_foreign_key_proposal: Callable[[dic
     proposal_status = proposal_response.get('status')
     response_message = proposal_response.get('message')
     proposal = proposal_response.get('proposal')
-    if proposal_status not in {'PROPOSE', 'CLARIFY', 'UNSUPPORTED'}:
+    if proposal_status not in PROPOSAL_STATUSES:
         raise RuntimeError('FORGE AI foreign key proposal returned an invalid status.')
     if not isinstance(response_message, str) or not response_message.strip():
         raise RuntimeError('FORGE AI foreign key proposal returned an invalid message.')
-    if proposal_status != 'PROPOSE':
+    if proposal_status != PROPOSAL_STATUS_PROPOSE:
         if proposal is not None:
             raise RuntimeError('FORGE AI returned a proposal for a non-proposal status.')
         return AIForeignKeyProposal(status=proposal_status, message=response_message.strip(), proposal=None)

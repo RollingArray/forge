@@ -20,6 +20,7 @@ from app.constants.specification_vocabulary import (
     FIELD_TYPES,
     SEMANTIC_MODES,
 )
+from app.constants.ai_proposal_vocabulary import PROPOSAL_STATUSES, PROPOSAL_STATUS_PROPOSE
 from app.interfaces.ai_provider import AIFieldProposal
 
 def parse_field_proposal_response(payload):
@@ -38,11 +39,11 @@ def parse_field_proposal_response(payload):
     proposal_status = proposal_response.get('status')
     proposal_message = proposal_response.get('message')
     proposal = proposal_response.get('proposal')
-    if proposal_status not in {'PROPOSE', 'CLARIFY', 'UNSUPPORTED'}:
+    if proposal_status not in PROPOSAL_STATUSES:
         raise RuntimeError('FORGE AI returned an invalid field proposal status.')
     if not isinstance(proposal_message, str) or not proposal_message.strip():
         raise RuntimeError('FORGE AI field proposal is missing a valid message.')
-    if proposal_status != 'PROPOSE':
+    if proposal_status != PROPOSAL_STATUS_PROPOSE:
         if proposal is not None:
             raise RuntimeError('FORGE AI returned a proposal for a non-proposal status.')
         return AIFieldProposal(status=proposal_status, message=proposal_message.strip(), proposal=None)
@@ -73,4 +74,4 @@ def parse_field_proposal_response(payload):
     if generation is not None and (not isinstance(generation, dict)):
         raise RuntimeError('FORGE AI field proposal contains invalid generation metadata.')
     normalized_proposal = {'name': field_name.strip(), 'type': field_type, 'identity': identity, 'generation': generation}
-    return AIFieldProposal(status='PROPOSE', message=proposal_message.strip(), proposal=normalized_proposal)
+    return AIFieldProposal(status=PROPOSAL_STATUS_PROPOSE, message=proposal_message.strip(), proposal=normalized_proposal)

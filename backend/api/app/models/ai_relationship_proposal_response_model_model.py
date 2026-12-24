@@ -15,17 +15,15 @@ Responsibilities:
 - Return the proposed relationship when available."""
 
 from __future__ import annotations
-from typing import Literal
+
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.constants.ai_proposal_vocabulary import ProposalStatus
+
 from app.models.ai_relationship_proposal_model_model import AIRelationshipProposalModel
 
-RelationshipProposalStatus = Literal[
-    "PROPOSE",
-    "CLARIFY",
-    "UNSUPPORTED",
-]
+RelationshipProposalStatus = ProposalStatus
 
 class AIRelationshipProposalResponseModel(BaseModel):
     """Response returned by FORGE AI relationship authoring."""

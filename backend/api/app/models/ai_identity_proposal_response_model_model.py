@@ -15,17 +15,15 @@ Responsibilities:
 - Return the proposed entity identity when available."""
 
 from __future__ import annotations
-from typing import Literal
+
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.constants.ai_proposal_vocabulary import ProposalStatus
+
 from app.models.ai_identity_proposal_model_model import AIIdentityProposalModel
 
-IdentityProposalStatus = Literal[
-    "PROPOSE",
-    "CLARIFY",
-    "UNSUPPORTED",
-]
+IdentityProposalStatus = ProposalStatus
 
 class AIIdentityProposalResponseModel(BaseModel):
     """Response returned by FORGE AI identity authoring."""

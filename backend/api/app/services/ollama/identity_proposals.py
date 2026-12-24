@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 from urllib.error import URLError
 
+from app.constants.ai_proposal_vocabulary import PROPOSAL_EDIT_MODE, PROPOSAL_MODES, PROPOSAL_STATUSES, PROPOSAL_STATUS_PROPOSE
 from app.interfaces.ai_provider import AIIdentityProposal
 from app.prompts.identity_proposal_prompt import (
     IDENTITY_PROPOSAL_SYSTEM_PROMPT,
@@ -42,7 +43,7 @@ class IdentityProposalMixin:
 
         normalized_mode = mode.strip().upper()
 
-        if normalized_mode not in {"CREATE", "EDIT"}:
+        if normalized_mode not in PROPOSAL_MODES:
             raise ValueError(
                 "Identity proposal mode must be CREATE or EDIT.",
             )
@@ -66,7 +67,7 @@ class IdentityProposalMixin:
                 "Identity proposal request must not be empty.",
             )
 
-        if normalized_mode == "EDIT" and existing_identity is None:
+        if normalized_mode == PROPOSAL_EDIT_MODE and existing_identity is None:
             raise ValueError(
                 "Existing identity is required in EDIT mode.",
             )
@@ -97,11 +98,7 @@ class IdentityProposalMixin:
                 "properties": {
                     "status": {
                         "type": "string",
-                        "enum": [
-                            "PROPOSE",
-                            "CLARIFY",
-                            "UNSUPPORTED",
-                        ],
+                        "enum": list(PROPOSAL_STATUSES),
                     },
                     "message": {
                         "type": "string",
@@ -173,11 +170,7 @@ class IdentityProposalMixin:
         response_message = proposal_response.get("message")
         proposal = proposal_response.get("proposal")
 
-        if status not in {
-            "PROPOSE",
-            "CLARIFY",
-            "UNSUPPORTED",
-        }:
+        if status not in PROPOSAL_STATUSES:
             raise RuntimeError(
                 "FORGE AI identity proposal returned an invalid status.",
             )
@@ -190,7 +183,7 @@ class IdentityProposalMixin:
                 "FORGE AI identity proposal returned an invalid message.",
             )
 
-        if status == "PROPOSE":
+        if status == PROPOSAL_STATUS_PROPOSE:
             if not isinstance(proposal, dict):
                 raise RuntimeError(
                     "FORGE AI identity proposal is missing proposal data.",

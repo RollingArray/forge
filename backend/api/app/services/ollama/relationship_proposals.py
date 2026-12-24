@@ -22,6 +22,7 @@ from app.constants.specification_vocabulary import (
     RELATIONSHIP_PARTICIPATION_VALUES,
     RELATIONSHIP_TYPE_VALUES,
 )
+from app.constants.ai_proposal_vocabulary import PROPOSAL_EDIT_MODE, PROPOSAL_MODES, PROPOSAL_STATUSES
 from app.interfaces.ai_provider import AIRelationshipProposal
 from app.services.ollama.relationship_response import build_relationship_proposal
 from app.prompts.relationship_proposal_prompt import (
@@ -44,7 +45,7 @@ class RelationshipProposalMixin:
         normalized_mode = mode.strip().upper()
         normalized_request = request.strip()
 
-        if normalized_mode not in {"CREATE", "EDIT"}:
+        if normalized_mode not in PROPOSAL_MODES:
             raise ValueError(
                 "Relationship proposal mode must be CREATE or EDIT.",
             )
@@ -59,7 +60,7 @@ class RelationshipProposalMixin:
                 "Relationship proposal request must not be empty.",
             )
 
-        if normalized_mode == "EDIT" and existing_relationship is None:
+        if normalized_mode == PROPOSAL_EDIT_MODE and existing_relationship is None:
             raise ValueError(
                 "Existing relationship is required in EDIT mode.",
             )
@@ -92,11 +93,7 @@ class RelationshipProposalMixin:
                 "properties": {
                     "status": {
                         "type": "string",
-                        "enum": [
-                            "PROPOSE",
-                            "CLARIFY",
-                            "UNSUPPORTED",
-                        ],
+                        "enum": list(PROPOSAL_STATUSES),
                     },
                     "message": {
                         "type": "string",

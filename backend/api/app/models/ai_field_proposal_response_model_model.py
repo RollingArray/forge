@@ -15,17 +15,15 @@ Responsibilities:
 - Return the structured field proposal when available."""
 
 from __future__ import annotations
-from typing import Literal
+
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.constants.ai_proposal_vocabulary import ProposalStatus
+
 from app.models.ai_field_proposal_model_model import AIFieldProposalModel
 
-FieldProposalStatus = Literal[
-    "PROPOSE",
-    "CLARIFY",
-    "UNSUPPORTED",
-]
+FieldProposalStatus = ProposalStatus
 
 class AIFieldProposalResponseModel(BaseModel):
     model_config = ConfigDict(extra="forbid")

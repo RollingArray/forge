@@ -21,6 +21,7 @@ from app.constants.specification_vocabulary import (
     RELATIONSHIP_PARTICIPATION_VALUES,
     RELATIONSHIP_TYPES,
 )
+from app.constants.ai_proposal_vocabulary import PROPOSAL_STATUSES, PROPOSAL_STATUS_PROPOSE
 from app.interfaces.ai_provider import AIRelationshipProposal
 
 
@@ -39,11 +40,7 @@ def build_relationship_proposal(
     response_message = proposal_response.get("message")
     proposal = proposal_response.get("proposal")
 
-    if proposal_status not in {
-        "PROPOSE",
-        "CLARIFY",
-        "UNSUPPORTED",
-    }:
+    if proposal_status not in PROPOSAL_STATUSES:
         raise RuntimeError(
             "FORGE AI relationship proposal returned an invalid status.",
         )
@@ -56,7 +53,7 @@ def build_relationship_proposal(
             "FORGE AI relationship proposal returned an invalid message.",
         )
 
-    if proposal_status == "PROPOSE":
+    if proposal_status == PROPOSAL_STATUS_PROPOSE:
         if not isinstance(proposal, dict):
             raise RuntimeError(
                 "FORGE AI relationship proposal is missing proposal data.",

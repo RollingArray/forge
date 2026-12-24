@@ -23,6 +23,7 @@ import json
 from typing import Callable
 from urllib.error import URLError
 
+from app.constants.ai_proposal_vocabulary import PROPOSAL_EDIT_MODE, PROPOSAL_MODES, PROPOSAL_STATUSES, PROPOSAL_STATUS_PROPOSE
 from app.interfaces.ai_provider import AIConstraintProposal
 from app.prompts.constraint_proposal_prompt import (
     CONSTRAINT_PROPOSAL_SYSTEM_PROMPT,
@@ -33,16 +34,16 @@ def _propose_constraint(model: str, request_constraint_proposal: Callable[[dict[
     """Generate a structured FORGE constraint proposal."""
     normalized_mode = mode.strip().upper()
     normalized_request = request.strip()
-    if normalized_mode not in {'CREATE', 'EDIT'}:
+    if normalized_mode not in PROPOSAL_MODES:
         raise ValueError('Constraint proposal mode must be CREATE or EDIT.')
     if not entities:
         raise ValueError('At least one entity is required for a constraint proposal.')
     if not normalized_request:
         raise ValueError('Constraint proposal request must not be empty.')
-    if normalized_mode == 'EDIT' and existing_constraint is None:
+    if normalized_mode == PROPOSAL_EDIT_MODE and existing_constraint is None:
         raise ValueError('Existing constraint is required in EDIT mode.')
     payload = {'mode': normalized_mode, 'entities': entities, 'request': normalized_request, 'existing_constraint': existing_constraint}
-    request_payload = {'model': model, 'messages': [{'role': 'system', 'content': CONSTRAINT_PROPOSAL_SYSTEM_PROMPT}, {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}], 'stream': False, 'format': {'type': 'object', 'properties': {'status': {'type': 'string', 'enum': ['PROPOSE', 'CLARIFY', 'UNSUPPORTED']}, 'message': {'type': 'string'}, 'proposal': {'type': ['object', 'null'], 'properties': {'entity': {'type': 'string'}, 'field': {'type': 'string'}, 'operator': {'type': 'string', 'enum': ['>', '>=', '<', '<=', '==', '!=']}, 'value': {'type': ['string', 'integer', 'number', 'boolean']}}, 'required': ['entity', 'field', 'operator', 'value'], 'additionalProperties': False}}, 'required': ['status', 'message', 'proposal'], 'additionalProperties': False}}
+    request_payload = {'model': model, 'messages': [{'role': 'system', 'content': CONSTRAINT_PROPOSAL_SYSTEM_PROMPT}, {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}], 'stream': False, 'format': {'type': 'object', 'properties': {'status': {'type': 'string', 'enum': list(PROPOSAL_STATUSES)}, 'message': {'type': 'string'}, 'proposal': {'type': ['object', 'null'], 'properties': {'entity': {'type': 'string'}, 'field': {'type': 'string'}, 'operator': {'type': 'string', 'enum': ['>', '>=', '<', '<=', '==', '!=']}, 'value': {'type': ['string', 'integer', 'number', 'boolean']}}, 'required': ['entity', 'field', 'operator', 'value'], 'additionalProperties': False}}, 'required': ['status', 'message', 'proposal'], 'additionalProperties': False}}
     try:
         provider_response = request_constraint_proposal(request_payload)
     except (OSError, URLError) as exc:
@@ -62,11 +63,11 @@ def _propose_constraint(model: str, request_constraint_proposal: Callable[[dict[
     proposal_status = proposal_response.get('status')
     response_message = proposal_response.get('message')
     proposal = proposal_response.get('proposal')
-    if proposal_status not in {'PROPOSE', 'CLARIFY', 'UNSUPPORTED'}:
+    if proposal_status not in PROPOSAL_STATUSES:
         raise RuntimeError('FORGE AI constraint proposal returned an invalid status.')
     if not isinstance(response_message, str) or not response_message.strip():
         raise RuntimeError('FORGE AI constraint proposal returned an invalid message.')
-    if proposal_status != 'PROPOSE':
+    if proposal_status != PROPOSAL_STATUS_PROPOSE:
         if proposal is not None:
             raise RuntimeError('FORGE AI returned a proposal for a non-proposal status.')
         return AIConstraintProposal(status=proposal_status, message=response_message.strip(), proposal=None)
@@ -93,7 +94,7 @@ def _propose_constraint(model: str, request_constraint_proposal: Callable[[dict[
     if normalized_field not in entity_fields:
         raise RuntimeError('FORGE AI constraint proposal references an unknown field.')
     normalized_proposal = {'entity': normalized_entity, 'field': normalized_field, 'operator': operator, 'value': value}
-    return AIConstraintProposal(status='PROPOSE', message=response_message.strip(), proposal=normalized_proposal)
+    return AIConstraintProposal(status=PROPOSAL_STATUS_PROPOSE, message=response_message.strip(), proposal=normalized_proposal)
 
 class ConstraintProposalMixin:
     """Exposes AI-assisted constraint proposal capabilities."""

@@ -16,9 +16,11 @@ Responsibilities:
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.constants.ai_proposal_vocabulary import ProposalMode
 
 class AIConstraintProposalRequestModel(BaseModel):
     """Request for an AI constraint proposal."""
@@ -28,7 +30,7 @@ class AIConstraintProposalRequestModel(BaseModel):
     data_model_id: str = Field(min_length=1)
     regenerate: bool = False
 
-    mode: Literal["CREATE", "EDIT"]
+    mode: ProposalMode
     entities: list[dict[str, Any]] = Field(min_length=1)
     request: str = Field(min_length=1)
     existing_constraint: dict[str, Any] | None = None

@@ -15,17 +15,15 @@ Responsibilities:
 - Return the proposed constraint when available."""
 
 from __future__ import annotations
-from typing import Literal
+
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.constants.ai_proposal_vocabulary import ProposalStatus
+
 from app.models.ai_constraint_proposal_model_model import AIConstraintProposalModel
 
-ConstraintProposalStatus = Literal[
-    "PROPOSE",
-    "CLARIFY",
-    "UNSUPPORTED",
-]
+ConstraintProposalStatus = ProposalStatus
 
 class AIConstraintProposalResponseModel(BaseModel):
     """Response returned by FORGE AI constraint authoring."""
