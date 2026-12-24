@@ -20,7 +20,7 @@ Responsibilities:
 
 from typing import Any
 
-from .model import EntityPopulation, PopulationMode
+from app.interfaces.entity_population import EntityPopulation
 from .planning.planner import PopulationPlan, build_population_plan
 
 

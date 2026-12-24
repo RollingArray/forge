@@ -23,15 +23,16 @@ Responsibilities:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from fractions import Fraction
 from typing import Mapping, Sequence
+
+from .models import AllocationResult
+from app.models.population_allocation_status_model import PopulationAllocationStatus
 
 from .candidates import (
     _build_growth_candidate,
     _waterline_candidate,
 )
-
 from .constraints import (
     _INFEASIBLE_REPAIR,
     _close_constraints,
@@ -39,18 +40,6 @@ from .constraints import (
     _constraint_violations,
     _identity_parent_repair,
 )
-
-
-@dataclass(frozen=True)
-class AllocationResult:
-    target: int
-    populations: dict[str, int]
-    allocated_total: int
-    minimum_total: int
-    maximum_total: int | None
-    feasible: bool
-    reason: str | None = None
-    status: str = "UNRESOLVED"
 
 
 def _validate_count(value: object, name: str) -> int:
@@ -65,20 +54,6 @@ def _validate_names(names: Mapping[str, object], label: str) -> None:
     for name in names:
         if not isinstance(name, str) or not name.strip():
             raise ValueError(f"{label} contains an invalid entity name.")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def allocate_integer_populations(
@@ -105,13 +80,21 @@ def allocate_integer_populations(
 
     overlap = set(minimums) & set(fixed)
     if overlap:
-        raise ValueError("Entities cannot be both scalable and fixed: " + ", ".join(sorted(overlap)))
+        raise ValueError(
+            "Entities cannot be both scalable and fixed: " + ", ".join(sorted(overlap))
+        )
     unknown_maximums = set(maximums) - set(minimums)
     if unknown_maximums:
-        raise ValueError("Maximums supplied for unknown scalable entities: " + ", ".join(sorted(unknown_maximums)))
+        raise ValueError(
+            "Maximums supplied for unknown scalable entities: "
+            + ", ".join(sorted(unknown_maximums))
+        )
     unknown_priorities = set(priorities) - set(minimums)
     if unknown_priorities:
-        raise ValueError("Priorities supplied for unknown scalable entities: " + ", ".join(sorted(unknown_priorities)))
+        raise ValueError(
+            "Priorities supplied for unknown scalable entities: "
+            + ", ".join(sorted(unknown_priorities))
+        )
 
     normalized_maximums: dict[str, int | None] = {}
     normalized_priorities: dict[str, int] = {}
@@ -143,13 +126,29 @@ def allocate_integer_populations(
     initial = dict(fixed)
     initial.update(minimums)
     if target < minimum_total:
-        return AllocationResult(target, initial, minimum_total, minimum_total, maximum_total, False,
-                                f"Target {target:,} is below the minimum required population of {minimum_total:,}.", "INFEASIBLE")
+        return AllocationResult(
+            target,
+            initial,
+            minimum_total,
+            minimum_total,
+            maximum_total,
+            False,
+            f"Target {target:,} is below the minimum required population of {minimum_total:,}.",
+            PopulationAllocationStatus.INFEASIBLE,
+        )
     if maximum_total is not None and target > maximum_total:
         capped = dict(fixed)
         capped.update({name: maximum for name, maximum in normalized_maximums.items()})
-        return AllocationResult(target, capped, sum(capped.values()), minimum_total, maximum_total, False,
-                                f"Target {target:,} exceeds the maximum supported population of {maximum_total:,}.", "INFEASIBLE")
+        return AllocationResult(
+            target,
+            capped,
+            sum(capped.values()),
+            minimum_total,
+            maximum_total,
+            False,
+            f"Target {target:,} exceeds the maximum supported population of {maximum_total:,}.",
+            PopulationAllocationStatus.INFEASIBLE,
+        )
 
     scalable_names = set(minimums)
     closed, closure_reason = _close_constraints(
@@ -160,12 +159,32 @@ def allocate_integer_populations(
         target=target,
     )
     if closed is None:
-        status = "INFEASIBLE" if closure_reason and closure_reason.startswith("INFEASIBLE:") else "UNRESOLVED"
-        return AllocationResult(target, initial, sum(initial.values()), minimum_total, maximum_total, False,
-                                closure_reason, status)
+        status = (
+            PopulationAllocationStatus.INFEASIBLE
+            if closure_reason and closure_reason.startswith("INFEASIBLE:")
+            else PopulationAllocationStatus.UNRESOLVED
+        )
+        return AllocationResult(
+            target,
+            initial,
+            sum(initial.values()),
+            minimum_total,
+            maximum_total,
+            False,
+            closure_reason,
+            status,
+        )
     if sum(closed.values()) > target:
-        return AllocationResult(target, closed, sum(closed.values()), minimum_total, maximum_total, False,
-                                "Minimum constraint closure exceeds the requested target.", "INFEASIBLE")
+        return AllocationResult(
+            target,
+            closed,
+            sum(closed.values()),
+            minimum_total,
+            maximum_total,
+            False,
+            "Minimum constraint closure exceeds the requested target.",
+            PopulationAllocationStatus.INFEASIBLE,
+        )
 
     # Integer normalized waterline. Binary search is logarithmic in target;
     # each candidate performs bounded constraint propagation.
@@ -174,9 +193,13 @@ def allocate_integer_populations(
     while low + 1 < high:
         middle = (low + high) // 2
         candidate = _waterline_candidate(
-            closed, middle, priorities=normalized_priorities,
-            maximums=normalized_maximums, scalable_names=scalable_names,
-            constraints=compiled, target=target,
+            closed,
+            middle,
+            priorities=normalized_priorities,
+            maximums=normalized_maximums,
+            scalable_names=scalable_names,
+            constraints=compiled,
+            target=target,
         )
         if candidate is not None and sum(candidate.values()) <= target:
             low = middle
@@ -214,11 +237,20 @@ def allocate_integer_populations(
                 continue
             cost = sum(candidate.values()) - sum(current.values())
             if 0 < cost <= remaining:
-                moves.append((Fraction(current[name], normalized_priorities[name]),
-                              -normalized_priorities[name], name, candidate, cost))
+                moves.append(
+                    (
+                        Fraction(current[name], normalized_priorities[name]),
+                        -normalized_priorities[name],
+                        name,
+                        candidate,
+                        cost,
+                    )
+                )
         if not moves:
             break
-        _, _, _, selected, cost = min(moves, key=lambda item: (item[0], item[1], item[2]))
+        _, _, _, selected, cost = min(
+            moves, key=lambda item: (item[0], item[1], item[2])
+        )
         current = selected
         remaining -= cost
 
@@ -227,12 +259,24 @@ def allocate_integer_populations(
     fixed_changed = any(current.get(name) != value for name, value in fixed.items())
     bounds_violated = any(
         current.get(name, 0) < minimums[name]
-        or (normalized_maximums[name] is not None and current.get(name, 0) > normalized_maximums[name])
+        or (
+            normalized_maximums[name] is not None
+            and current.get(name, 0) > normalized_maximums[name]
+        )
         for name in minimums
     )
     exact = allocated_total == target
     if exact and not violations and not fixed_changed and not bounds_violated:
-        return AllocationResult(target, current, allocated_total, minimum_total, maximum_total, True, None, "FEASIBLE")
+        return AllocationResult(
+            target,
+            current,
+            allocated_total,
+            minimum_total,
+            maximum_total,
+            True,
+            None,
+            PopulationAllocationStatus.FEASIBLE,
+        )
 
     reason = (
         f"The bounded allocator established {allocated_total:,} of {target:,} requested rows. "
@@ -242,4 +286,13 @@ def allocate_integer_populations(
         reason += " " + " ".join(violations)
     if steps >= max_tail_steps and remaining > 0:
         reason += " The bounded residual-step budget was exhausted."
-    return AllocationResult(target, current, allocated_total, minimum_total, maximum_total, False, reason, "UNRESOLVED")
+    return AllocationResult(
+        target,
+        current,
+        allocated_total,
+        minimum_total,
+        maximum_total,
+        False,
+        reason,
+        PopulationAllocationStatus.UNRESOLVED,
+    )

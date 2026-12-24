@@ -22,21 +22,11 @@ Responsibilities:
 - Preserve established Experiment 023 planning semantics.
 """
 
-from dataclasses import dataclass
 from typing import Any
 
+from app.interfaces.entity_population import EntityPopulation
+from app.interfaces.population_requirement import PopulationRequirement
 from app.services.shared.relationships.endpoint import parse_relationship_endpoint
-from ..model import EntityPopulation
-
-
-@dataclass(frozen=True)
-class PopulationRequirement:
-    """A minimum population requirement derived from a relationship."""
-
-    entity: str
-    minimum: int
-    relationship: str
-    reason: str
 
 
 def _split_endpoint(endpoint: Any, role: str) -> tuple[str, tuple[str, ...]]:
@@ -85,10 +75,7 @@ def _analyze_one_to_one(
 
     requirements: list[PopulationRequirement] = []
 
-    if (
-        source_participation == "MANDATORY"
-        and source_population is not None
-    ):
+    if source_participation == "MANDATORY" and source_population is not None:
         requirements.append(
             PopulationRequirement(
                 entity=target_entity,
@@ -103,10 +90,7 @@ def _analyze_one_to_one(
             )
         )
 
-    if (
-        target_participation == "MANDATORY"
-        and target_population is not None
-    ):
+    if target_participation == "MANDATORY" and target_population is not None:
         requirements.append(
             PopulationRequirement(
                 entity=source_entity,
@@ -155,10 +139,7 @@ def _analyze_one_to_many(
             )
         )
 
-    if (
-        source_participation == "MANDATORY"
-        and source_population is not None
-    ):
+    if source_participation == "MANDATORY" and source_population is not None:
         requirements.append(
             PopulationRequirement(
                 entity=target_entity,
@@ -206,10 +187,7 @@ def _analyze_many_to_one(
             )
         )
 
-    if (
-        target_participation == "MANDATORY"
-        and target_population is not None
-    ):
+    if target_participation == "MANDATORY" and target_population is not None:
         requirements.append(
             PopulationRequirement(
                 entity=source_entity,
@@ -263,10 +241,7 @@ def analyze_relationship(
         target_entity,
     )
 
-    relationship_name = (
-        f"{relationship['source']} -> "
-        f"{relationship['target']}"
-    )
+    relationship_name = f"{relationship['source']} -> {relationship['target']}"
 
     if relationship_type == "ONE_TO_ONE":
         return _analyze_one_to_one(
@@ -304,9 +279,7 @@ def analyze_relationship(
     if relationship_type == "MANY_TO_MANY":
         return []
 
-    raise ValueError(
-        f"Unsupported relationship type: {relationship_type!r}"
-    )
+    raise ValueError(f"Unsupported relationship type: {relationship_type!r}")
 
 
 def analyze_populations(

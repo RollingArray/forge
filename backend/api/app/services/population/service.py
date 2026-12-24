@@ -19,10 +19,10 @@ Responsibilities:
 - Expose population planning results to application consumers.
 """
 
-
 from dataclasses import asdict
 from typing import Any
 
+from app.models.population_allocation_status_model import PopulationAllocationStatus
 from app.services.population.adapter import (
     build_dependencies_by_entity,
     build_entities_metadata,
@@ -47,9 +47,7 @@ class PopulationService:
         self,
         data_model_id: str,
     ) -> dict[str, Any] | None:
-        specification = self.specification_service.get_specification(
-            data_model_id
-        )
+        specification = self.specification_service.get_specification(data_model_id)
 
         if specification is None:
             return None
@@ -73,9 +71,7 @@ class PopulationService:
         result = asdict(plan)
 
         for entity_name, population in result["populations"].items():
-            population["scaling"] = (
-                populations[entity_name].get("scaling", "SCALABLE")
-            )
+            population["scaling"] = populations[entity_name].get("scaling", "SCALABLE")
 
         return result
 
@@ -85,9 +81,7 @@ class PopulationService:
         target: int,
         driver: str,
     ) -> dict[str, Any] | None:
-        specification = self.specification_service.get_specification(
-            data_model_id
-        )
+        specification = self.specification_service.get_specification(data_model_id)
 
         if specification is None:
             return None
@@ -120,9 +114,7 @@ class PopulationService:
         result = asdict(plan)
 
         for entity_name, population in result["populations"].items():
-            population["scaling"] = (
-                populations[entity_name].get("scaling", "SCALABLE")
-            )
+            population["scaling"] = populations[entity_name].get("scaling", "SCALABLE")
 
         result["target"] = allocation.target
         result["driver"] = allocation.driver
@@ -136,7 +128,7 @@ class PopulationService:
         result["allocation_status"] = allocation.status
         result["allocation_diagnostics"] = list(allocation.diagnostics)
         result["feasible"] = (
-            allocation.status == "FEASIBLE"
+            allocation.status == PopulationAllocationStatus.FEASIBLE
             and allocation.feasible_target
             and allocation.allocated_total == allocation.target
             and all(

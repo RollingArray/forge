@@ -21,26 +21,10 @@ Responsibilities:
 - Preserve established Experiment 023 planning semantics.
 """
 
-from dataclasses import dataclass
-
-from ..model import (
-    EntityPopulation,
-    PopulationMode,
-    PopulationStatus,
-)
-
-
-@dataclass(frozen=True)
-class PopulationFeasibility:
-    """Feasibility result for one entity population."""
-
-    entity: str
-    requested: int | None
-    minimum_feasible: int | None
-    maximum_feasible: int | None
-    status: PopulationStatus
-    reason: str | None = None
-    recommendation: str | None = None
+from app.interfaces.entity_population import EntityPopulation
+from app.interfaces.population_feasibility import PopulationFeasibility
+from app.models.population_mode_model import PopulationMode
+from app.models.population_status_model import PopulationStatus
 
 
 def evaluate_population(
@@ -71,8 +55,7 @@ def evaluate_population(
                     f"{maximum_feasible:,}."
                 ),
                 recommendation=(
-                    "Adjust the related entity populations or "
-                    "relationship constraints."
+                    "Adjust the related entity populations or relationship constraints."
                 ),
             )
 
@@ -97,15 +80,10 @@ def evaluate_population(
             minimum_feasible=minimum_feasible,
             maximum_feasible=maximum_feasible,
             status=PopulationStatus.UNRESOLVED,
-            reason=(
-                "No population value was provided for this entity."
-            ),
+            reason=("No population value was provided for this entity."),
         )
 
-    if (
-        minimum_feasible is not None
-        and requested < minimum_feasible
-    ):
+    if minimum_feasible is not None and requested < minimum_feasible:
         return PopulationFeasibility(
             entity=entity,
             requested=requested,
@@ -118,15 +96,11 @@ def evaluate_population(
                 f"{minimum_feasible:,}."
             ),
             recommendation=(
-                f"Increase {entity} population to at least "
-                f"{minimum_feasible:,}."
+                f"Increase {entity} population to at least {minimum_feasible:,}."
             ),
         )
 
-    if (
-        maximum_feasible is not None
-        and requested > maximum_feasible
-    ):
+    if maximum_feasible is not None and requested > maximum_feasible:
         return PopulationFeasibility(
             entity=entity,
             requested=requested,
@@ -151,10 +125,7 @@ def evaluate_population(
         minimum_feasible=minimum_feasible,
         maximum_feasible=maximum_feasible,
         status=PopulationStatus.FEASIBLE,
-        reason=(
-            "Requested population is within the derived "
-            "feasible bounds."
-        ),
+        reason=("Requested population is within the derived feasible bounds."),
     )
 
 
@@ -184,6 +155,5 @@ def has_infeasible_populations(
     """Return True when at least one population is infeasible."""
 
     return any(
-        result.status == PopulationStatus.INFEASIBLE
-        for result in feasibility.values()
+        result.status == PopulationStatus.INFEASIBLE for result in feasibility.values()
     )

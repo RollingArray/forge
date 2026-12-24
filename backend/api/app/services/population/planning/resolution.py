@@ -20,8 +20,10 @@ Responsibilities:
 
 from typing import Any
 
-from .feasibility import PopulationFeasibility
-from ..model import EntityPopulation, PopulationMode, PopulationStatus
+from app.interfaces.entity_population import EntityPopulation
+from app.interfaces.population_feasibility import PopulationFeasibility
+from app.models.population_mode_model import PopulationMode
+from app.models.population_status_model import PopulationStatus
 
 
 def _normalize_population(

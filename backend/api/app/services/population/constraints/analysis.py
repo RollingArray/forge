@@ -24,19 +24,17 @@ from __future__ import annotations
 
 from typing import Any
 
-from .identity_capacity import analyze_identity_capacities
-from .models import (
-    ConstraintAnalysis,
-    ForeignKeyDependency,
-    IdentityCapacity,
-    IdentityComponent,
-    PopulationConstraint,
-    PopulationDefinition,
-    RelationshipAnalysis,
-)
+from app.interfaces.constraint_analysis import ConstraintAnalysis
+from app.interfaces.foreign_key_dependency import ForeignKeyDependency
+from app.interfaces.identity_capacity import IdentityCapacity
+from app.interfaces.identity_component import IdentityComponent
+from app.interfaces.population_constraint import PopulationConstraint
+from app.interfaces.population_definition import PopulationDefinition
+from app.interfaces.relationship_analysis import RelationshipAnalysis
 
-from .relationship_analysis import analyze_relationships
+from .identity_capacity import analyze_identity_capacities
 from .population import derive_population_constraints
+from .relationship_analysis import analyze_relationships
 
 
 def _diagnostic(

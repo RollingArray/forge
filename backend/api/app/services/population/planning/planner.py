@@ -21,58 +21,33 @@ Responsibilities:
 - Build population plans and identify infeasible plans.
 """
 
-from dataclasses import dataclass
 from math import prod
 from typing import Any
 
+from app.interfaces.capacity_limit import CapacityLimit
+from app.interfaces.capacity_requirement import CapacityRequirement
+from app.interfaces.entity_population import EntityPopulation
+from app.interfaces.population_feasibility import PopulationFeasibility
+from app.interfaces.population_plan import PopulationPlan
+from app.interfaces.population_requirement import PopulationRequirement
+from app.models.population_mode_model import PopulationMode
+from app.models.population_status_model import PopulationStatus
+
+from ..relationships.requirements import (
+    analyze_populations,
+    minimum_requirements_by_entity,
+)
 from .capacity import (
-    CapacityLimit,
-    CapacityRequirement,
     analyze_fk_capacities,
     maximum_capacity_by_entity,
     minimum_capacity_by_entity,
 )
-from .feasibility import (
-    PopulationFeasibility,
-    evaluate_populations,
-)
-from ..model import (
-    EntityPopulation,
-    PopulationMode,
-    PopulationStatus,
-)
-from ..relationships.requirements import (
-    PopulationRequirement,
-    analyze_populations,
-    minimum_requirements_by_entity,
-)
-
+from .feasibility import evaluate_populations
 from .resolution import (
     _merge_minimums,
     _normalize_population,
     _resolve_populations,
 )
-
-
-@dataclass(frozen=True)
-class PopulationPlan:
-    """Complete population planning result."""
-
-    populations: dict[str, EntityPopulation]
-    relationship_requirements: list[PopulationRequirement]
-    capacity_requirements: list[CapacityRequirement]
-    capacity_limits: list[CapacityLimit]
-    minimums: dict[str, int]
-    maximums: dict[str, int]
-    feasibility: dict[str, PopulationFeasibility]
-
-
-
-
-
-
-
-
 
 
 def _analyze_specification_capacities(
@@ -136,10 +111,7 @@ def _analyze_specification_capacities(
 
         for parent_entity in capacity.parent_entities:
             parent_population = populations.get(parent_entity)
-            if (
-                parent_population is None
-                or parent_population.requested is None
-            ):
+            if parent_population is None or parent_population.requested is None:
                 capacity_is_known = False
                 break
             parent_populations.append(parent_population.requested)

@@ -20,28 +20,30 @@ Responsibilities:
 
 from typing import Any
 
-from .execution import execute_population_allocation
-from .preflight import analyze_allocation_preflight
+from app.models.population_allocation_status_model import (
+    PopulationAllocationStatus,
+)
+
+from ..constraints.analysis import analyze_specification_constraints
 from .bounds import (
     contradictory_population_bounds,
     fixed_population_bound_violations,
 )
+from .execution import execute_population_allocation
 from .models import (
     PopulationAllocation,
     _build_allocation_result,
-)
-from .verification import _constraint_violations
-from .validation import (
-    _validate_population_inputs,
-    _validate_positive_integer,
 )
 from .planning import (
     _build_planner_pass,
     _planner_inputs,
 )
-from ..constraints.analysis import analyze_specification_constraints
-
-
+from .preflight import analyze_allocation_preflight
+from .validation import (
+    _validate_population_inputs,
+    _validate_positive_integer,
+)
+from .verification import _constraint_violations
 
 
 def allocate_population_target(
@@ -76,7 +78,7 @@ def allocate_population_target(
 
     def result(
         populations: dict[str, int],
-        status: str,
+        status: PopulationAllocationStatus,
         reason: str | None,
         diagnostics: tuple[str, ...] = (),
     ) -> PopulationAllocation:
@@ -96,32 +98,32 @@ def allocate_population_target(
     if scaling[driver] == "FIXED":
         return result(
             counts,
-            "INFEASIBLE",
+            PopulationAllocationStatus.INFEASIBLE,
             f"Population driver '{driver}' is FIXED. Select a SCALABLE entity.",
         )
 
     if not scalable:
         return result(
             counts,
-            "INFEASIBLE",
+            PopulationAllocationStatus.INFEASIBLE,
             "The specification contains no SCALABLE entities.",
         )
 
     if target < fixed_total:
         return result(
             counts,
-            "INFEASIBLE",
+            PopulationAllocationStatus.INFEASIBLE,
             f"Target {target:,} is below the fixed population total "
             f"of {fixed_total:,}.",
         )
 
-    analysis, preflight_reason, preflight_diagnostics = (
-        analyze_allocation_preflight(specification)
+    analysis, preflight_reason, preflight_diagnostics = analyze_allocation_preflight(
+        specification
     )
     if preflight_reason:
         return result(
             counts,
-            "UNRESOLVED",
+            PopulationAllocationStatus.UNRESOLVED,
             preflight_reason,
             preflight_diagnostics,
         )
@@ -149,7 +151,7 @@ def allocate_population_target(
     except (KeyError, TypeError, ValueError) as exc:
         return result(
             counts,
-            "UNRESOLVED",
+            PopulationAllocationStatus.UNRESOLVED,
             "The population planner could not derive minimum allocation bounds.",
             (f"Minimum derivation: {exc}",),
         )
@@ -179,7 +181,7 @@ def allocate_population_target(
     except (KeyError, TypeError, ValueError) as exc:
         return result(
             counts,
-            "UNRESOLVED",
+            PopulationAllocationStatus.UNRESOLVED,
             "The population planner could not derive maximum allocation bounds.",
             (f"Maximum derivation: {exc}",),
         )
@@ -202,8 +204,7 @@ def allocate_population_target(
 
     if contradictory_bounds:
         diagnostics = tuple(
-            f"{name} has derived minimum {minimum:,} greater than "
-            f"maximum {maximum:,}."
+            f"{name} has derived minimum {minimum:,} greater than maximum {maximum:,}."
             for name, minimum, maximum in contradictory_bounds
         )
 
@@ -212,7 +213,7 @@ def allocate_population_target(
 
         return result(
             candidate,
-            "INFEASIBLE",
+            PopulationAllocationStatus.INFEASIBLE,
             "One or more SCALABLE entities have contradictory derived "
             "population bounds.",
             diagnostics,
@@ -235,7 +236,7 @@ def allocate_population_target(
 
         return result(
             candidate,
-            "INFEASIBLE",
+            PopulationAllocationStatus.INFEASIBLE,
             "One or more FIXED populations violate derived population bounds.",
             tuple(fixed_bound_violations),
         )
@@ -257,7 +258,7 @@ def allocate_population_target(
     except (TypeError, ValueError) as exc:
         return result(
             counts,
-            "UNRESOLVED",
+            PopulationAllocationStatus.UNRESOLVED,
             "The integer allocation solver could not process the derived bounds.",
             (str(exc),),
         )
@@ -265,9 +266,16 @@ def allocate_population_target(
     candidate = allocation.populations
 
     if not allocation.feasible:
-        solver_status = getattr(allocation, "status", "UNRESOLVED")
-        if solver_status not in {"INFEASIBLE", "UNRESOLVED"}:
-            solver_status = "UNRESOLVED"
+        solver_status = getattr(
+            allocation,
+            "status",
+            PopulationAllocationStatus.UNRESOLVED,
+        )
+        if solver_status not in {
+            PopulationAllocationStatus.INFEASIBLE,
+            PopulationAllocationStatus.UNRESOLVED,
+        }:
+            solver_status = PopulationAllocationStatus.UNRESOLVED
         return result(
             candidate,
             solver_status,
@@ -277,7 +285,7 @@ def allocate_population_target(
                 (
                     "Derived maximum total: unbounded."
                     if allocation.maximum_total is None
-                    else (f"Derived maximum total: " f"{allocation.maximum_total:,}.")
+                    else (f"Derived maximum total: {allocation.maximum_total:,}.")
                 ),
             ),
         )
@@ -285,7 +293,7 @@ def allocate_population_target(
     if allocation.allocated_total != target:
         return result(
             candidate,
-            "UNRESOLVED",
+            PopulationAllocationStatus.UNRESOLVED,
             "The allocation solver did not produce the requested exact total.",
             (
                 f"Requested total: {target:,}.",
@@ -309,10 +317,10 @@ def allocate_population_target(
     if violations:
         return result(
             candidate,
-            "UNRESOLVED",
+            PopulationAllocationStatus.UNRESOLVED,
             "The candidate meets the derived bounds but failed the "
             "independent population-constraint verification.",
             tuple(violations),
         )
 
-    return result(candidate, "FEASIBLE", None)
+    return result(candidate, PopulationAllocationStatus.FEASIBLE, None)

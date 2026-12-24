@@ -21,30 +21,11 @@ Responsibilities:
 - Aggregate minimum and maximum capacity by entity.
 """
 
-from dataclasses import dataclass
 from typing import Any
 
-from ..model import EntityPopulation
-
-
-@dataclass(frozen=True)
-class CapacityRequirement:
-    """A minimum population requirement derived from key capacity."""
-
-    entity: str
-    minimum: int
-    relationship: str
-    reason: str
-
-
-@dataclass(frozen=True)
-class CapacityLimit:
-    """A maximum population supported by available relationship keys."""
-
-    entity: str
-    maximum: int
-    relationship: str
-    reason: str
+from app.interfaces.capacity_limit import CapacityLimit
+from app.interfaces.capacity_requirement import CapacityRequirement
+from app.interfaces.entity_population import EntityPopulation
 
 
 def _get_identity_fields(
@@ -113,9 +94,8 @@ def _is_complete_identity_fk(
     if not child_identity or not parent_identity:
         return False
 
-    return (
-        set(source_fields) == set(child_identity)
-        and set(target_fields) == set(parent_identity)
+    return set(source_fields) == set(child_identity) and set(target_fields) == set(
+        parent_identity
     )
 
 

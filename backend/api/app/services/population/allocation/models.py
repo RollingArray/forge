@@ -22,20 +22,24 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.interfaces.population_allocation import PopulationAllocation
+from app.models.population_allocation_status_model import (
+    PopulationAllocationStatus,
+)
+
+
 @dataclass(frozen=True)
-class PopulationAllocation:
+class AllocationResult:
+    """Result of a population allocation attempt."""
+
     target: int
-    driver: str
     populations: dict[str, int]
-    fixed_total: int
-    unaffected_total: int
-    scalable_total: int
     allocated_total: int
-    affected_entities: tuple[str, ...]
-    feasible_target: bool
+    minimum_total: int
+    maximum_total: int | None
+    feasible: bool
     reason: str | None = None
-    status: str = "UNRESOLVED"
-    diagnostics: tuple[str, ...] = ()
+    status: PopulationAllocationStatus = PopulationAllocationStatus.UNRESOLVED
 
 
 def _build_allocation_result(
@@ -47,14 +51,11 @@ def _build_allocation_result(
     fixed_total: int,
     scalable: list[str],
     affected: tuple[str, ...],
-    status: str,
+    status: PopulationAllocationStatus,
     reason: str | None,
     diagnostics: tuple[str, ...] = (),
 ) -> PopulationAllocation:
-    complete = {
-        name: populations.get(name, counts[name])
-        for name in sorted(counts)
-    }
+    complete = {name: populations.get(name, counts[name]) for name in sorted(counts)}
     allocated = sum(complete.values())
 
     return PopulationAllocation(
@@ -66,7 +67,9 @@ def _build_allocation_result(
         scalable_total=sum(complete[name] for name in scalable),
         allocated_total=allocated,
         affected_entities=affected,
-        feasible_target=(status == "FEASIBLE" and allocated == target),
+        feasible_target=(
+            status == PopulationAllocationStatus.FEASIBLE and allocated == target
+        ),
         reason=reason,
         status=status,
         diagnostics=diagnostics,
