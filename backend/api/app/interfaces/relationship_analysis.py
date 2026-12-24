@@ -21,6 +21,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
+
 
 @dataclass(frozen=True)
 class RelationshipAnalysis:
@@ -29,7 +31,7 @@ class RelationshipAnalysis:
     relationship_type: str
     source_participation: str
     target_participation: str
-    status: str
+    status: RelationshipResolutionStatus
     fk_name: str | None = None
     fk_direction: str | None = None
     child_entity: str | None = None

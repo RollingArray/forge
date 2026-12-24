@@ -23,6 +23,7 @@ import copy
 import json
 from typing import Any
 
+from app.constants.specification_vocabulary import MAPPED_RELATIONSHIP_TYPES
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
 from app.services.shared.relationships.endpoint import (
     normalize_foreign_key_mappings,
@@ -86,9 +87,7 @@ class ReplacementRelationshipMixin:
                     "multiple existing relationships match this declaration.",
                 )
 
-            if relationship_type not in {
-                "ONE_TO_ONE", "ONE_TO_MANY", "MANY_TO_ONE"
-            }:
+            if relationship_type not in MAPPED_RELATIONSHIP_TYPES:
                 raise _SpecificationCsvConversionError(
                     "relationships",
                     number,

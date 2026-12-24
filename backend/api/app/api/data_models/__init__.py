@@ -20,6 +20,8 @@ Responsibilities:
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.constants.data_model_access import DataModelAccessRole
+
 from app.core.authentication_dependency import get_authenticated_user
 from app.interfaces.auth_user import AuthUser
 from app.models.data_model_model import (
@@ -256,7 +258,7 @@ async def get_data_models(
                     data_model_id=data_model.data_model_id,
                     user_id=user.user_id,
                 )
-                or "VIEWER",
+                or DataModelAccessRole.VIEWER,
                 entities=entities,
                 relationships=relationships,
             )

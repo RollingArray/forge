@@ -20,6 +20,9 @@ from __future__ import annotations
 import logging
 from collections import Counter
 from typing import Any, Callable
+
+from app.constants.specification_vocabulary import INTEGER_DISTRIBUTIONS
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.generation.artifacts.reader import GenerationArtifactReader
 from app.services.generation.planning.planner import GenerationPlan
 
@@ -42,7 +45,7 @@ class QualityIdentityMixin:
 
         if (
             field.get("type") == "INTEGER"
-            and distribution in {"DISCRETE_UNIFORM", "UNIFORM"}
+            and distribution in INTEGER_DISTRIBUTIONS
         ):
             minimum = parameters.get("minimum")
             maximum = parameters.get("maximum")
@@ -78,7 +81,7 @@ class QualityIdentityMixin:
             # Only canonical FK mappings establish a parent-key-backed
             # identity dimension for the actual FK child entity.
             if (
-                group.resolution_status != "MAPPED"
+                group.resolution_status != RelationshipResolutionStatus.MAPPED
                 or relationship_type == "MANY_TO_MANY"
             ):
                 continue

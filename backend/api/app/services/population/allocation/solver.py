@@ -23,11 +23,12 @@ Responsibilities:
 
 from __future__ import annotations
 
-from fractions import Fraction
 from typing import Mapping, Sequence
 
 from .models import AllocationResult
 from app.models.population_allocation_status_model import PopulationAllocationStatus
+
+from .fairness import _allocate_fairness_tail
 
 from .candidates import (
     _build_growth_candidate,
@@ -207,52 +208,15 @@ def allocate_integer_populations(
         else:
             high = middle
 
-    current = dict(best)
-    remaining = target - sum(current.values())
-    # The waterline leaves a bounded rounding tail in ordinary use. A hard
-    # operation cap prevents pathological priority inputs from creating a
-    # row-by-row runtime proportional to the requested dataset size.
-    max_tail_steps = min(
-        4_096,
-        max(256, 8 * len(scalable_names) + 4 * len(compiled)),
+    current, remaining, steps, max_tail_steps = _allocate_fairness_tail(
+        dict(best),
+        target - sum(best.values()),
+        priorities=normalized_priorities,
+        maximums=normalized_maximums,
+        scalable_names=scalable_names,
+        constraints=compiled,
+        target=target,
     )
-    steps = 0
-    while remaining > 0 and steps < max_tail_steps:
-        steps += 1
-        moves: list[tuple[Fraction, int, str, dict[str, int], int]] = []
-        for name in sorted(scalable_names):
-            maximum = normalized_maximums.get(name)
-            if maximum is not None and current[name] >= maximum:
-                continue
-            proposed = dict(current)
-            proposed[name] += 1
-            candidate, reason = _close_constraints(
-                proposed,
-                scalable_names=scalable_names,
-                maximums=normalized_maximums,
-                constraints=compiled,
-                target=target,
-            )
-            if candidate is None or reason is not None:
-                continue
-            cost = sum(candidate.values()) - sum(current.values())
-            if 0 < cost <= remaining:
-                moves.append(
-                    (
-                        Fraction(current[name], normalized_priorities[name]),
-                        -normalized_priorities[name],
-                        name,
-                        candidate,
-                        cost,
-                    )
-                )
-        if not moves:
-            break
-        _, _, _, selected, cost = min(
-            moves, key=lambda item: (item[0], item[1], item[2])
-        )
-        current = selected
-        remaining -= cost
 
     allocated_total = sum(current.values())
     violations = _constraint_violations(current, constraints)

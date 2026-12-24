@@ -26,6 +26,7 @@ from app.models.specification_constraint_model import (
     UpdateConstraintRequest,
 )
 from app.constants.activity import ActivityType
+from app.constants.specification_vocabulary import CONSTRAINT_OPERATORS_BY_FIELD_TYPE
 
 from app.services.specification.core.context import SpecificationDomainService
 
@@ -42,12 +43,7 @@ class ConstraintService(SpecificationDomainService):
 
         field_type = field.get("type")
 
-        supported_operators = {
-            "INTEGER": {">", ">=", "<", "<="},
-            "DECIMAL": {">", ">=", "<", "<="},
-            "STRING": {"==", "!="},
-            "CATEGORICAL": {"==", "!="},
-        }
+        supported_operators = CONSTRAINT_OPERATORS_BY_FIELD_TYPE
 
         operators = supported_operators.get(field_type)
 

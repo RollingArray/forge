@@ -20,6 +20,7 @@ Responsibilities:
 
 from abc import ABC, abstractmethod
 
+from app.constants.activity import ActivityType
 from app.interfaces.activity import Activity
 
 
@@ -31,7 +32,7 @@ class ActivityRepository(ABC):
         self,
         owner_user_id: str,
         actor_user_id: str,
-        activity_type: str,
+        activity_type: ActivityType,
         title: str,
         description: str,
         data_model_id: str | None = None,

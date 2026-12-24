@@ -21,6 +21,7 @@ Responsibilities:
 
 from app.interfaces.activity import Activity
 from app.constants.activity import ActivityType
+from app.constants.data_model_access import DataModelAccessRole
 
 
 def build_activity_description(
@@ -157,7 +158,7 @@ def build_activity_description(
         return f"{actor_name} updated '{data_model}'"
 
     if activity_type == ActivityType.DATA_MODEL_ACCESS_GRANTED:
-        role = metadata.get("role", "VIEWER")
+        role = metadata.get("role", DataModelAccessRole.VIEWER)
         role_label = str(role).capitalize()
 
         if target_name:

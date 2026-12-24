@@ -21,6 +21,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from decimal import Decimal
+
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.shared.validation.field_generation import validate_field_generation
 from app.services.shared.dependency.ordering import DependencyCycleError, resolve_dependency_order
 from app.services.shared.relationships.endpoint import ForeignKeyMapping, normalize_foreign_key_mappings, parse_relationship_endpoint, resolve_relationship_mapping
@@ -67,7 +69,7 @@ class RelationshipGroup:
     target_fields: tuple[str, ...]
     source_participation: str
     target_participation: str
-    resolution_status: str
+    resolution_status: RelationshipResolutionStatus
     foreign_key_name: str | None = None
     direction: str | None = None
     resolution_reason: str | None = None

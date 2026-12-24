@@ -19,11 +19,18 @@ Responsibilities:
 from __future__ import annotations
 from typing import Any
 
+from app.constants.specification_vocabulary import (
+    DECIMAL_DISTRIBUTIONS,
+    FieldType,
+    INTEGER_DISTRIBUTIONS,
+    NUMERIC_FIELD_TYPES,
+)
+
 
 class ImportGenerationConversionMixin:
     def _convert_generation(
         self,
-        field_type: str,
+        field_type: FieldType,
         values: dict[str, str],
     ) -> dict[str, Any] | None:
         strategy = values.get("generation_strategy", "").strip().upper()
@@ -105,7 +112,7 @@ class ImportGenerationConversionMixin:
                     "Specify a supported generator before supplying its parameters."
                 )
 
-        elif field_type in {"INTEGER", "DECIMAL"}:
+        elif field_type in NUMERIC_FIELD_TYPES:
             if generator:
                 raise ValueError(
                     f"{field_type} fields use distribution, not generator."
@@ -127,9 +134,7 @@ class ImportGenerationConversionMixin:
                 parameters["maximum"] = maximum
 
             if field_type == "INTEGER":
-                if distribution and distribution not in {
-                    "UNIFORM", "DISCRETE_UNIFORM"
-                }:
+                if distribution and distribution not in INTEGER_DISTRIBUTIONS:
                     raise ValueError(
                         "INTEGER supports UNIFORM or DISCRETE_UNIFORM."
                     )
@@ -140,7 +145,7 @@ class ImportGenerationConversionMixin:
                         raise ValueError(
                             f"INTEGER {key} must be a whole number."
                         )
-            elif distribution and distribution not in {"UNIFORM", "NORMAL"}:
+            elif distribution and distribution not in DECIMAL_DISTRIBUTIONS:
                 raise ValueError("DECIMAL supports UNIFORM or NORMAL.")
 
         elif field_type == "CATEGORICAL":

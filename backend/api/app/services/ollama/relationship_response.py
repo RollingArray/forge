@@ -17,6 +17,10 @@ Responsibilities:
 - Construct the normalized AIRelationshipProposal result.
 """
 
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_VALUES,
+    RELATIONSHIP_TYPES,
+)
 from app.interfaces.ai_provider import AIRelationshipProposal
 
 
@@ -71,30 +75,25 @@ def build_relationship_proposal(
                     f"an invalid {field_name}.",
                 )
 
-        if proposal.get("type") not in {
-            "ONE_TO_ONE",
-            "ONE_TO_MANY",
-            "MANY_TO_ONE",
-            "MANY_TO_MANY",
-        }:
+        if proposal.get("type") not in RELATIONSHIP_TYPES:
             raise RuntimeError(
                 "FORGE AI relationship proposal contains "
                 "an invalid relationship type.",
             )
 
-        if proposal.get("source_participation") not in {
-            "MANDATORY",
-            "OPTIONAL",
-        }:
+        if (
+            proposal.get("source_participation")
+            not in RELATIONSHIP_PARTICIPATION_VALUES
+        ):
             raise RuntimeError(
                 "FORGE AI relationship proposal contains "
                 "invalid source participation.",
             )
 
-        if proposal.get("target_participation") not in {
-            "MANDATORY",
-            "OPTIONAL",
-        }:
+        if (
+            proposal.get("target_participation")
+            not in RELATIONSHIP_PARTICIPATION_VALUES
+        ):
             raise RuntimeError(
                 "FORGE AI relationship proposal contains "
                 "invalid target participation.",

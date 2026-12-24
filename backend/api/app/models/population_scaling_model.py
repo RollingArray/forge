@@ -26,3 +26,8 @@ class PopulationScaling(str, Enum):
 
     FIXED = "FIXED"
     SCALABLE = "SCALABLE"
+
+
+POPULATION_SCALING_VALUES = frozenset(
+    item.value for item in PopulationScaling
+)

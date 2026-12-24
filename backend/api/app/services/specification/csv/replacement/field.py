@@ -21,7 +21,9 @@ from __future__ import annotations
 
 import copy
 import json
-from typing import Any
+from typing import Any, get_args
+
+from app.constants.specification_vocabulary import FIELD_TYPES, IdentityStrategy
 
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
 from app.services.shared.relationships.endpoint import (
@@ -77,6 +79,13 @@ class ReplacementFieldMixin:
                     column="field",
                     message="field name is required.",
                 )
+            if field_type not in FIELD_TYPES:
+                raise _SpecificationCsvConversionError(
+                    section="fields_and_keys",
+                    row=number,
+                    column="type",
+                    message=f"unsupported field type {field_type!r}.",
+                )
             key = (entity_name, field_name)
             if key in seen_fields:
                 raise _SpecificationCsvConversionError(
@@ -99,7 +108,7 @@ class ReplacementFieldMixin:
 
             if identity_strategy:
                 strategy = identity_strategy.upper()
-                if strategy not in {"UUID", "SEQUENTIAL_ID"}:
+                if strategy not in get_args(IdentityStrategy):
                     raise _SpecificationCsvConversionError(
                         section="fields_and_keys", row=number,
                         column="identity_strategy",

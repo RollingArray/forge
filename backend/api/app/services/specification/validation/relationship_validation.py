@@ -19,6 +19,10 @@ Responsibilities:
 
 from typing import Any
 
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_VALUES,
+    RELATIONSHIP_TYPES,
+)
 from app.services.shared.relationships.endpoint import parse_relationship_endpoint
 
 
@@ -32,14 +36,8 @@ def validate_relationships(
 
     relationships = specification.get("relationships", [])
 
-    valid_types = {
-                "ONE_TO_ONE",
-                "ONE_TO_MANY",
-                "MANY_TO_ONE",
-                "MANY_TO_MANY",
-            }
-
-    valid_participation = {"MANDATORY", "OPTIONAL"}
+    valid_types = RELATIONSHIP_TYPES
+    valid_participation = RELATIONSHIP_PARTICIPATION_VALUES
 
     seen_relationships: set[tuple] = set()
 

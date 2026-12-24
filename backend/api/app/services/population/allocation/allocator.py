@@ -35,7 +35,8 @@ from .models import (
     _build_allocation_result,
 )
 from .planning import (
-    _build_planner_pass,
+    _derive_maximum_bounds,
+    _derive_minimum_bounds,
     _planner_inputs,
 )
 from .preflight import analyze_allocation_preflight
@@ -142,11 +143,11 @@ def allocate_population_target(
     # ---------------------------------------------------------------
 
     try:
-        minimum_plan = _build_planner_pass(
+        minimum_plan, minimums = _derive_minimum_bounds(
             specification=specification,
             counts=counts,
             scaling=scaling,
-            scalable_mode="BASELINE_ONE",
+            scalable=scalable,
         )
     except (KeyError, TypeError, ValueError) as exc:
         return result(
@@ -155,10 +156,6 @@ def allocate_population_target(
             "The population planner could not derive minimum allocation bounds.",
             (f"Minimum derivation: {exc}",),
         )
-
-    minimums: dict[str, int] = {
-        name: max(1, minimum_plan.minimums.get(name, 0)) for name in scalable
-    }
 
     # ---------------------------------------------------------------
     # PASS 2: derive maximums.
@@ -172,11 +169,11 @@ def allocate_population_target(
     # ---------------------------------------------------------------
 
     try:
-        maximum_plan = _build_planner_pass(
+        maximum_plan, maximums = _derive_maximum_bounds(
             specification=specification,
             counts=counts,
             scaling=scaling,
-            scalable_mode="AUTO",
+            scalable=scalable,
         )
     except (KeyError, TypeError, ValueError) as exc:
         return result(
@@ -185,12 +182,6 @@ def allocate_population_target(
             "The population planner could not derive maximum allocation bounds.",
             (f"Maximum derivation: {exc}",),
         )
-
-    maximums: dict[str, int | None] = {
-        name: maximum_plan.maximums[name]
-        for name in scalable
-        if name in maximum_plan.maximums
-    }
 
     # ---------------------------------------------------------------
     # Validate the combined bounds.

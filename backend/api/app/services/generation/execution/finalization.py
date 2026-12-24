@@ -19,6 +19,10 @@ Responsibilities:
 from datetime import datetime, timezone
 from math import ceil
 
+from app.models.generation_finalization_status_model import (
+    GenerationFinalizationStatus,
+)
+
 from app.models.generation_model import GenerationEntityStatus
 
 
@@ -56,7 +60,7 @@ def handle_generation_entity_completed(
     if (
         entity_checkpoint.committed_rows
         != entity_checkpoint.target_rows
-        or finalization.status.value != "COMMITTED"
+        or finalization.status != GenerationFinalizationStatus.COMMITTED
         or finalization.output is None
     ):
         raise RuntimeError(

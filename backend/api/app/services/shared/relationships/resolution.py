@@ -20,6 +20,10 @@ Responsibilities:
 
 from typing import Any
 
+from app.constants.specification_vocabulary import (
+    MAPPED_RELATIONSHIP_TYPES,
+    RELATIONSHIP_PARTICIPATION_VALUES,
+)
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.shared.relationships.models import (
     ForeignKeyMapping,
@@ -92,8 +96,8 @@ def resolve_relationship_mapping(
         )
 
     if (
-        source_participation not in {"MANDATORY", "OPTIONAL"}
-        or target_participation not in {"MANDATORY", "OPTIONAL"}
+        source_participation not in RELATIONSHIP_PARTICIPATION_VALUES
+        or target_participation not in RELATIONSHIP_PARTICIPATION_VALUES
     ):
         return RelationshipResolution(
             status=RelationshipResolutionStatus.INVALID,
@@ -121,7 +125,7 @@ def resolve_relationship_mapping(
             diagnostic_code="UNSUPPORTED_MANY_TO_MANY",
         )
 
-    if relationship_type not in {"ONE_TO_ONE", "ONE_TO_MANY", "MANY_TO_ONE"}:
+    if relationship_type not in MAPPED_RELATIONSHIP_TYPES:
         return RelationshipResolution(
             status=RelationshipResolutionStatus.UNSUPPORTED,
             source=source,

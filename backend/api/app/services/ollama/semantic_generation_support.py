@@ -20,6 +20,7 @@ Responsibilities:
 import json
 from urllib.error import URLError
 
+from app.constants.specification_vocabulary import SEMANTIC_MODES
 from app.prompts.semantic_prompt import SEMANTIC_GENERATION_SYSTEM_PROMPT
 
 
@@ -41,7 +42,7 @@ def prepare_semantic_generation(
             "Semantic generation requires a description.",
         )
 
-    if normalized_mode not in {"UNIQUE", "VOCABULARY"}:
+    if normalized_mode not in SEMANTIC_MODES:
         raise ValueError(
             "Semantic generation mode must be UNIQUE or VOCABULARY.",
         )

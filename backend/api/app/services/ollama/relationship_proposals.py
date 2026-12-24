@@ -18,6 +18,10 @@ Responsibilities:
 
 import json
 
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_VALUES,
+    RELATIONSHIP_TYPE_VALUES,
+)
 from app.interfaces.ai_provider import AIRelationshipProposal
 from app.services.ollama.relationship_response import build_relationship_proposal
 from app.prompts.relationship_proposal_prompt import (
@@ -109,26 +113,19 @@ class RelationshipProposalMixin:
                             "target_field": {"type": "string"},
                             "type": {
                                 "type": "string",
-                                "enum": [
-                                    "ONE_TO_ONE",
-                                    "ONE_TO_MANY",
-                                    "MANY_TO_ONE",
-                                    "MANY_TO_MANY",
-                                ],
+                                "enum": list(RELATIONSHIP_TYPE_VALUES),
                             },
                             "source_participation": {
                                 "type": "string",
-                                "enum": [
-                                    "MANDATORY",
-                                    "OPTIONAL",
-                                ],
+                                "enum": list(
+                                    RELATIONSHIP_PARTICIPATION_VALUES
+                                ),
                             },
                             "target_participation": {
                                 "type": "string",
-                                "enum": [
-                                    "MANDATORY",
-                                    "OPTIONAL",
-                                ],
+                                "enum": list(
+                                    RELATIONSHIP_PARTICIPATION_VALUES
+                                ),
                             },
                         },
                         "required": [

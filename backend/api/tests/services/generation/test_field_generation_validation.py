@@ -342,6 +342,24 @@ def test_malformed_or_unsupported_field_definitions_are_rejected(
     assert expected in validate_field_generation(field)
 
 
+@pytest.mark.parametrize(
+    "field_type",
+    [
+        "DATE",
+        ["STRING"],
+        {"type": "STRING"},
+        None,
+    ],
+)
+def test_unsupported_field_types_are_rejected_without_generation(field_type):
+    errors = validate_field_generation(
+        {"type": field_type},
+        require_generation=False,
+    )
+
+    assert errors == [f"unsupported field type {field_type!r}."]
+
+
 def test_integer_bounds_accept_numeric_strings():
     field = {
         "type": "INTEGER",

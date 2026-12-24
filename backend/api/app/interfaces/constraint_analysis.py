@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.interfaces.foreign_key_dependency import ForeignKeyDependency
 from app.interfaces.identity_capacity import IdentityCapacity
 from app.interfaces.population_constraint import PopulationConstraint
@@ -48,7 +49,7 @@ class ConstraintAnalysis:
             return False
 
         return all(capacity.supported for capacity in self.identity_capacities) and all(
-            relationship.status == "MAPPED" for relationship in self.relationships
+            relationship.status == RelationshipResolutionStatus.MAPPED for relationship in self.relationships
         )
 
     @property
@@ -57,7 +58,7 @@ class ConstraintAnalysis:
             return False
 
         return all(
-            relationship.status == "MAPPED"
+            relationship.status == RelationshipResolutionStatus.MAPPED
             and not relationship.requires_generation_validation
             for relationship in self.relationships
         )

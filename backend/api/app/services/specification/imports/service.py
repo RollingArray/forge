@@ -47,7 +47,6 @@ from app.constants.specification_vocabulary import (
     IdentityStrategy,
     RelationshipParticipation,
     RelationshipType,
-    SemanticMode,
     StringCharacterSet,
     StringGenerator,
 )

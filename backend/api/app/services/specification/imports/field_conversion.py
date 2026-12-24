@@ -17,7 +17,9 @@ Responsibilities:
 """
 
 from __future__ import annotations
-from typing import Any
+from typing import Any, get_args
+
+from app.constants.specification_vocabulary import IdentityStrategy
 
 
 class ImportFieldConversionMixin:
@@ -60,7 +62,7 @@ class ImportFieldConversionMixin:
             identity_start_text = values.get("identity_start", "").strip()
 
             if identity_strategy:
-                if identity_strategy not in {"UUID", "SEQUENTIAL_ID"}:
+                if identity_strategy not in get_args(IdentityStrategy):
                     self._issue(
                         issues, "fields_and_keys", number,
                         "identity_strategy",

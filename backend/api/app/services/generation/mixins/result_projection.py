@@ -17,6 +17,10 @@ Responsibilities:
 
 from math import ceil
 
+from app.models.generation_finalization_status_model import (
+    GenerationFinalizationStatus,
+)
+
 from app.models.generation_model import (
     GenerationEntityProgress,
     GenerationEntityStatus,
@@ -43,7 +47,7 @@ def project_generation_entities(*, result, manifest, job, checkpoint_store):
                     if (
                         entity_checkpoint.committed_rows
                         != entity_checkpoint.target_rows
-                        or finalization.status.value != "COMMITTED"
+                        or finalization.status != GenerationFinalizationStatus.COMMITTED
                         or finalization.output is None
                     ):
                         raise RuntimeError(

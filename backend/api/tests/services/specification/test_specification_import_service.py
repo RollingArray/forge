@@ -37,3 +37,30 @@ def test_optional_decimal_text_rejects_invalid_or_non_finite_values(value):
 def test_optional_decimal_text_returns_none_for_blank_input():
     assert SpecificationImportService._optional_decimal_text("") is None
     assert SpecificationImportService._optional_decimal_text("   ") is None
+
+
+def test_import_rejects_unknown_identity_strategy():
+    service = SpecificationImportService()
+    issues = []
+    parsed = {
+        "rows": [{
+            "row_number": 2,
+            "values": {
+                "entity": "CUSTOMER",
+                "field": "CUSTOMER_ID",
+                "type": "IDENTIFIER",
+                "identity_strategy": "RANDOM",
+                "identity_start": "",
+            },
+        }],
+    }
+
+    converted = service._convert_fields(parsed, issues)
+
+    assert converted == []
+    assert issues == [{
+        "section": "fields_and_keys",
+        "row": 2,
+        "column": "identity_strategy",
+        "message": "Must be UUID or SEQUENTIAL_ID.",
+    }]

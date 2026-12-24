@@ -22,6 +22,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.models.population_scaling_model import POPULATION_SCALING_VALUES
+
+
 def _validate_positive_integer(value: object, field_name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError(f"{field_name} must be an integer.")
@@ -59,7 +62,7 @@ def _validate_population_inputs(
             raise ValueError(f"Population definition for '{name}' must be an object.")
 
         mode = population.get("scaling", "SCALABLE")
-        if mode not in {"FIXED", "SCALABLE"}:
+        if mode not in POPULATION_SCALING_VALUES:
             raise ValueError(
                 f"Population scaling for '{name}' must be FIXED or SCALABLE."
             )

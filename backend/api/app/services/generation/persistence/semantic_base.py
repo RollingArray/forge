@@ -20,12 +20,13 @@ Responsibilities:
 
 from __future__ import annotations
 
+from app.constants.specification_vocabulary import SEMANTIC_MODES
 from app.core.data_paths import DATA_MODEL_ROOT
 from ._semantic_support import *
 
 class SemanticBaseMixin:
     SCHEMA_VERSION = "2.0"
-    SUPPORTED_MODES = {"UNIQUE", "VOCABULARY"}
+    SUPPORTED_MODES = SEMANTIC_MODES
     MAX_GLOBAL_ROW_INDEX = (1 << 63) - 1
     _WINDOWS_RESERVED = re.compile(
         r"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$",

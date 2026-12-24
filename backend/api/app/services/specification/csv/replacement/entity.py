@@ -22,6 +22,8 @@ import copy
 import json
 from typing import Any
 
+from app.models.population_scaling_model import POPULATION_SCALING_VALUES
+
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
 from app.services.shared.relationships.endpoint import (
     normalize_foreign_key_mappings,
@@ -103,7 +105,7 @@ class ReplacementEntityMixin:
 
             if scaling_text:
                 scaling = scaling_text.upper()
-                if scaling not in {"FIXED", "SCALABLE"}:
+                if scaling not in POPULATION_SCALING_VALUES:
                     raise _SpecificationCsvConversionError(
                         section="entities",
                         row=row["row_number"],

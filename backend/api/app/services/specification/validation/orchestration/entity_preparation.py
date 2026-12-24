@@ -17,6 +17,7 @@ Responsibilities:
 - Build entity field and field-type lookup structures.
 """
 
+from app.constants.specification_vocabulary import FIELD_TYPES
 from app.services.shared.validation.field_generation import validate_field_generation
 
 
@@ -101,14 +102,6 @@ def prepare_entity_validation(self, specification, entities, add):
                 )
                 field_type = field_definition.get("type")
 
-                supported_field_types = {
-                    "IDENTIFIER",
-                    "STRING",
-                    "INTEGER",
-                    "DECIMAL",
-                    "BOOLEAN",
-                    "CATEGORICAL",
-                }
 
                 # Missing types are reported by entity validation.
                 if field_type is None or (
@@ -118,7 +111,7 @@ def prepare_entity_validation(self, specification, entities, add):
 
                 if (
                     not isinstance(field_type, str)
-                    or field_type not in supported_field_types
+                    or field_type not in FIELD_TYPES
                 ):
                     add(
                         "error",

@@ -21,6 +21,8 @@ Responsibilities:
 
 from typing import Any
 
+from app.constants.activity import ActivityType
+
 from app.interfaces.activity import Activity
 from app.interfaces.activity_repository import ActivityRepository
 from app.repositories.json_activity_repository import (
@@ -45,7 +47,7 @@ class ActivityService:
         self,
         owner_user_id: str,
         actor_user_id: str,
-        activity_type: str,
+        activity_type: ActivityType,
         title: str,
         description: str,
         data_model_id: str | None = None,

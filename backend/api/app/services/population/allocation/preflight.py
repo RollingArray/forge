@@ -21,6 +21,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
+
 from ..constraints.analysis import analyze_specification_constraints
 
 
@@ -46,7 +48,7 @@ def analyze_allocation_preflight(
         messages = tuple(
             item.reason
             for item in analysis.relationships
-            if item.status != "MAPPED" and item.reason
+            if item.status != RelationshipResolutionStatus.MAPPED and item.reason
         )
         return (
             analysis,

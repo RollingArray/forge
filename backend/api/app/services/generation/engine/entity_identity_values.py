@@ -18,6 +18,8 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
+from app.constants.specification_vocabulary import INTEGER_DISTRIBUTIONS
+
 def local_identity_values(*, field: dict[str, Any], target_rows: int, error_type) -> range | list[Any]:
     """Return the validated domain for a locally generated identity field."""
     generation = field.get('generation') or {}
@@ -43,7 +45,7 @@ def local_identity_values(*, field: dict[str, Any], target_rows: int, error_type
             if value not in unique_values:
                 unique_values.append(value)
         return unique_values
-    if field.get('type') == 'INTEGER' and generation_strategy == 'RANDOM' and (distribution in {'UNIFORM', 'DISCRETE_UNIFORM'}):
+    if field.get('type') == 'INTEGER' and generation_strategy == 'RANDOM' and (distribution in INTEGER_DISTRIBUTIONS):
         minimum = parameters.get('minimum')
         maximum = parameters.get('maximum')
         if minimum is None or maximum is None or isinstance(minimum, bool) or isinstance(maximum, bool):

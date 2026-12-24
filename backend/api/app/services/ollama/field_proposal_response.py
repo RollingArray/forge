@@ -16,6 +16,10 @@ Responsibilities:
 
 from __future__ import annotations
 import json
+from app.constants.specification_vocabulary import (
+    FIELD_TYPES,
+    SEMANTIC_MODES,
+)
 from app.interfaces.ai_provider import AIFieldProposal
 
 def parse_field_proposal_response(payload):
@@ -48,7 +52,7 @@ def parse_field_proposal_response(payload):
     field_type = proposal.get('type')
     if not isinstance(field_name, str) or not field_name.strip():
         raise RuntimeError('FORGE AI field proposal is missing a valid name.')
-    if field_type not in {'IDENTIFIER', 'STRING', 'INTEGER', 'DECIMAL', 'BOOLEAN', 'CATEGORICAL'}:
+    if field_type not in FIELD_TYPES:
         raise RuntimeError('FORGE AI field proposal contains an unsupported field type.')
     identity = proposal.get('identity')
     generation = proposal.get('generation')
@@ -62,7 +66,7 @@ def parse_field_proposal_response(payload):
         if not isinstance(description, str) or not description.strip():
             raise RuntimeError('FORGE AI semantic field proposal requires a valid description.')
         mode = parameters.get('mode')
-        if mode not in {'UNIQUE', 'VOCABULARY'}:
+        if mode not in SEMANTIC_MODES:
             raise RuntimeError("FORGE AI semantic field proposal requires mode 'UNIQUE' or 'VOCABULARY'.")
     if identity is not None and (not isinstance(identity, dict)):
         raise RuntimeError('FORGE AI field proposal contains invalid identity metadata.')

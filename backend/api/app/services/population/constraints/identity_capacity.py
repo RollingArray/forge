@@ -22,6 +22,8 @@ from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from app.constants.specification_vocabulary import INTEGER_DISTRIBUTIONS
+
 from .models import (
     ConstraintAnalysis,
     IdentityCapacity,
@@ -75,7 +77,7 @@ def _local_identity_capacity(field_spec: dict[str, Any]) -> int | None:
     if (
         field_spec.get("type") == "INTEGER"
         and strategy == "RANDOM"
-        and distribution in {"UNIFORM", "DISCRETE_UNIFORM"}
+        and distribution in INTEGER_DISTRIBUTIONS
     ):
         minimum = parameters.get("minimum")
         maximum = parameters.get("maximum")

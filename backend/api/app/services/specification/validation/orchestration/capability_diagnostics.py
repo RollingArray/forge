@@ -17,6 +17,9 @@ Responsibilities:
 - Report complete ordered relationship mappings as passed findings.
 """
 
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
+
+
 def add_capability_diagnostics(analysis, valid_foreign_key_names, add):
     structural_diagnostics_owned_by_validator = {
                 # Entity structure is authoritatively checked by _validate_entity.
@@ -122,7 +125,7 @@ def add_capability_diagnostics(analysis, valid_foreign_key_names, add):
 
     for relationship in analysis.relationships:
                 if (
-                    relationship.status != "MAPPED"
+                    relationship.status != RelationshipResolutionStatus.MAPPED
                     or not relationship.fk_name
                     or relationship.fk_name not in valid_foreign_key_names
                 ):

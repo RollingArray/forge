@@ -12,6 +12,17 @@ def test_identity_model_defaults_start_to_one():
     assert identity.start == 1
 
 
+def test_identity_model_uuid_has_no_sequential_start():
+    identity = FieldIdentityModel(strategy="UUID")
+    assert identity.start is None
+    assert identity.model_dump(exclude_none=True) == {"strategy": "UUID"}
+
+
+def test_identity_model_uuid_rejects_sequential_start():
+    with pytest.raises(ValidationError, match="start is only valid"):
+        FieldIdentityModel(strategy="UUID", start=1)
+
+
 def test_identity_model_accepts_custom_start():
     identity = FieldIdentityModel(strategy="SEQUENTIAL_ID", start=8001)
     assert identity.start == 8001

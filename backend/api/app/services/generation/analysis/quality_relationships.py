@@ -20,6 +20,8 @@ from __future__ import annotations
 import logging
 from collections import Counter
 from typing import Any, Callable
+
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.generation.artifacts.reader import GenerationArtifactReader
 from app.services.generation.planning.planner import GenerationPlan
 
@@ -48,7 +50,7 @@ class QualityRelationshipsMixin:
         ):
             relationship_type = group.relationship_type.upper()
 
-            if group.resolution_status != "MAPPED":
+            if group.resolution_status != RelationshipResolutionStatus.MAPPED:
                 if relationship_type == "MANY_TO_MANY":
                     measurement_note = (
                         "A direct MANY_TO_MANY declaration does not "

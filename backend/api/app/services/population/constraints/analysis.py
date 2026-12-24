@@ -32,6 +32,8 @@ from app.interfaces.population_constraint import PopulationConstraint
 from app.interfaces.population_definition import PopulationDefinition
 from app.interfaces.relationship_analysis import RelationshipAnalysis
 
+from app.models.population_scaling_model import POPULATION_SCALING_VALUES
+
 from .identity_capacity import analyze_identity_capacities
 from .population import derive_population_constraints
 from .relationship_analysis import analyze_relationships
@@ -120,7 +122,7 @@ def analyze_specification_constraints(
                 "Population count must be a non-negative integer or null.", name,
             )
 
-        if scaling not in {"FIXED", "SCALABLE"}:
+        if scaling not in POPULATION_SCALING_VALUES:
             _diagnostic(
                 result, "UNSUPPORTED_SCALING", "ERROR",
                 f"Unsupported persisted population scaling mode: {scaling}.", name,

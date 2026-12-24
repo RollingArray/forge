@@ -22,6 +22,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from decimal import Decimal
+from app.constants.specification_vocabulary import FIELD_TYPES
 from app.services.shared.validation.field_generation import validate_field_generation
 from app.services.shared.dependency.ordering import DependencyCycleError, resolve_dependency_order
 from app.services.shared.relationships.endpoint import ForeignKeyMapping, normalize_foreign_key_mappings, parse_relationship_endpoint, resolve_relationship_mapping
@@ -142,10 +143,7 @@ def _validate_generation_configuration(
                 fail(entity_name, "<unknown>", "field name must be non-empty.")
 
             field_type = field.get("type")
-            if field_type not in {
-                "IDENTIFIER", "STRING", "INTEGER",
-                "DECIMAL", "BOOLEAN", "CATEGORICAL",
-            }:
+            if field_type not in FIELD_TYPES:
                 fail(entity_name, field_name, f"unsupported field type {field_type!r}.")
 
             is_fk_source = (

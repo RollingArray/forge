@@ -106,7 +106,7 @@ def analyze_relationships(
         target_participation = resolution.target_participation
 
         def add_relationship(
-            status: str,
+            status: RelationshipResolutionStatus,
             reason: str,
             fk: ForeignKeyMapping | None = None,
             direction: str | None = None,
@@ -129,7 +129,7 @@ def analyze_relationships(
 
         if resolution.status == RelationshipResolutionStatus.INVALID:
             reason = resolution.reason or "Invalid relationship declaration."
-            add_relationship("INVALID", reason)
+            add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
                 result,
                 resolution.diagnostic_code or "INVALID_RELATIONSHIP",
@@ -141,7 +141,7 @@ def analyze_relationships(
 
         if resolution.status == RelationshipResolutionStatus.UNSUPPORTED:
             reason = resolution.reason or "Unsupported relationship declaration."
-            add_relationship("UNSUPPORTED", reason)
+            add_relationship(RelationshipResolutionStatus.UNSUPPORTED, reason)
 
             if resolution.diagnostic_code == "UNSUPPORTED_MANY_TO_MANY":
                 message = "Explicit junction or association evidence is required."
@@ -162,7 +162,7 @@ def analyze_relationships(
 
         if source_endpoint is None or target_endpoint is None:
             reason = "Relationship endpoints could not be resolved."
-            add_relationship("INVALID", reason)
+            add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
                 result, "INVALID_RELATIONSHIP_ENDPOINT", "ERROR",
                 reason, subject,
@@ -176,7 +176,7 @@ def analyze_relationships(
 
         if source_entity not in entity_map or target_entity not in entity_map:
             reason = "Relationship references an unknown entity."
-            add_relationship("INVALID", reason)
+            add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
                 result, "UNKNOWN_RELATIONSHIP_ENTITY", "ERROR",
                 reason, subject,
@@ -205,7 +205,7 @@ def analyze_relationships(
                 "Relationship references unknown fields: "
                 + "; ".join(missing)
             )
-            add_relationship("INVALID", reason)
+            add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
                 result, "UNKNOWN_RELATIONSHIP_FIELD", "ERROR",
                 reason, subject,
@@ -214,7 +214,7 @@ def analyze_relationships(
 
         if resolution.status != RelationshipResolutionStatus.MAPPED:
             reason = resolution.reason or "Relationship FK mapping is unresolved."
-            add_relationship("UNMAPPED", reason)
+            add_relationship(RelationshipResolutionStatus.UNMAPPED, reason)
             _diagnostic(
                 result,
                 resolution.diagnostic_code or "RELATIONSHIP_FK_NOT_FOUND",
@@ -227,7 +227,7 @@ def analyze_relationships(
         foreign_key = resolution.foreign_key
         if foreign_key is None:
             reason = "Mapped relationship has no resolved foreign key."
-            add_relationship("INVALID", reason)
+            add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
                 result, "INVALID_RELATIONSHIP_MAPPING", "ERROR",
                 reason, subject,
@@ -235,7 +235,7 @@ def analyze_relationships(
             continue
 
         add_relationship(
-            "MAPPED",
+            RelationshipResolutionStatus.MAPPED,
             "Complete ordered FK mapping matches the generation validator. "
             "Row-level cardinality and participation still require "
             "generation-time verification.",

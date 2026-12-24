@@ -192,6 +192,70 @@ def test_foreign_key_mappings_keep_order_and_names():
     )
 
 
+def test_csv_replacement_rejects_unknown_identity_strategy():
+    original = rich_specification()
+    csv_sections = SpecificationCsvExportService().export(original)
+
+    rows = list(csv.reader(io.StringIO(csv_sections["fields_and_keys"])))
+    headers = rows[0]
+    type_column = headers.index("type")
+    strategy_column = headers.index("identity_strategy")
+
+    identifier_rows = [
+        row for row in rows[1:] if row[type_column] == "IDENTIFIER"
+    ]
+    assert identifier_rows, "Expected an IDENTIFIER field in the fixture."
+
+    target_row = identifier_rows[0]
+    target_row[strategy_column] = "RANDOM"
+    expected_row_number = rows.index(target_row) + 1
+
+    output = io.StringIO(newline="")
+    csv.writer(output, lineterminator="\n").writerows(rows)
+    csv_sections["fields_and_keys"] = output.getvalue()
+
+    result = SpecificationCsvReplacementService().convert(
+        csv_sections, original
+    )
+
+    assert result["specification"] is None
+    assert result["issues"] == [{
+        "section": "fields_and_keys",
+        "row": expected_row_number,
+        "column": "identity_strategy",
+        "message": "identity_strategy must be UUID or SEQUENTIAL_ID.",
+    }]
+
+
+
+def test_csv_replacement_rejects_unsupported_field_type():
+    original = rich_specification()
+    csv_sections = SpecificationCsvExportService().export(original)
+
+    rows = list(csv.reader(io.StringIO(csv_sections["fields_and_keys"])))
+    headers = rows[0]
+    type_column = headers.index("type")
+
+    target_row = rows[1]
+    target_row[type_column] = "DATE"
+    expected_row_number = rows.index(target_row) + 1
+
+    output = io.StringIO(newline="")
+    csv.writer(output, lineterminator="\n").writerows(rows)
+    csv_sections["fields_and_keys"] = output.getvalue()
+
+    result = SpecificationCsvReplacementService().convert(
+        csv_sections, original
+    )
+
+    assert result["specification"] is None
+    assert result["issues"] == [{
+        "section": "fields_and_keys",
+        "row": expected_row_number,
+        "column": "type",
+        "message": "unsupported field type 'DATE'.",
+    }]
+
 def test_identity_field_order_is_reconstructed_from_positions():
     original = rich_specification()
     customer = original["entities"][0]

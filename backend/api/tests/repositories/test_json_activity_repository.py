@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from app.constants.activity import ActivityType
 from app.repositories.json_activity_repository import JsonActivityRepository
 
 
@@ -30,7 +31,7 @@ def create_activity(
     return repository.create(
         owner_user_id=owner_user_id,
         actor_user_id=ACTOR_ID,
-        activity_type="MODEL_CREATED",
+        activity_type=ActivityType.DATA_MODEL_CREATED,
         title=title,
         description=f"Description for {title}",
         data_model_id=data_model_id,
@@ -61,7 +62,7 @@ def test_create_and_retrieve_activity_preserves_all_fields(
     created = repository.create(
         owner_user_id=OWNER_ID,
         actor_user_id=ACTOR_ID,
-        activity_type="MODEL_CREATED",
+        activity_type=ActivityType.DATA_MODEL_CREATED,
         title="  Model created  ",
         description="  Initial model creation  ",
         data_model_id="model-1",
@@ -77,7 +78,7 @@ def test_create_and_retrieve_activity_preserves_all_fields(
     assert retrieved.activity_id == created.activity_id
     assert retrieved.owner_user_id == OWNER_ID
     assert retrieved.actor_user_id == ACTOR_ID
-    assert retrieved.type == "MODEL_CREATED"
+    assert retrieved.type == ActivityType.DATA_MODEL_CREATED.value
     assert retrieved.title == "Model created"
     assert retrieved.description == "Initial model creation"
     assert retrieved.timestamp == created.timestamp

@@ -24,6 +24,11 @@ import random
 from decimal import Decimal, localcontext
 from typing import Any
 
+from app.constants.specification_vocabulary import (
+    DECIMAL_DISTRIBUTIONS,
+    INTEGER_DISTRIBUTIONS,
+)
+
 from app.services.shared.numeric.decimal_precision import (
     decimal_to_scaled_integer,
     scaled_integer_to_decimal,
@@ -95,7 +100,7 @@ class NumericGenerator:
             distribution = generation.get("distribution")
             field_name = field.get("name", "FIELD")
 
-            if distribution not in {"UNIFORM", "DISCRETE_UNIFORM"}:
+            if distribution not in INTEGER_DISTRIBUTIONS:
                 raise GenerationError(
                     f"Unsupported integer distribution for {field_name}: "
                     f"{distribution!r}"
@@ -129,7 +134,7 @@ class NumericGenerator:
             distribution = generation.get("distribution")
             field_name = field.get("name", "FIELD")
 
-            if distribution not in {"UNIFORM", "NORMAL"}:
+            if distribution not in DECIMAL_DISTRIBUTIONS:
                 raise GenerationError(
                     f"Unsupported decimal distribution for {field_name}: "
                     f"{distribution!r}"

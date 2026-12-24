@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, Iterator
 from uuid import uuid4
 
+from app.constants.activity import ActivityType
 from app.core.data_paths import DATA_ROOT
 from app.repositories.file_lock import file_lock_transaction
 from app.repositories.activity_persistence import ActivityPersistence
@@ -47,7 +48,7 @@ class JsonActivityRepository(ActivityRepository):
         self,
         owner_user_id: str,
         actor_user_id: str,
-        activity_type: str,
+        activity_type: ActivityType,
         title: str,
         description: str,
         data_model_id: str | None = None,
@@ -60,7 +61,7 @@ class JsonActivityRepository(ActivityRepository):
             activity_id=str(uuid4()),
             owner_user_id=owner_user_id,
             actor_user_id=actor_user_id,
-            type=activity_type,
+            type=activity_type.value,
             title=title.strip(),
             description=description.strip(),
             timestamp=datetime.now(timezone.utc),

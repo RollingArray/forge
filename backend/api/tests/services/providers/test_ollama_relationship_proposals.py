@@ -120,6 +120,24 @@ def test_relationship_create_returns_normalized_proposal(
     assert calls[0]["payload"]["model"] == "gpt-oss:20b"
     assert calls[0]["payload"]["stream"] is False
 
+    proposal_schema = (
+        calls[0]["payload"]["format"]["properties"]["proposal"]["properties"]
+    )
+    assert proposal_schema["type"]["enum"] == [
+        "ONE_TO_ONE",
+        "ONE_TO_MANY",
+        "MANY_TO_ONE",
+        "MANY_TO_MANY",
+    ]
+    assert proposal_schema["source_participation"]["enum"] == [
+        "MANDATORY",
+        "OPTIONAL",
+    ]
+    assert proposal_schema["target_participation"]["enum"] == [
+        "MANDATORY",
+        "OPTIONAL",
+    ]
+
     user_payload = json.loads(
         calls[0]["payload"]["messages"][1]["content"]
     )

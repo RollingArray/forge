@@ -24,6 +24,8 @@ from __future__ import annotations
 import math
 from decimal import Decimal
 
+from app.constants.specification_vocabulary import CONSTRAINT_OPERATORS_BY_FIELD_TYPE
+
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.shared.relationships.endpoint import (
     ForeignKeyMapping,
@@ -155,12 +157,7 @@ def _parse_constraint(
         )
 
     field_type = field_types_by_entity.get(entity, {}).get(field)
-    supported_operators = {
-        "INTEGER": {">", ">=", "<", "<="},
-        "DECIMAL": {">", ">=", "<", "<="},
-        "STRING": {"==", "!="},
-        "CATEGORICAL": {"==", "!="},
-    }
+    supported_operators = CONSTRAINT_OPERATORS_BY_FIELD_TYPE
     if field_type is None:
         raise GenerationPlanningError(
             f"{entity}.{field}: constraint field was not found."

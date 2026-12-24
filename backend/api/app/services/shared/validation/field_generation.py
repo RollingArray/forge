@@ -21,6 +21,14 @@ Responsibilities:
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from app.constants.specification_vocabulary import (
+    DECIMAL_DISTRIBUTIONS,
+    FIELD_TYPES,
+    INTEGER_DISTRIBUTIONS,
+    NUMERIC_FIELD_TYPES,
+    SEMANTIC_MODES,
+    STRING_CHARACTER_SETS,
+)
 from app.services.shared.numeric.decimal_precision import decimal_to_scaled_integer
 from app.services.shared.patterns.parser import validate_pattern
 
@@ -65,6 +73,9 @@ def validate_field_generation(
     if parameters is not None and not isinstance(parameters, dict):
         return ["parameters must be an object."]
     parameters = parameters or {}
+
+    if not isinstance(field_type, str) or field_type not in FIELD_TYPES:
+        return [f"unsupported field type {field_type!r}."]
 
     errors: list[str] = []
 
@@ -168,7 +179,7 @@ def validate_field_generation(
                     "minimum_length and maximum_length."
                 )
 
-            if charset not in {"ALPHA", "DIGITS", "ALPHANUMERIC"}:
+            if charset not in STRING_CHARACTER_SETS:
                 errors.append(
                     "RANDOM_STRING requires a supported character_set."
                 )
@@ -187,7 +198,7 @@ def validate_field_generation(
             if not isinstance(description, str) or not description.strip():
                 errors.append("SEMANTIC requires a non-empty description.")
 
-            if mode not in {"UNIQUE", "VOCABULARY"}:
+            if mode not in SEMANTIC_MODES:
                 errors.append("SEMANTIC mode must be UNIQUE or VOCABULARY.")
 
         else:
@@ -211,11 +222,11 @@ def validate_field_generation(
             )
         return errors
 
-    if field_type in {"INTEGER", "DECIMAL"}:
+    if field_type in NUMERIC_FIELD_TYPES:
         allowed = (
-            {"UNIFORM", "DISCRETE_UNIFORM"}
+            INTEGER_DISTRIBUTIONS
             if field_type == "INTEGER"
-            else {"UNIFORM", "NORMAL"}
+            else DECIMAL_DISTRIBUTIONS
         )
 
         if generation.get("strategy") != "RANDOM" or distribution not in allowed:

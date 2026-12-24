@@ -20,6 +20,7 @@ Responsibilities:
 
 from __future__ import annotations
 
+from enum import Enum
 from typing import Any
 
 from ..adapter import (
@@ -28,11 +29,19 @@ from ..adapter import (
 )
 from ..planning.planner import PopulationPlan, build_population_plan
 
+
+class ScalablePlannerMode(str, Enum):
+    """Internal modes for scalable-population planning passes."""
+
+    BASELINE_ONE = "BASELINE_ONE"
+    AUTO = "AUTO"
+
+
 def _planner_inputs(
     specification: dict[str, Any],
     counts: dict[str, int],
     scaling: dict[str, str],
-    scalable_mode: str,
+    scalable_mode: ScalablePlannerMode,
 ) -> dict[str, Any]:
     """
     Build inputs for one independent population-planning pass.
@@ -44,7 +53,7 @@ def _planner_inputs(
     FIXED populations always retain their declared counts.
     """
 
-    if scalable_mode not in {"BASELINE_ONE", "AUTO"}:
+    if not isinstance(scalable_mode, ScalablePlannerMode):
         raise ValueError(f"Unsupported scalable planner mode: {scalable_mode}")
 
     populations: dict[str, int | str] = {}
@@ -52,7 +61,7 @@ def _planner_inputs(
     for name in counts:
         if scaling[name] == "FIXED":
             populations[name] = counts[name]
-        elif scalable_mode == "BASELINE_ONE":
+        elif scalable_mode is ScalablePlannerMode.BASELINE_ONE:
             populations[name] = 1
         else:
             populations[name] = "AUTO"
@@ -68,7 +77,7 @@ def _build_planner_pass(
     specification: dict[str, Any],
     counts: dict[str, int],
     scaling: dict[str, str],
-    scalable_mode: str,
+    scalable_mode: ScalablePlannerMode,
 ) -> PopulationPlan:
     """Build one population-planning pass using the requested baseline."""
 
@@ -85,5 +94,48 @@ def _build_planner_pass(
         dependencies_by_entity=inputs["dependencies"],
         entities=inputs["entities"],
         specification=specification,
-        derive_capacity_limits=(scalable_mode == "AUTO"),
+        derive_capacity_limits=(scalable_mode is ScalablePlannerMode.AUTO),
     )
+
+
+def _derive_minimum_bounds(
+    *,
+    specification: dict[str, Any],
+    counts: dict[str, int],
+    scaling: dict[str, str],
+    scalable: list[str],
+) -> tuple[PopulationPlan, dict[str, int]]:
+    """Derive minimum populations using the baseline-one planning pass."""
+    plan = _build_planner_pass(
+        specification=specification,
+        counts=counts,
+        scaling=scaling,
+        scalable_mode=ScalablePlannerMode.BASELINE_ONE,
+    )
+    minimums = {
+        name: max(1, plan.minimums.get(name, 0))
+        for name in scalable
+    }
+    return plan, minimums
+
+
+def _derive_maximum_bounds(
+    *,
+    specification: dict[str, Any],
+    counts: dict[str, int],
+    scaling: dict[str, str],
+    scalable: list[str],
+) -> tuple[PopulationPlan, dict[str, int | None]]:
+    """Derive maximum populations using the AUTO planning pass."""
+    plan = _build_planner_pass(
+        specification=specification,
+        counts=counts,
+        scaling=scaling,
+        scalable_mode=ScalablePlannerMode.AUTO,
+    )
+    maximums = {
+        name: plan.maximums[name]
+        for name in scalable
+        if name in plan.maximums
+    }
+    return plan, maximums

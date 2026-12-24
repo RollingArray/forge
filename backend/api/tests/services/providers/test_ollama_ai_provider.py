@@ -1125,6 +1125,14 @@ def test_field_proposal_create_normalizes_input_and_builds_request(monkeypatch):
     assert timeout == 180.0
     assert payload["model"] == "gpt-oss:20b"
     assert payload["stream"] is False
+    assert payload["format"]["properties"]["proposal"]["properties"]["type"]["enum"] == [
+        "IDENTIFIER",
+        "STRING",
+        "INTEGER",
+        "DECIMAL",
+        "BOOLEAN",
+        "CATEGORICAL",
+    ]
     assert json.loads(payload["messages"][1]["content"]) == {
         "mode": "CREATE",
         "entity_name": "PRODUCT",

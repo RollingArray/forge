@@ -22,17 +22,17 @@ from typing import get_args
 
 from app.constants.specification_vocabulary import (
     ConstraintOperator,
-    Distribution,
+    DISTRIBUTION_VALUES,
     FieldType,
     GenerationStrategy,
     IdentityStrategy,
     RelationshipParticipation,
     RelationshipType,
-    SemanticMode,
-    StringCharacterSet,
+    SEMANTIC_MODES as CANONICAL_SEMANTIC_MODES,
+    STRING_CHARACTER_SET_VALUES,
     StringGenerator,
 )
-from app.models.specification_entity_model import PopulationScaling
+from app.models.population_scaling_model import POPULATION_SCALING_VALUES
 
 
 class SpecificationImportConstants:
@@ -105,13 +105,13 @@ class SpecificationImportConstants:
 
     GENERATION_STRATEGIES = set(get_args(GenerationStrategy))
 
-    DISTRIBUTIONS = set(get_args(Distribution))
+    DISTRIBUTIONS = set(DISTRIBUTION_VALUES)
 
     STRING_GENERATORS = set(get_args(StringGenerator))
 
-    CHARACTER_SETS = set(get_args(StringCharacterSet))
+    CHARACTER_SETS = set(STRING_CHARACTER_SET_VALUES)
 
-    SEMANTIC_MODES = set(get_args(SemanticMode))
+    SEMANTIC_MODES = set(CANONICAL_SEMANTIC_MODES)
 
     RELATIONSHIP_TYPES = set(get_args(RelationshipType))
 
@@ -119,4 +119,4 @@ class SpecificationImportConstants:
 
     CONSTRAINT_OPERATORS = set(get_args(ConstraintOperator))
 
-    POPULATION_SCALING = {item.value for item in PopulationScaling}
+    POPULATION_SCALING = set(POPULATION_SCALING_VALUES)

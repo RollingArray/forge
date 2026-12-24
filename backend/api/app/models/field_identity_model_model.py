@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from app.constants.specification_vocabulary import Distribution, FieldType, GenerationStrategy, IdentityStrategy, StringCharacterSet, StringGenerator
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 class FieldIdentityModel(BaseModel):
     """Identity generation configuration for an IDENTIFIER field."""
@@ -26,4 +26,13 @@ class FieldIdentityModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     strategy: IdentityStrategy
-    start: int = Field(default=1, ge=1, strict=True)
+    start: int | None = Field(default=None, ge=1, strict=True)
+
+    @model_validator(mode="after")
+    def validate_strategy_start(self) -> "FieldIdentityModel":
+        if self.strategy == "SEQUENTIAL_ID":
+            if self.start is None:
+                self.start = 1
+        elif self.start is not None:
+            raise ValueError("start is only valid for SEQUENTIAL_ID.")
+        return self

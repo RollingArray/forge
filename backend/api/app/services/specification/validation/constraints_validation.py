@@ -19,6 +19,11 @@ Responsibilities:
 
 from decimal import Decimal, InvalidOperation
 
+from app.constants.specification_vocabulary import (
+    CONSTRAINT_OPERATORS_BY_FIELD_TYPE,
+    NUMERIC_FIELD_TYPES,
+)
+
 
 def validate_constraints(
     specification: dict,
@@ -27,12 +32,7 @@ def validate_constraints(
     field_types_by_entity: dict[str, dict[str, str]],
     add,
 ) -> None:
-    supported_operators = {
-        "INTEGER": {">", ">=", "<", "<="},
-        "DECIMAL": {">", ">=", "<", "<="},
-        "STRING": {"==", "!="},
-        "CATEGORICAL": {"==", "!="},
-    }
+    supported_operators = CONSTRAINT_OPERATORS_BY_FIELD_TYPE
 
     constraints = specification.get("constraints", [])
 
@@ -74,7 +74,7 @@ def validate_constraints(
         elif "value" not in constraint:
             reason = "comparison value is required."
 
-        if reason is None and field_type in {"INTEGER", "DECIMAL"}:
+        if reason is None and field_type in NUMERIC_FIELD_TYPES:
             try:
                 if isinstance(value, bool) or value is None:
                     raise ValueError(

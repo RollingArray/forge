@@ -18,6 +18,8 @@ Responsibilities:
 
 from __future__ import annotations
 
+from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
+
 from .models import ConstraintAnalysis, PopulationConstraint
 
 
@@ -58,7 +60,7 @@ def derive_population_constraints(result: ConstraintAnalysis) -> None:
     # Derive necessary relationship inequalities using the resolved
     # child/parent direction from GenerationValidator-compatible mapping.
     for relationship in result.relationships:
-        if relationship.status != "MAPPED":
+        if relationship.status != RelationshipResolutionStatus.MAPPED:
             continue
 
         parent_participation = (

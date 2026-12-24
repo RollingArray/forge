@@ -19,6 +19,8 @@ Responsibilities:
 from __future__ import annotations
 
 from typing import Any
+
+from app.constants.specification_vocabulary import CONSTRAINT_OPERATORS_BY_FIELD_TYPE
 from .context import MergeContext
 
 
@@ -61,13 +63,8 @@ def merge_constraints(service: Any, context: MergeContext) -> None:
 
                 field_type = field.get("type")
                 operator = item["operator"]
-                allowed_operators = {
-                    "INTEGER": {">", ">=", "<", "<="},
-                    "DECIMAL": {">", ">=", "<", "<="},
-                    "STRING": {"==", "!="},
-                    "CATEGORICAL": {"==", "!="},
-                }
-                if operator not in allowed_operators.get(field_type, set()):
+                allowed_operators = CONSTRAINT_OPERATORS_BY_FIELD_TYPE
+                if operator not in allowed_operators.get(field_type, frozenset()):
                     self._record_issue(
                         issues, "constraints", row,
                         f"Operator {operator!r} is not supported for "

@@ -22,6 +22,8 @@ import copy
 import json
 from typing import Any
 
+from app.constants.specification_vocabulary import FieldType
+
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
 from app.services.shared.relationships.endpoint import (
     normalize_foreign_key_mappings,
@@ -34,7 +36,7 @@ class ReplacementGenerationMixin:
         values: dict[str, str],
         old_field: dict[str, Any],
         row_number: int,
-        field_type: str,
+        field_type: FieldType,
     ) -> dict[str, Any]:
         old_generation = old_field.get("generation")
         generation = (

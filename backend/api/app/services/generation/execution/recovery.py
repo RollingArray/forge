@@ -20,6 +20,10 @@ import traceback
 from datetime import datetime, timezone
 from math import ceil
 
+from app.models.generation_finalization_status_model import (
+    GenerationFinalizationStatus,
+)
+
 from app.models.generation_log_model import (
     GenerationLogEntry,
     GenerationLogStage,
@@ -128,7 +132,7 @@ def handle_generation_execution_failure(
 
             finalization = entity_checkpoint.finalization
             finalized = (
-                finalization.status.value == "COMMITTED"
+                finalization.status == GenerationFinalizationStatus.COMMITTED
                 and finalization.output is not None
             )
 

@@ -27,6 +27,7 @@ from fastapi.responses import StreamingResponse
 
 from app.core.authentication_dependency import get_authenticated_user
 from app.interfaces.auth_user import AuthUser
+from app.models.generation_analysis_status_record_model import GenerationAnalysisStatus
 
 from . import dependencies
 from .analysis import _require_analysis_job
@@ -117,7 +118,10 @@ async def stream_generation_analysis_events(
                 f"data: {current_record.model_dump_json()}\n\n"
             )
 
-            if current_record.status in {"COMPLETED", "FAILED"}:
+            if current_record.status in (
+                GenerationAnalysisStatus.COMPLETED,
+                GenerationAnalysisStatus.FAILED,
+            ):
                 return
 
             while True:
@@ -135,7 +139,10 @@ async def stream_generation_analysis_events(
                     f"data: {json.dumps(event.data)}\n\n"
                 )
 
-                if event.data.get("status") in {"COMPLETED", "FAILED"}:
+                if event.data.get("status") in (
+                    GenerationAnalysisStatus.COMPLETED.value,
+                    GenerationAnalysisStatus.FAILED.value,
+                ):
                     return
 
         finally:
