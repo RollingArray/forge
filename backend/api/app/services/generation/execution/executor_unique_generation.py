@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from time import perf_counter
 
+from app.constants.generation_events import GenerationEventType
 from app.models.generation_log_model import (
     GenerationLogEntry,
     GenerationLogStage,
@@ -52,7 +53,7 @@ class ExecutorUniqueSemanticGeneration:
             semantic_progress = ExecutorUniqueSemanticProgress(event_broker=self._event_broker, chunk_semantic_calls=chunk_semantic_calls, entity_name=entity_name, field_name=field_name, chunk_number=chunk_number, data_model_id=data_model_id, job_id=job_id)
             semantic_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage=GenerationLogStage.SEMANTIC_GENERATION, status=GenerationLogStatus.STARTED, field_name=field_name, chunk_number=chunk_number, requested_count=missing_count))
             if self._event_broker is not None:
-                self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type='GENERATION_ACTIVITY', data=semantic_activity.model_dump(mode='json', exclude_none=True))
+                self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type=GenerationEventType.GENERATION_ACTIVITY, data=semantic_activity.model_dump(mode='json', exclude_none=True))
             semantic_started_at = perf_counter()
             semantic_call_kwargs = {'description': description, 'mode': 'UNIQUE', 'count': missing_count, 'exclude_values': list(values_by_row.values()), 'on_call_completed': semantic_progress.record_semantic_call, 'on_progress': semantic_progress.publish_semantic_progress}
             if before_semantic_call is not None:
@@ -70,5 +71,5 @@ class ExecutorUniqueSemanticGeneration:
             values_by_row.update(new_assignments)
             semantic_activity = self._generation_log_store.append(data_model_id=data_model_id, job_id=job_id, entry=GenerationLogEntry(sequence=0, entity_name=entity_name, stage=GenerationLogStage.SEMANTIC_GENERATION, status=GenerationLogStatus.COMPLETED, field_name=field_name, chunk_number=chunk_number, requested_count=missing_count, elapsed_seconds=semantic_elapsed_seconds))
             if self._event_broker is not None:
-                self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type='GENERATION_ACTIVITY', data=semantic_activity.model_dump(mode='json', exclude_none=True))
+                self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type=GenerationEventType.GENERATION_ACTIVITY, data=semantic_activity.model_dump(mode='json', exclude_none=True))
         return values_by_row

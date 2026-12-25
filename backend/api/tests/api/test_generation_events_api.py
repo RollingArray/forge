@@ -9,6 +9,10 @@ from fastapi import FastAPI
 from app.api import generation as generation_api
 from app.api.generation import dependencies as generation_dependencies
 from app.interfaces.auth_user import AuthUser
+from app.constants.generation_events import (
+    GenerationEventType,
+    TERMINAL_GENERATION_EVENT_TYPES,
+)
 from app.services.generation.events.event_broker import GenerationEventBroker
 
 
@@ -224,3 +228,52 @@ def test_events_endpoint_unsubscribes_for_terminal_snapshot(
         assert (DATA_MODEL_ID, JOB_ID) not in broker._subscribers
 
     asyncio.run(scenario())
+
+
+def test_generation_event_vocabulary_values():
+    assert {event.value for event in GenerationEventType} == {
+        "JOB_SNAPSHOT",
+        "GENERATION_STARTED",
+        "GENERATION_ACTIVITY",
+        "GENERATION_COMPLETED",
+        "GENERATION_FAILED",
+        "GENERATION_CANCELLED",
+        "GENERATION_PAUSED",
+        "CHUNK_PROGRESS",
+        "CHUNK_COMMITTED",
+        "ENTITY_COMPLETED",
+        "SEMANTIC_CALL_PROGRESS",
+    }
+
+
+def test_terminal_generation_event_vocabulary_preserves_compatibility():
+    assert TERMINAL_GENERATION_EVENT_TYPES == {
+        GenerationEventType.GENERATION_COMPLETED,
+        GenerationEventType.GENERATION_FAILED,
+        GenerationEventType.GENERATION_CANCELLED,
+        GenerationEventType.GENERATION_PAUSED,
+    }
+
+
+def test_sse_event_purpose_covers_current_publisher_events():
+    from app.api.generation.events import _sse_event_purpose
+
+    assert _sse_event_purpose(
+        GenerationEventType.GENERATION_STARTED, {}
+    ) == "Generation worker started"
+
+    assert _sse_event_purpose(
+        GenerationEventType.CHUNK_PROGRESS, {}
+    ) == "Live chunk generation progress"
+
+    assert _sse_event_purpose(
+        GenerationEventType.SEMANTIC_CALL_PROGRESS, {}
+    ) == "Live semantic attempt progress"
+
+
+def test_sse_event_purpose_does_not_advertise_unpublished_semantic_start():
+    from app.api.generation.events import _sse_event_purpose
+
+    assert _sse_event_purpose("SEMANTIC_CALL_STARTED", {}) == (
+        "Generation event"
+    )

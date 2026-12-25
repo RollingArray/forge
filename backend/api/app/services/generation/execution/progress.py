@@ -18,6 +18,7 @@ Responsibilities:
 """
 from math import ceil
 
+from app.constants.generation_events import GenerationEventType
 from app.models.generation_model import (
     GenerationChunkProgress,
     GenerationEntityStatus,
@@ -167,7 +168,7 @@ def handle_generation_chunk_completed(
     event_broker.publish(
         data_model_id=job.data_model_id,
         job_id=job.job_id,
-        event_type="CHUNK_COMMITTED",
+        event_type=GenerationEventType.CHUNK_COMMITTED,
         data={
             "entity_name": entity_name,
             "chunk_number": chunk_number,

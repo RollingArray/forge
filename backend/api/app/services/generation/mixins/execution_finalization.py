@@ -17,6 +17,7 @@ Responsibilities:
 
 from datetime import datetime, timezone
 
+from app.constants.generation_events import GenerationEventType
 from app.models.generation_log_model import (
     GenerationLogEntry,
     GenerationLogStage,
@@ -151,9 +152,9 @@ class GenerationServiceExecutionFinalizationMixin:
             data_model_id=job.data_model_id,
             job_id=job.job_id,
             event_type=(
-                "GENERATION_PAUSED"
+                GenerationEventType.GENERATION_PAUSED
                 if stop.status == GenerationJobStatus.PAUSED
-                else "GENERATION_CANCELLED"
+                else GenerationEventType.GENERATION_CANCELLED
             ),
             data={
                 "status": stop.status.value,

@@ -16,6 +16,7 @@ Responsibilities:
 - Return the resulting generation job response."""
 
 
+from app.constants.generation_events import GenerationEventType
 from app.core.data_paths import DATA_MODEL_ROOT
 from app.repositories.file_lock import FileLockTimeout
 from app.models.generation_model import (
@@ -115,7 +116,7 @@ class GenerationServiceExecutionMixin:
                             self._event_broker.publish(
                                 data_model_id=data_model_id,
                                 job_id=job_id,
-                                event_type="GENERATION_STARTED",
+                                event_type=GenerationEventType.GENERATION_STARTED,
                                 data=GenerationJobResponse.model_validate(
                                     job.model_dump(
                                         include=set(GenerationJobResponse.model_fields),

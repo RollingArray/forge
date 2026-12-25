@@ -18,6 +18,7 @@ Responsibilities:
 from datetime import datetime, timezone
 import logging
 
+from app.constants.generation_events import GenerationEventType
 from app.models.generation_model import GenerationJobResponse
 
 logger = logging.getLogger(__name__)
@@ -25,12 +26,16 @@ logger = logging.getLogger(__name__)
 
 def _format_sse_event_counts(counts: dict[str, int]) -> str:
     purposes = {
-        "CHUNK_COMMITTED": "chunk/checkpoint progress",
-        "ENTITY_COMPLETED": "entity completion",
-        "GENERATION_ACTIVITY": "generation activity",
-        "GENERATION_COMPLETED": "terminal job status",
-        "SEMANTIC_CALL_STARTED": "semantic call started",
-        "SEMANTIC_CALL_PROGRESS": "semantic attempt progress",
+        GenerationEventType.GENERATION_STARTED: "generation worker started",
+        GenerationEventType.CHUNK_PROGRESS: "chunk generation progress",
+        GenerationEventType.CHUNK_COMMITTED: "chunk/checkpoint progress",
+        GenerationEventType.ENTITY_COMPLETED: "entity completion",
+        GenerationEventType.GENERATION_ACTIVITY: "generation activity",
+        GenerationEventType.GENERATION_COMPLETED: "terminal job status",
+        GenerationEventType.GENERATION_FAILED: "generation failed",
+        GenerationEventType.GENERATION_CANCELLED: "generation cancelled",
+        GenerationEventType.GENERATION_PAUSED: "generation paused",
+        GenerationEventType.SEMANTIC_CALL_PROGRESS: "semantic attempt progress",
     }
     return ", ".join(
         f"{event_type}[{purposes.get(event_type, 'other')}]:{count}"
@@ -60,7 +65,7 @@ class GenerationServiceTerminalEventsMixin:
             self._event_broker.publish(
                 data_model_id=job.data_model_id,
                 job_id=job.job_id,
-                event_type="GENERATION_COMPLETED",
+                event_type=GenerationEventType.GENERATION_COMPLETED,
                 data={
                     "job_id": job.job_id,
                     "status": job.status.value,

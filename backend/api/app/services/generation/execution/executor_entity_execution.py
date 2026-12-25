@@ -23,6 +23,7 @@ from typing import Any
 
 import psutil
 
+from app.constants.generation_events import GenerationEventType
 from app.models.generation_log_model import (
     GenerationLogEntry,
     GenerationLogStage,
@@ -110,7 +111,7 @@ class GenerationExecutorEntityExecutionMixin:
             self._event_broker.publish(
                 data_model_id=data_model_id,
                 job_id=job_id,
-                event_type="GENERATION_ACTIVITY",
+                event_type=GenerationEventType.GENERATION_ACTIVITY,
                 data=activity.model_dump(mode="json", exclude_none=True),
             )
 
@@ -271,7 +272,7 @@ class GenerationExecutorEntityExecutionMixin:
             self._event_broker.publish(
                 data_model_id=data_model_id,
                 job_id=job_id,
-                event_type="GENERATION_ACTIVITY",
+                event_type=GenerationEventType.GENERATION_ACTIVITY,
                 data=activity.model_dump(mode="json", exclude_none=True),
             )
 

@@ -28,6 +28,10 @@ from collections.abc import AsyncIterator
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 
+from app.constants.generation_events import (
+    GenerationEventType,
+    TERMINAL_GENERATION_EVENT_TYPES,
+)
 from app.core.authentication_dependency import get_authenticated_user
 from app.interfaces.auth_user import AuthUser
 
@@ -40,15 +44,19 @@ router = APIRouter(tags=["Generation"])
 
 
 def _sse_event_purpose(event_type: str, data: dict) -> str:
-    if event_type == "GENERATION_ACTIVITY":
+    if event_type == GenerationEventType.GENERATION_ACTIVITY:
         return f"{data.get('stage', 'UNKNOWN')}:{data.get('status', 'UNKNOWN')}"
     return {
-        "JOB_SNAPSHOT": "Initial generation job state",
-        "CHUNK_COMMITTED": "Live generated-row and checkpoint progress",
-        "ENTITY_COMPLETED": "Entity completion and progress",
-        "GENERATION_COMPLETED": "Final generation status",
-        "SEMANTIC_CALL_STARTED": "Active semantic call indicator",
-        "SEMANTIC_CALL_PROGRESS": "Live semantic attempt progress",
+        GenerationEventType.JOB_SNAPSHOT: "Initial generation job state",
+        GenerationEventType.GENERATION_STARTED: "Generation worker started",
+        GenerationEventType.CHUNK_PROGRESS: "Live chunk generation progress",
+        GenerationEventType.CHUNK_COMMITTED: "Live generated-row and checkpoint progress",
+        GenerationEventType.ENTITY_COMPLETED: "Entity completion and progress",
+        GenerationEventType.GENERATION_COMPLETED: "Final generation status",
+        GenerationEventType.GENERATION_FAILED: "Generation failed",
+        GenerationEventType.GENERATION_CANCELLED: "Generation cancelled",
+        GenerationEventType.GENERATION_PAUSED: "Generation paused",
+        GenerationEventType.SEMANTIC_CALL_PROGRESS: "Live semantic attempt progress",
     }.get(event_type, "Generation event")
 
 @router.get(
@@ -112,10 +120,10 @@ async def stream_generation_events(
             snapshot_data = current_job.model_dump_json()
 
             if diagnostics_enabled:
-                yielded_by_type["JOB_SNAPSHOT"] = (
-                    yielded_by_type.get("JOB_SNAPSHOT", 0) + 1
+                yielded_by_type[GenerationEventType.JOB_SNAPSHOT] = (
+                    yielded_by_type.get(GenerationEventType.JOB_SNAPSHOT, 0) + 1
                 )
-                purpose = _sse_event_purpose("JOB_SNAPSHOT", {})
+                purpose = _sse_event_purpose(GenerationEventType.JOB_SNAPSHOT, {})
                 purposes[purpose] = purposes.get(purpose, 0) + 1
 
             yield (
@@ -158,12 +166,7 @@ async def stream_generation_events(
                     f"data: {json.dumps(event.data)}\n\n"
                 )
 
-                if event.event_type in {
-                    "GENERATION_COMPLETED",
-                    "GENERATION_FAILED",
-                    "GENERATION_CANCELLED",
-                    "GENERATION_PAUSED",
-                }:
+                if event.event_type in TERMINAL_GENERATION_EVENT_TYPES:
                     return
         finally:
             dependencies.generation_event_broker.unsubscribe(

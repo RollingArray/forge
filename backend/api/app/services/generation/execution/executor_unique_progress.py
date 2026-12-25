@@ -16,6 +16,7 @@ Responsibilities:
 
 from __future__ import annotations
 
+from app.constants.generation_events import GenerationEventType
 from app.services.generation.events.event_broker import GenerationEventBroker
 
 
@@ -124,6 +125,6 @@ class ExecutorUniqueSemanticProgress:
         self._event_broker.publish(
             data_model_id=self._data_model_id,
             job_id=self._job_id,
-            event_type="SEMANTIC_CALL_PROGRESS",
+            event_type=GenerationEventType.SEMANTIC_CALL_PROGRESS,
             data=event_data,
         )

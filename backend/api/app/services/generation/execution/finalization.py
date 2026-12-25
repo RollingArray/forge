@@ -19,6 +19,7 @@ Responsibilities:
 from datetime import datetime, timezone
 from math import ceil
 
+from app.constants.generation_events import GenerationEventType
 from app.models.generation_finalization_status_model import (
     GenerationFinalizationStatus,
 )
@@ -128,7 +129,7 @@ def handle_generation_entity_completed(
     event_broker.publish(
         data_model_id=job.data_model_id,
         job_id=job.job_id,
-        event_type="ENTITY_COMPLETED",
+        event_type=GenerationEventType.ENTITY_COMPLETED,
         data={
             "entity_name": entity_run.entity_name,
             "target_rows": entity_checkpoint.target_rows,

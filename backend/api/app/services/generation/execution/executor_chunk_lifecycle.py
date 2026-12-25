@@ -20,6 +20,7 @@ from __future__ import annotations
 from time import perf_counter
 from typing import Any
 
+from app.constants.generation_events import GenerationEventType
 from app.models.generation_log_model import (
     GenerationLogEntry,
     GenerationLogStage,
@@ -64,13 +65,13 @@ class ExecutorChunkLifecycle:
         self.chunk_semantic_calls[chunk_number] = []
         activity = self._executor._generation_log_store.append(data_model_id=self._data_model_id, job_id=self._job_id, entry=GenerationLogEntry(sequence=0, entity_name=self._entity_name, stage=GenerationLogStage.CHUNK_GENERATION, status=GenerationLogStatus.STARTED, chunk_number=chunk_number), persist=False)
         if self._executor._event_broker is not None:
-            self._executor._event_broker.publish(data_model_id=self._data_model_id, job_id=self._job_id, event_type='GENERATION_ACTIVITY', data=activity.model_dump(mode='json', exclude_none=True))
+            self._executor._event_broker.publish(data_model_id=self._data_model_id, job_id=self._job_id, event_type=GenerationEventType.GENERATION_ACTIVITY, data=activity.model_dump(mode='json', exclude_none=True))
         self._executor._unique_semantics.prepare(entity=self._entity, target_rows=self._target_rows, data_model_id=self._data_model_id, job_id=self._job_id, entity_name=self._entity_name, chunk_number=chunk_number, chunk_start=chunk_start, chunk_end=chunk_end, context=self._context, chunk_semantic_calls=self.chunk_semantic_calls, before_semantic_call=self._before_semantic_call)
 
     def handle_field_activity(self, completed_entity_name: str, chunk_number: int, field_name: str, status: GenerationLogStatus) -> None:
         activity = self._executor._generation_log_store.append(data_model_id=self._data_model_id, job_id=self._job_id, entry=GenerationLogEntry(sequence=0, entity_name=completed_entity_name, stage=GenerationLogStage.FIELD_GENERATION, status=status, field_name=field_name, chunk_number=chunk_number), persist=False)
         if self._executor._event_broker is not None:
-            self._executor._event_broker.publish(data_model_id=self._data_model_id, job_id=self._job_id, event_type='GENERATION_ACTIVITY', data=activity.model_dump(mode='json', exclude_none=True))
+            self._executor._event_broker.publish(data_model_id=self._data_model_id, job_id=self._job_id, event_type=GenerationEventType.GENERATION_ACTIVITY, data=activity.model_dump(mode='json', exclude_none=True))
 
     def handle_chunk_progress(self, progress_entity_name: str, chunk_number: int, chunk_generated_rows: int, chunk_target_rows: int) -> None:
         if self._executor._event_broker is None:
@@ -80,7 +81,7 @@ class ExecutorChunkLifecycle:
         is_final = chunk_generated_rows >= chunk_target_rows
         if not is_final and now - last_published_at < 0.25:
             return
-        self._executor._event_broker.publish(data_model_id=self._data_model_id, job_id=self._job_id, event_type='CHUNK_PROGRESS', data={'entity_name': progress_entity_name, 'chunk_number': chunk_number, 'chunk_generated_rows': chunk_generated_rows, 'chunk_target_rows': chunk_target_rows})
+        self._executor._event_broker.publish(data_model_id=self._data_model_id, job_id=self._job_id, event_type=GenerationEventType.CHUNK_PROGRESS, data={'entity_name': progress_entity_name, 'chunk_number': chunk_number, 'chunk_generated_rows': chunk_generated_rows, 'chunk_target_rows': chunk_target_rows})
         self.chunk_progress_last_published_at[chunk_number] = now
 
     def handle_chunk_completed(self, completed_entity_name: str, chunk_number: int, total_chunks: int, generated_rows: int, chunk_rows: list[dict[str, Any]]) -> None:
