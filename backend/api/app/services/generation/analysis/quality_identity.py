@@ -21,7 +21,10 @@ import logging
 from collections import Counter
 from typing import Any, Callable
 
-from app.constants.specification_vocabulary import INTEGER_DISTRIBUTIONS
+from app.constants.specification_vocabulary import (
+    INTEGER_DISTRIBUTIONS,
+    RELATIONSHIP_TYPE_MANY_TO_MANY,
+)
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.generation.artifacts.reader import GenerationArtifactReader
 from app.services.generation.planning.planner import GenerationPlan
@@ -82,7 +85,7 @@ class QualityIdentityMixin:
             # identity dimension for the actual FK child entity.
             if (
                 group.resolution_status != RelationshipResolutionStatus.MAPPED
-                or relationship_type == "MANY_TO_MANY"
+                or relationship_type == RELATIONSHIP_TYPE_MANY_TO_MANY
             ):
                 continue
 

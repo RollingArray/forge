@@ -22,7 +22,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
+    RELATIONSHIP_TYPE_ONE_TO_ONE,
+)
 from app.models.generation_validation_status_model import GenerationValidationStatus
 
 
@@ -214,7 +217,7 @@ def evaluate_relationship_cardinality(
             )
 
         if (
-            relationship_type == "ONE_TO_ONE"
+            relationship_type == RELATIONSHIP_TYPE_ONE_TO_ONE
             and duplicate_child_references
         ):
             reasons.append(

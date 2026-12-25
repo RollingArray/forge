@@ -21,7 +21,11 @@ import logging
 from collections import Counter
 from typing import Any, Callable
 
-from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
+    RELATIONSHIP_TYPE_MANY_TO_MANY,
+    RELATIONSHIP_TYPE_ONE_TO_ONE,
+)
 
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.generation.artifacts.reader import GenerationArtifactReader
@@ -53,7 +57,7 @@ class QualityRelationshipsMixin:
             relationship_type = group.relationship_type.upper()
 
             if group.resolution_status != RelationshipResolutionStatus.MAPPED:
-                if relationship_type == "MANY_TO_MANY":
+                if relationship_type == RELATIONSHIP_TYPE_MANY_TO_MANY:
                     measurement_note = (
                         "A direct MANY_TO_MANY declaration does not "
                         "establish a parent-key/child-FK mapping. "
@@ -164,7 +168,7 @@ class QualityRelationshipsMixin:
             )
             one_to_one_cardinality_violations = (
                 sum(count > 1 for count in children_per_parent)
-                if relationship_type == "ONE_TO_ONE"
+                if relationship_type == RELATIONSHIP_TYPE_ONE_TO_ONE
                 else None
             )
 

@@ -26,6 +26,8 @@ from typing import Any
 from app.constants.specification_vocabulary import (
     MAPPED_RELATIONSHIP_TYPES,
     RELATIONSHIP_PARTICIPATION_MANDATORY,
+    RELATIONSHIP_TYPE_MANY_TO_ONE,
+    RELATIONSHIP_TYPE_ONE_TO_MANY,
 )
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
 from app.services.shared.relationships.endpoint import (
@@ -100,13 +102,13 @@ class ReplacementRelationshipMixin:
                     "reconstructed from the original CSV format.",
                 )
 
-            if relationship_type == "MANY_TO_ONE":
+            if relationship_type == RELATIONSHIP_TYPE_MANY_TO_ONE:
                 expected = [
                     fk for fk in mappings
                     if fk.child_entity == source_entity
                     and fk.parent_entity == target_entity
                 ]
-            elif relationship_type == "ONE_TO_MANY":
+            elif relationship_type == RELATIONSHIP_TYPE_ONE_TO_MANY:
                 expected = [
                     fk for fk in mappings
                     if fk.child_entity == target_entity
@@ -222,11 +224,13 @@ class ReplacementRelationshipMixin:
                         == next(
                             fk.name for fk in mappings
                             if fk.child_entity == (
-                                source_entity if relationship_type != "ONE_TO_MANY"
+                                source_entity
+                                if relationship_type != RELATIONSHIP_TYPE_ONE_TO_MANY
                                 else target_entity
                             )
                             and fk.parent_entity == (
-                                target_entity if relationship_type != "ONE_TO_MANY"
+                                target_entity
+                                if relationship_type != RELATIONSHIP_TYPE_ONE_TO_MANY
                                 else source_entity
                             )
                         )

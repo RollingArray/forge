@@ -18,7 +18,10 @@ Responsibilities:
 
 from __future__ import annotations
 
-from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
+    RELATIONSHIP_TYPE_ONE_TO_ONE,
+)
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 
 from .models import ConstraintAnalysis, PopulationConstraint
@@ -84,7 +87,7 @@ def derive_population_constraints(result: ConstraintAnalysis) -> None:
                 ),
             ))
 
-        if relationship.relationship_type == "ONE_TO_ONE":
+        if relationship.relationship_type == RELATIONSHIP_TYPE_ONE_TO_ONE:
             result.population_constraints.append(PopulationConstraint(
                 kind="CHILD_AT_MOST_PARENT",
                 entity=relationship.child_entity,

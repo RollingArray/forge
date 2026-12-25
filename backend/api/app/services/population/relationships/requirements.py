@@ -24,7 +24,13 @@ Responsibilities:
 
 from typing import Any
 
-from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
+    RELATIONSHIP_TYPE_MANY_TO_MANY,
+    RELATIONSHIP_TYPE_MANY_TO_ONE,
+    RELATIONSHIP_TYPE_ONE_TO_MANY,
+    RELATIONSHIP_TYPE_ONE_TO_ONE,
+)
 
 from app.interfaces.entity_population import EntityPopulation
 from app.interfaces.population_requirement import PopulationRequirement
@@ -245,7 +251,7 @@ def analyze_relationship(
 
     relationship_name = f"{relationship['source']} -> {relationship['target']}"
 
-    if relationship_type == "ONE_TO_ONE":
+    if relationship_type == RELATIONSHIP_TYPE_ONE_TO_ONE:
         return _analyze_one_to_one(
             source_entity=source_entity,
             target_entity=target_entity,
@@ -256,7 +262,7 @@ def analyze_relationship(
             relationship_name=relationship_name,
         )
 
-    if relationship_type == "ONE_TO_MANY":
+    if relationship_type == RELATIONSHIP_TYPE_ONE_TO_MANY:
         return _analyze_one_to_many(
             source_entity=source_entity,
             target_entity=target_entity,
@@ -267,7 +273,7 @@ def analyze_relationship(
             relationship_name=relationship_name,
         )
 
-    if relationship_type == "MANY_TO_ONE":
+    if relationship_type == RELATIONSHIP_TYPE_MANY_TO_ONE:
         return _analyze_many_to_one(
             source_entity=source_entity,
             target_entity=target_entity,
@@ -278,7 +284,7 @@ def analyze_relationship(
             relationship_name=relationship_name,
         )
 
-    if relationship_type == "MANY_TO_MANY":
+    if relationship_type == RELATIONSHIP_TYPE_MANY_TO_MANY:
         return []
 
     raise ValueError(f"Unsupported relationship type: {relationship_type!r}")

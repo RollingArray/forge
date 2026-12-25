@@ -17,7 +17,11 @@ Responsibilities:
 
 from __future__ import annotations
 
-from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
+    RELATIONSHIP_TYPE_ONE_TO_MANY,
+    RELATIONSHIP_TYPE_ONE_TO_ONE,
+)
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 
 from app.services.generation.planning.planner import GenerationPlan
@@ -39,7 +43,10 @@ def build_entity_relationships(
         for group in plan.relationship_groups
         if group.child_entity == entity_name
         and group.resolution_status == RelationshipResolutionStatus.MAPPED
-        and group.relationship_type.upper() in {"ONE_TO_MANY", "ONE_TO_ONE"}
+        and group.relationship_type.upper() in {
+            RELATIONSHIP_TYPE_ONE_TO_MANY,
+            RELATIONSHIP_TYPE_ONE_TO_ONE,
+        }
         and group.parent_participation.upper() == RELATIONSHIP_PARTICIPATION_MANDATORY
     ]
 
@@ -53,7 +60,7 @@ def build_entity_relationships(
         for group in plan.relationship_groups
         if group.child_entity == entity_name
         and group.resolution_status == RelationshipResolutionStatus.MAPPED
-        and group.relationship_type.upper() == "ONE_TO_ONE"
+        and group.relationship_type.upper() == RELATIONSHIP_TYPE_ONE_TO_ONE
     ]
 
     return mandatory_relationships, one_to_one_relationships

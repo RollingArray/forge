@@ -24,6 +24,10 @@ from app.constants.specification_vocabulary import (
     MAPPED_RELATIONSHIP_TYPES,
     RELATIONSHIP_PARTICIPATION_MANDATORY,
     RELATIONSHIP_PARTICIPATION_VALUES,
+    RELATIONSHIP_TYPE_MANY_TO_MANY,
+    RELATIONSHIP_TYPE_MANY_TO_ONE,
+    RELATIONSHIP_TYPE_ONE_TO_MANY,
+    RELATIONSHIP_TYPE_ONE_TO_ONE,
 )
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.shared.relationships.models import (
@@ -111,7 +115,7 @@ def resolve_relationship_mapping(
             diagnostic_code="INVALID_RELATIONSHIP_PARTICIPATION",
         )
 
-    if relationship_type == "MANY_TO_MANY":
+    if relationship_type == RELATIONSHIP_TYPE_MANY_TO_MANY:
         return RelationshipResolution(
             status=RelationshipResolutionStatus.UNSUPPORTED,
             source=source,
@@ -173,9 +177,9 @@ def resolve_relationship_mapping(
             partial_composite = True
 
     expected_direction = {
-        "ONE_TO_ONE": None,
-        "ONE_TO_MANY": "REVERSE",
-        "MANY_TO_ONE": "FORWARD",
+        RELATIONSHIP_TYPE_ONE_TO_ONE: None,
+        RELATIONSHIP_TYPE_ONE_TO_MANY: "REVERSE",
+        RELATIONSHIP_TYPE_MANY_TO_ONE: "FORWARD",
     }[relationship_type]
 
     compatible = [
