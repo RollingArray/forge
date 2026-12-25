@@ -24,6 +24,8 @@ Responsibilities:
 
 from typing import Any
 
+from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
+
 from app.interfaces.entity_population import EntityPopulation
 from app.interfaces.population_requirement import PopulationRequirement
 from app.services.shared.relationships.endpoint import parse_relationship_endpoint
@@ -75,7 +77,7 @@ def _analyze_one_to_one(
 
     requirements: list[PopulationRequirement] = []
 
-    if source_participation == "MANDATORY" and source_population is not None:
+    if source_participation == RELATIONSHIP_PARTICIPATION_MANDATORY and source_population is not None:
         requirements.append(
             PopulationRequirement(
                 entity=target_entity,
@@ -90,7 +92,7 @@ def _analyze_one_to_one(
             )
         )
 
-    if target_participation == "MANDATORY" and target_population is not None:
+    if target_participation == RELATIONSHIP_PARTICIPATION_MANDATORY and target_population is not None:
         requirements.append(
             PopulationRequirement(
                 entity=source_entity,
@@ -122,7 +124,7 @@ def _analyze_one_to_many(
     requirements: list[PopulationRequirement] = []
 
     if (
-        target_participation == "MANDATORY"
+        target_participation == RELATIONSHIP_PARTICIPATION_MANDATORY
         and target_population is not None
         and target_population > 0
     ):
@@ -139,7 +141,7 @@ def _analyze_one_to_many(
             )
         )
 
-    if source_participation == "MANDATORY" and source_population is not None:
+    if source_participation == RELATIONSHIP_PARTICIPATION_MANDATORY and source_population is not None:
         requirements.append(
             PopulationRequirement(
                 entity=target_entity,
@@ -170,7 +172,7 @@ def _analyze_many_to_one(
     requirements: list[PopulationRequirement] = []
 
     if (
-        source_participation == "MANDATORY"
+        source_participation == RELATIONSHIP_PARTICIPATION_MANDATORY
         and source_population is not None
         and source_population > 0
     ):
@@ -187,7 +189,7 @@ def _analyze_many_to_one(
             )
         )
 
-    if target_participation == "MANDATORY" and target_population is not None:
+    if target_participation == RELATIONSHIP_PARTICIPATION_MANDATORY and target_population is not None:
         requirements.append(
             PopulationRequirement(
                 entity=source_entity,
@@ -223,12 +225,12 @@ def analyze_relationship(
 
     source_participation = relationship.get(
         "source_participation",
-        "MANDATORY",
+        RELATIONSHIP_PARTICIPATION_MANDATORY,
     )
 
     target_participation = relationship.get(
         "target_participation",
-        "MANDATORY",
+        RELATIONSHIP_PARTICIPATION_MANDATORY,
     )
 
     source_population = _get_population(

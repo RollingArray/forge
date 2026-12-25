@@ -17,6 +17,12 @@ Responsibilities:
 
 from typing import Any
 
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
+    RELATIONSHIP_PARTICIPATION_OPTIONAL,
+    RELATIONSHIP_PARTICIPATION_VALUES,
+)
+
 from app.services.generation.engine.context import GenerationContext
 
 
@@ -129,7 +135,7 @@ def prepare_relationship_assignments(
         parent_entity = relationship["parent_entity"]
         parent_fields = tuple(relationship["parent_fields"])
         parent_participation = str(
-            relationship.get("parent_participation", "OPTIONAL")
+            relationship.get("parent_participation", RELATIONSHIP_PARTICIPATION_OPTIONAL)
         ).strip().upper()
 
         if not child_fields or len(child_fields) != len(parent_fields):
@@ -139,7 +145,7 @@ def prepare_relationship_assignments(
                 f"{parent_entity}.{parent_fields}."
             )
 
-        if parent_participation not in {"MANDATORY", "OPTIONAL"}:
+        if parent_participation not in RELATIONSHIP_PARTICIPATION_VALUES:
             raise EntityGenerationError(
                 f"{entity_name}: invalid parent participation "
                 f"{parent_participation!r} for ONE_TO_ONE relationship."
@@ -192,7 +198,7 @@ def prepare_relationship_assignments(
                 "parent keys."
             )
 
-        if parent_participation == "MANDATORY":
+        if parent_participation == RELATIONSHIP_PARTICIPATION_MANDATORY:
             if len(indexed_parent_keys) != target_rows:
                 raise EntityGenerationError(
                     f"{entity_name}: ONE_TO_ONE relationship with "

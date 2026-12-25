@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
 from app.models.generation_validation_status_model import GenerationValidationStatus
 
 
@@ -195,7 +196,7 @@ def evaluate_relationship_cardinality(
         )
 
         if (
-            child_participation == "MANDATORY"
+            child_participation == RELATIONSHIP_PARTICIPATION_MANDATORY
             and child_null_count
         ):
             reasons.append(
@@ -204,7 +205,7 @@ def evaluate_relationship_cardinality(
             )
 
         if (
-            parent_participation == "MANDATORY"
+            parent_participation == RELATIONSHIP_PARTICIPATION_MANDATORY
             and parents_without_children
         ):
             reasons.append(

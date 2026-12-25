@@ -23,7 +23,10 @@ import copy
 import json
 from typing import Any
 
-from app.constants.specification_vocabulary import MAPPED_RELATIONSHIP_TYPES
+from app.constants.specification_vocabulary import (
+    MAPPED_RELATIONSHIP_TYPES,
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
+)
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
 from app.services.shared.relationships.endpoint import (
     normalize_foreign_key_mappings,
@@ -49,11 +52,11 @@ class ReplacementRelationshipMixin:
             relationship_type = values.get("type", "").strip().upper()
             source_participation = (
                 values.get("source_participation", "").strip().upper()
-                or "MANDATORY"
+                or RELATIONSHIP_PARTICIPATION_MANDATORY
             )
             target_participation = (
                 values.get("target_participation", "").strip().upper()
-                or "MANDATORY"
+                or RELATIONSHIP_PARTICIPATION_MANDATORY
             )
 
             def existing_endpoint_entity(endpoint):
@@ -69,9 +72,9 @@ class ReplacementRelationshipMixin:
                 and existing_endpoint_entity(old.get("source")) == source_entity
                 and existing_endpoint_entity(old.get("target")) == target_entity
                 and old.get("type") == relationship_type
-                and old.get("source_participation", "MANDATORY")
+                and old.get("source_participation", RELATIONSHIP_PARTICIPATION_MANDATORY)
                     == source_participation
-                and old.get("target_participation", "MANDATORY")
+                and old.get("target_participation", RELATIONSHIP_PARTICIPATION_MANDATORY)
                     == target_participation
             ]
 
@@ -185,9 +188,9 @@ class ReplacementRelationshipMixin:
                     continue
                 if (
                     old.get("type") != relationship_type
-                    or old.get("source_participation", "MANDATORY")
+                    or old.get("source_participation", RELATIONSHIP_PARTICIPATION_MANDATORY)
                         != source_participation
-                    or old.get("target_participation", "MANDATORY")
+                    or old.get("target_participation", RELATIONSHIP_PARTICIPATION_MANDATORY)
                         != target_participation
                 ):
                     continue

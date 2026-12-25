@@ -17,7 +17,10 @@ Responsibilities:
 """
 
 from __future__ import annotations
+
 from typing import Any
+
+from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
 
 
 class ImportEntityConversionMixin:
@@ -160,11 +163,11 @@ class ImportEntityConversionMixin:
             ).upper()
             source_participation = (
                 values.get("source_participation", "").strip().upper()
-                or "MANDATORY"
+                or RELATIONSHIP_PARTICIPATION_MANDATORY
             )
             target_participation = (
                 values.get("target_participation", "").strip().upper()
-                or "MANDATORY"
+                or RELATIONSHIP_PARTICIPATION_MANDATORY
             )
 
             row_errors = []

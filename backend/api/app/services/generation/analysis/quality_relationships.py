@@ -21,6 +21,8 @@ import logging
 from collections import Counter
 from typing import Any, Callable
 
+from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
+
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.generation.artifacts.reader import GenerationArtifactReader
 from app.services.generation.planning.planner import GenerationPlan
@@ -215,7 +217,7 @@ class QualityRelationshipsMixin:
                 "partial_null_reference_rows": partial_null_reference_rows,
                 "mandatory_child_reference_violations": (
                     null_reference_rows + partial_null_reference_rows
-                    if child_participation.upper() == "MANDATORY"
+                    if child_participation.upper() == RELATIONSHIP_PARTICIPATION_MANDATORY
                     else 0
                 ),
                 "participating_parent_keys": participating_parent_count,
@@ -227,7 +229,7 @@ class QualityRelationshipsMixin:
                 ),
                 "mandatory_parent_participation_violations": (
                     parents_without_children
-                    if parent_participation.upper() == "MANDATORY"
+                    if parent_participation.upper() == RELATIONSHIP_PARTICIPATION_MANDATORY
                     else 0
                 ),
                 "minimum_children_per_parent": (

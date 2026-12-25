@@ -14,7 +14,11 @@ Responsibilities:
 - Validate the relationship type.
 - Capture endpoint participation requirements."""
 
-from app.constants.specification_vocabulary import RelationshipParticipation, RelationshipType
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
+    RelationshipParticipation,
+    RelationshipType,
+)
 from pydantic import BaseModel, ConfigDict, Field
 from app.models.relationship_endpoint_value import RelationshipEndpointValue
 
@@ -27,5 +31,5 @@ class DeleteRelationshipRequest(BaseModel):
 
     type: RelationshipType
 
-    source_participation: RelationshipParticipation = "MANDATORY"
-    target_participation: RelationshipParticipation = "MANDATORY"
+    source_participation: RelationshipParticipation = RELATIONSHIP_PARTICIPATION_MANDATORY
+    target_participation: RelationshipParticipation = RELATIONSHIP_PARTICIPATION_MANDATORY

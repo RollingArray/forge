@@ -14,7 +14,11 @@ Responsibilities:
 - Validate the relationship type.
 - Represent participation requirements for both endpoints."""
 
-from app.constants.specification_vocabulary import RelationshipParticipation, RelationshipType
+from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
+    RelationshipParticipation,
+    RelationshipType,
+)
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -26,5 +30,5 @@ class CreateRelationshipRequest(BaseModel):
 
     type: RelationshipType
 
-    source_participation: RelationshipParticipation = "MANDATORY"
-    target_participation: RelationshipParticipation = "MANDATORY"
+    source_participation: RelationshipParticipation = RELATIONSHIP_PARTICIPATION_MANDATORY
+    target_participation: RelationshipParticipation = RELATIONSHIP_PARTICIPATION_MANDATORY

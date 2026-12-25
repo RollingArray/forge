@@ -20,6 +20,7 @@ Responsibilities:
 from typing import Any
 
 from app.constants.specification_vocabulary import (
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
     RELATIONSHIP_PARTICIPATION_VALUES,
     RELATIONSHIP_TYPES,
 )
@@ -139,11 +140,11 @@ def validate_relationships(
 
                 source_participation = relationship.get(
                     "source_participation",
-                    "MANDATORY",
+                    RELATIONSHIP_PARTICIPATION_MANDATORY,
                 )
                 target_participation = relationship.get(
                     "target_participation",
-                    "MANDATORY",
+                    RELATIONSHIP_PARTICIPATION_MANDATORY,
                 )
 
                 if (

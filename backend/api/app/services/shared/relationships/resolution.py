@@ -22,6 +22,7 @@ from typing import Any
 
 from app.constants.specification_vocabulary import (
     MAPPED_RELATIONSHIP_TYPES,
+    RELATIONSHIP_PARTICIPATION_MANDATORY,
     RELATIONSHIP_PARTICIPATION_VALUES,
 )
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
@@ -56,8 +57,8 @@ def resolve_relationship_mapping(
             source=None,
             target=None,
             relationship_type="UNKNOWN",
-            source_participation="MANDATORY",
-            target_participation="MANDATORY",
+            source_participation=RELATIONSHIP_PARTICIPATION_MANDATORY,
+            target_participation=RELATIONSHIP_PARTICIPATION_MANDATORY,
             reason="Relationship must be an object.",
             diagnostic_code="INVALID_RELATIONSHIP",
         )
@@ -67,10 +68,10 @@ def resolve_relationship_mapping(
     ).strip().upper()
 
     source_participation = str(
-        relationship.get("source_participation", "MANDATORY")
+        relationship.get("source_participation", RELATIONSHIP_PARTICIPATION_MANDATORY)
     ).strip().upper()
     target_participation = str(
-        relationship.get("target_participation", "MANDATORY")
+        relationship.get("target_participation", RELATIONSHIP_PARTICIPATION_MANDATORY)
     ).strip().upper()
 
     source: RelationshipEndpoint | None = None

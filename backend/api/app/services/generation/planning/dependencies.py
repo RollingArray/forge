@@ -24,6 +24,8 @@ from .configuration import _validate_entity_reference, _validate_field_lists
 import math
 from dataclasses import dataclass
 from decimal import Decimal
+
+from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
 from app.services.shared.validation.field_generation import validate_field_generation
 from app.services.shared.dependency.ordering import DependencyCycleError, resolve_dependency_order
 from app.services.shared.relationships.endpoint import ForeignKeyMapping, normalize_foreign_key_mappings, parse_relationship_endpoint, resolve_relationship_mapping
@@ -151,11 +153,11 @@ def _parse_relationship(
 
     source_participation = relationship.get(
         "source_participation",
-        "MANDATORY",
+        RELATIONSHIP_PARTICIPATION_MANDATORY,
     )
     target_participation = relationship.get(
         "target_participation",
-        "MANDATORY",
+        RELATIONSHIP_PARTICIPATION_MANDATORY,
     )
 
     return RelationshipDependency(

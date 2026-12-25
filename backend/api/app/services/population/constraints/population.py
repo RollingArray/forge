@@ -18,6 +18,7 @@ Responsibilities:
 
 from __future__ import annotations
 
+from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 
 from .models import ConstraintAnalysis, PopulationConstraint
@@ -69,7 +70,7 @@ def derive_population_constraints(result: ConstraintAnalysis) -> None:
             else relationship.source_participation
         )
 
-        if parent_participation == "MANDATORY":
+        if parent_participation == RELATIONSHIP_PARTICIPATION_MANDATORY:
             result.population_constraints.append(PopulationConstraint(
                 kind="CHILD_AT_LEAST_PARENT",
                 entity=relationship.child_entity,
