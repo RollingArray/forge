@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 
+from app.constants.ai_proposal_vocabulary import PROPOSAL_STATUS_PROPOSE
 from app.interfaces.ai_provider import AIWholeSpecificationProposal
 from app.services.ollama.whole_specification_normalization import (
     normalize_and_validate_specification,
@@ -54,7 +55,7 @@ def parse_whole_specification_response(
             "FORGE AI returned an invalid specification proposal structure.",
         )
 
-    status = "PROPOSE"
+    status = PROPOSAL_STATUS_PROPOSE
     response_message = result.get("message")
     specification = result.get("specification")
     assumptions = result.get("assumptions")
@@ -94,7 +95,7 @@ def parse_whole_specification_response(
     validated_recommendations: list[dict[str, object]] = []
     validated_decision_items: list[dict[str, object]] = []
 
-    if status != "PROPOSE":
+    if status != PROPOSAL_STATUS_PROPOSE:
         if specification is not None:
             raise RuntimeError(
                 "FORGE AI returned a specification for a non-proposal status.",

@@ -21,6 +21,7 @@ Responsibilities:
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.constants.activity import ActivityType
+from app.constants.ai_proposal_vocabulary import PROPOSAL_STATUS_PROPOSE
 from app.core.authentication_dependency import get_authenticated_user
 from app.interfaces.auth_user import AuthUser
 from app.models.ai_whole_specification_proposal_model import (
@@ -68,7 +69,10 @@ def propose_whole_specification(
         "findings": [],
     }
 
-    if proposal.status == "PROPOSE" and proposal.specification is not None:
+    if (
+        proposal.status == PROPOSAL_STATUS_PROPOSE
+        and proposal.specification is not None
+    ):
         validation = dependencies._specification_validation_service.validate(
             proposal.specification,
         )
@@ -79,7 +83,7 @@ def propose_whole_specification(
     response_message = proposal.message
 
     if (
-        proposal.status == "PROPOSE"
+        proposal.status == PROPOSAL_STATUS_PROPOSE
         and proposal.specification is not None
         and not validation.get("can_continue", False)
     ):
@@ -88,7 +92,10 @@ def propose_whole_specification(
             "before it can proceed. Review the deterministic validation findings."
         )
 
-    if proposal.status == "PROPOSE" and proposal.specification is not None:
+    if (
+        proposal.status == PROPOSAL_STATUS_PROPOSE
+        and proposal.specification is not None
+    ):
         specification = proposal.specification
         entities = specification.get("entities", [])
         fields_count = sum(

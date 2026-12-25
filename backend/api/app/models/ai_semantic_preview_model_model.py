@@ -15,15 +15,13 @@ Responsibilities:
 - Return the generated preview values."""
 
 from __future__ import annotations
-from typing import Literal
 
 from pydantic import BaseModel, Field
 
-SemanticPreviewStatus = Literal[
-    "PROPOSE",
-    "CLARIFY",
-    "UNSUPPORTED",
-]
+from app.constants.ai_proposal_vocabulary import ProposalStatus
+
+SemanticPreviewStatus = ProposalStatus
+
 
 class AISemanticPreviewModel(BaseModel):
     """Represents an AI semantic generation preview."""
