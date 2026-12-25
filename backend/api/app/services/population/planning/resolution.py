@@ -42,13 +42,13 @@ def _normalize_population(
         )
 
     if isinstance(value, str):
-        if value.upper() == "AUTO":
+        if value.upper() == PopulationMode.AUTO.value:
             return EntityPopulation.auto(entity)
 
     if isinstance(value, dict):
         count = value.get("count")
 
-        if isinstance(count, str) and count.upper() == "AUTO":
+        if isinstance(count, str) and count.upper() == PopulationMode.AUTO.value:
             return EntityPopulation.auto(entity)
 
         if isinstance(count, int):

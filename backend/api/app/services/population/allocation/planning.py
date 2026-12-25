@@ -23,6 +23,8 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any
 
+from app.models.population_mode_model import PopulationMode
+
 from ..adapter import (
     build_dependencies_by_entity,
     build_entities_metadata,
@@ -64,7 +66,7 @@ def _planner_inputs(
         elif scalable_mode is ScalablePlannerMode.BASELINE_ONE:
             populations[name] = 1
         else:
-            populations[name] = "AUTO"
+            populations[name] = PopulationMode.AUTO.value
 
     return {
         "populations": populations,

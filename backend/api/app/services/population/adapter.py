@@ -21,6 +21,7 @@ Responsibilities:
 from typing import Any
 
 from app.interfaces.entity_population import EntityPopulation
+from app.models.population_mode_model import PopulationMode
 from .planning.planner import PopulationPlan, build_population_plan
 
 
@@ -37,7 +38,7 @@ def build_population_inputs(
         count = population.get("count")
 
         if count is None:
-            populations[name] = "AUTO"
+            populations[name] = PopulationMode.AUTO.value
         else:
             populations[name] = count
 
