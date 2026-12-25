@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.constants import diagnostic_vocabulary as diagnostic_codes
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 from app.services.shared.relationships.endpoint import (
     ForeignKeyMapping,
@@ -71,7 +72,7 @@ def analyze_relationships(
     relationships = specification.get("relationships", [])
     if not isinstance(relationships, list):
         _diagnostic(
-            result, "INVALID_RELATIONSHIPS", "ERROR",
+            result, diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIPS, "ERROR",
             "Relationships must be a list.", "relationships",
         )
         relationships = []
@@ -79,7 +80,7 @@ def analyze_relationships(
     for index, relationship in enumerate(relationships, start=1):
         if not isinstance(relationship, dict):
             _diagnostic(
-                result, "INVALID_RELATIONSHIP", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP, "ERROR",
                 "Relationship must be an object.", f"relationship_{index}",
             )
             continue
@@ -132,7 +133,7 @@ def analyze_relationships(
             add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
                 result,
-                resolution.diagnostic_code or "INVALID_RELATIONSHIP",
+                resolution.diagnostic_code or diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP,
                 "ERROR",
                 reason,
                 subject,
@@ -143,14 +144,14 @@ def analyze_relationships(
             reason = resolution.reason or "Unsupported relationship declaration."
             add_relationship(RelationshipResolutionStatus.UNSUPPORTED, reason)
 
-            if resolution.diagnostic_code == "UNSUPPORTED_MANY_TO_MANY":
+            if resolution.diagnostic_code == diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_MANY_TO_MANY:
                 message = "Explicit junction or association evidence is required."
             else:
                 message = reason
 
             _diagnostic(
                 result,
-                resolution.diagnostic_code or "UNSUPPORTED_RELATIONSHIP_TYPE",
+                resolution.diagnostic_code or diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_RELATIONSHIP_TYPE,
                 "WARNING",
                 message,
                 subject,
@@ -164,7 +165,7 @@ def analyze_relationships(
             reason = "Relationship endpoints could not be resolved."
             add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
-                result, "INVALID_RELATIONSHIP_ENDPOINT", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP_ENDPOINT, "ERROR",
                 reason, subject,
             )
             continue
@@ -178,7 +179,7 @@ def analyze_relationships(
             reason = "Relationship references an unknown entity."
             add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
-                result, "UNKNOWN_RELATIONSHIP_ENTITY", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_UNKNOWN_RELATIONSHIP_ENTITY, "ERROR",
                 reason, subject,
             )
             continue
@@ -207,7 +208,7 @@ def analyze_relationships(
             )
             add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
-                result, "UNKNOWN_RELATIONSHIP_FIELD", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_UNKNOWN_RELATIONSHIP_FIELD, "ERROR",
                 reason, subject,
             )
             continue
@@ -217,7 +218,7 @@ def analyze_relationships(
             add_relationship(RelationshipResolutionStatus.UNMAPPED, reason)
             _diagnostic(
                 result,
-                resolution.diagnostic_code or "RELATIONSHIP_FK_NOT_FOUND",
+                resolution.diagnostic_code or diagnostic_codes.DIAGNOSTIC_RELATIONSHIP_FK_NOT_FOUND,
                 "WARNING",
                 reason,
                 subject,
@@ -229,7 +230,7 @@ def analyze_relationships(
             reason = "Mapped relationship has no resolved foreign key."
             add_relationship(RelationshipResolutionStatus.INVALID, reason)
             _diagnostic(
-                result, "INVALID_RELATIONSHIP_MAPPING", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP_MAPPING, "ERROR",
                 reason, subject,
             )
             continue

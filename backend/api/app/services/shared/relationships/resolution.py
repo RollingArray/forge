@@ -20,6 +20,7 @@ Responsibilities:
 
 from typing import Any
 
+from app.constants import diagnostic_vocabulary as diagnostic_codes
 from app.constants.specification_vocabulary import (
     MAPPED_RELATIONSHIP_TYPES,
     RELATIONSHIP_PARTICIPATION_MANDATORY,
@@ -64,7 +65,7 @@ def resolve_relationship_mapping(
             source_participation=RELATIONSHIP_PARTICIPATION_MANDATORY,
             target_participation=RELATIONSHIP_PARTICIPATION_MANDATORY,
             reason="Relationship must be an object.",
-            diagnostic_code="INVALID_RELATIONSHIP",
+            diagnostic_code=diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP,
         )
 
     relationship_type = str(
@@ -97,7 +98,7 @@ def resolve_relationship_mapping(
             source_participation=source_participation,
             target_participation=target_participation,
             reason=str(exc),
-            diagnostic_code="INVALID_RELATIONSHIP_ENDPOINT",
+            diagnostic_code=diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP_ENDPOINT,
         )
 
     if (
@@ -112,7 +113,7 @@ def resolve_relationship_mapping(
             source_participation=source_participation,
             target_participation=target_participation,
             reason="Participation must be MANDATORY or OPTIONAL.",
-            diagnostic_code="INVALID_RELATIONSHIP_PARTICIPATION",
+            diagnostic_code=diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP_PARTICIPATION,
         )
 
     if relationship_type == RELATIONSHIP_TYPE_MANY_TO_MANY:
@@ -127,7 +128,7 @@ def resolve_relationship_mapping(
                 "Direct MANY_TO_MANY declarations do not identify an "
                 "association mapping."
             ),
-            diagnostic_code="UNSUPPORTED_MANY_TO_MANY",
+            diagnostic_code=diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_MANY_TO_MANY,
         )
 
     if relationship_type not in MAPPED_RELATIONSHIP_TYPES:
@@ -139,7 +140,7 @@ def resolve_relationship_mapping(
             source_participation=source_participation,
             target_participation=target_participation,
             reason=f"Unsupported relationship type: {relationship_type}.",
-            diagnostic_code="UNSUPPORTED_RELATIONSHIP_TYPE",
+            diagnostic_code=diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_RELATIONSHIP_TYPE,
         )
 
     matching: list[tuple[ForeignKeyMapping, str]] = []
@@ -209,7 +210,7 @@ def resolve_relationship_mapping(
                 "A complete ordered foreign key mapping in the expected "
                 "direction could not be established."
             )
-            code = "RELATIONSHIP_FK_NOT_FOUND"
+            code = diagnostic_codes.DIAGNOSTIC_RELATIONSHIP_FK_NOT_FOUND
 
         return RelationshipResolution(
             status=RelationshipResolutionStatus.UNMAPPED,

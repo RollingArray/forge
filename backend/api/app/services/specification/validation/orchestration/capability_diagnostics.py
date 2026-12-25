@@ -17,45 +17,46 @@ Responsibilities:
 - Report complete ordered relationship mappings as passed findings.
 """
 
+from app.constants import diagnostic_vocabulary as diagnostic_codes
 from app.models.relationship_resolution_status_model import RelationshipResolutionStatus
 
 
 def add_capability_diagnostics(analysis, valid_foreign_key_names, add):
     structural_diagnostics_owned_by_validator = {
                 # Entity structure is authoritatively checked by _validate_entity.
-                "INVALID_ENTITIES",
-                "EMPTY_ENTITIES",
-                "INVALID_ENTITY",
-                "DUPLICATE_ENTITY",
+                diagnostic_codes.DIAGNOSTIC_INVALID_ENTITIES,
+                diagnostic_codes.DIAGNOSTIC_EMPTY_ENTITIES,
+                diagnostic_codes.DIAGNOSTIC_INVALID_ENTITY,
+                diagnostic_codes.DIAGNOSTIC_DUPLICATE_ENTITY,
                 # Foreign-key structure is authoritatively checked by
                 # _validate_foreign_keys.
-                "INVALID_FOREIGN_KEYS",
-                "INVALID_FOREIGN_KEY",
-                "INVALID_FOREIGN_KEY_ENDPOINT",
-                "INVALID_FOREIGN_KEY_MAPPING",
-                "SELF_REFERENCING_FOREIGN_KEY",
-                "DUPLICATE_FOREIGN_KEY_FIELD",
-                "FOREIGN_KEY_FIELD_MISSING",
-                "FOREIGN_KEY_PARENT_IDENTITY_MISSING",
-                "FOREIGN_KEY_TARGET_IDENTITY_MISMATCH",
+                diagnostic_codes.DIAGNOSTIC_INVALID_FOREIGN_KEYS,
+                diagnostic_codes.DIAGNOSTIC_INVALID_FOREIGN_KEY,
+                diagnostic_codes.DIAGNOSTIC_INVALID_FOREIGN_KEY_ENDPOINT,
+                diagnostic_codes.DIAGNOSTIC_INVALID_FOREIGN_KEY_MAPPING,
+                diagnostic_codes.DIAGNOSTIC_SELF_REFERENCING_FOREIGN_KEY,
+                diagnostic_codes.DIAGNOSTIC_DUPLICATE_FOREIGN_KEY_FIELD,
+                diagnostic_codes.DIAGNOSTIC_FOREIGN_KEY_FIELD_MISSING,
+                diagnostic_codes.DIAGNOSTIC_FOREIGN_KEY_PARENT_IDENTITY_MISSING,
+                diagnostic_codes.DIAGNOSTIC_FOREIGN_KEY_TARGET_IDENTITY_MISMATCH,
                 # Relationship declaration structure is checked by
                 # _validate_relationships.
-                "INVALID_RELATIONSHIPS",
-                "INVALID_RELATIONSHIP",
-                "INVALID_RELATIONSHIP_ENDPOINT",
-                "INVALID_RELATIONSHIP_PARTICIPATION",
-                "UNSUPPORTED_RELATIONSHIP_TYPE",
-                "UNKNOWN_RELATIONSHIP_ENTITY",
-                "UNKNOWN_RELATIONSHIP_FIELD",
+                diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIPS,
+                diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP,
+                diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP_ENDPOINT,
+                diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP_PARTICIPATION,
+                diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_RELATIONSHIP_TYPE,
+                diagnostic_codes.DIAGNOSTIC_UNKNOWN_RELATIONSHIP_ENTITY,
+                diagnostic_codes.DIAGNOSTIC_UNKNOWN_RELATIONSHIP_FIELD,
                 # Identity field structure is checked by _validate_entity.
-                "INVALID_IDENTITY_FIELDS",
-                "IDENTITY_FIELD_MISSING",
+                diagnostic_codes.DIAGNOSTIC_INVALID_IDENTITY_FIELDS,
+                diagnostic_codes.DIAGNOSTIC_IDENTITY_FIELD_MISSING,
             }
 
     population_diagnostics_owned_by_planner = {
-                "INVALID_POPULATION_COUNT",
-                "UNSUPPORTED_SCALING",
-                "FIXED_COUNT_MISSING",
+                diagnostic_codes.DIAGNOSTIC_INVALID_POPULATION_COUNT,
+                diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_SCALING,
+                diagnostic_codes.DIAGNOSTIC_FIXED_COUNT_MISSING,
             }
 
     suppressed_diagnostics = (
@@ -64,7 +65,7 @@ def add_capability_diagnostics(analysis, valid_foreign_key_names, add):
             )
 
     for diagnostic in analysis.diagnostics:
-                code = diagnostic.get("code", "CAPABILITY_VALIDATION")
+                code = diagnostic.get("code", diagnostic_codes.DIAGNOSTIC_CAPABILITY_VALIDATION)
                 if code in suppressed_diagnostics:
                     continue
 
@@ -72,14 +73,14 @@ def add_capability_diagnostics(analysis, valid_foreign_key_names, add):
                 subject = diagnostic.get("subject", "")
                 is_relationship = (
                     "RELATIONSHIP" in code
-                    or code == "UNSUPPORTED_MANY_TO_MANY"
+                    or code == diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_MANY_TO_MANY
                 )
                 is_unsupported = (
-                    code == "UNSUPPORTED_LOCAL_IDENTITY"
-                    or code == "UNSUPPORTED_MANY_TO_MANY"
+                    code == diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_LOCAL_IDENTITY
+                    or code == diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_MANY_TO_MANY
                 )
 
-                if code == "UNSUPPORTED_LOCAL_IDENTITY":
+                if code == diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_LOCAL_IDENTITY:
                     category = "Generation"
                     remediation = (
                         "Choose an identity configuration supported by FORGE, "

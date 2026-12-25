@@ -22,6 +22,7 @@ from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from app.constants import diagnostic_vocabulary as diagnostic_codes
 from app.constants.specification_vocabulary import INTEGER_DISTRIBUTIONS
 
 from .models import (
@@ -134,7 +135,7 @@ def analyze_identity_capacities(
             or len(set(identity_fields)) != len(identity_fields)
         ):
             _diagnostic(
-                result, "INVALID_IDENTITY_FIELDS", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_INVALID_IDENTITY_FIELDS, "ERROR",
                 "Identity fields must be a unique list of field names.", entity_name,
             )
             result.identity_capacities.append(
@@ -172,7 +173,7 @@ def analyze_identity_capacities(
             ):
                 supported = False
                 _diagnostic(
-                    result, "PARTIAL_COMPOSITE_IDENTITY_FK", "ERROR",
+                    result, diagnostic_codes.DIAGNOSTIC_PARTIAL_COMPOSITE_IDENTITY_FK, "ERROR",
                     "A composite FK partially overlaps the child identity. "
                     "The generation identity allocator cannot safely model it.",
                     fk["name"],
@@ -185,7 +186,7 @@ def analyze_identity_capacities(
             if covered & child_fields:
                 supported = False
                 _diagnostic(
-                    result, "OVERLAPPING_IDENTITY_COMPONENTS", "ERROR",
+                    result, diagnostic_codes.DIAGNOSTIC_OVERLAPPING_IDENTITY_COMPONENTS, "ERROR",
                     "Multiple foreign keys cover the same identity fields.",
                     fk["name"],
                 )
@@ -216,7 +217,7 @@ def analyze_identity_capacities(
                 supported = False
                 diagnosed_identity_fields.add(field_name)
                 _diagnostic(
-                    result, "IDENTITY_FIELD_MISSING", "ERROR",
+                    result, diagnostic_codes.DIAGNOSTIC_IDENTITY_FIELD_MISSING, "ERROR",
                     f"Identity field {field_name!r} is missing from entity fields.",
                     entity_name,
                 )
@@ -228,7 +229,7 @@ def analyze_identity_capacities(
                 supported = False
                 diagnosed_identity_fields.add(field_name)
                 _diagnostic(
-                    result, "UNSUPPORTED_LOCAL_IDENTITY", "ERROR",
+                    result, diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_LOCAL_IDENTITY, "ERROR",
                     str(exc), f"{entity_name}.{field_name}",
                 )
                 continue
@@ -249,7 +250,7 @@ def analyze_identity_capacities(
         if unexplained_identity_fields:
             supported = False
             _diagnostic(
-                result, "IDENTITY_COVERAGE_INCOMPLETE", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_IDENTITY_COVERAGE_INCOMPLETE, "ERROR",
                 "Generation identity components do not cover every declared identity field.",
                 entity_name,
             )

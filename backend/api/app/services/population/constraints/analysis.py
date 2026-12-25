@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.constants import diagnostic_vocabulary as diagnostic_codes
 from app.interfaces.constraint_analysis import ConstraintAnalysis
 from app.interfaces.foreign_key_dependency import ForeignKeyDependency
 from app.interfaces.identity_capacity import IdentityCapacity
@@ -73,7 +74,7 @@ def analyze_specification_constraints(
 
     if not isinstance(specification, dict):
         _diagnostic(
-            result, "INVALID_SPECIFICATION", "ERROR",
+            result, diagnostic_codes.DIAGNOSTIC_INVALID_SPECIFICATION, "ERROR",
             "Specification must be an object.", "specification",
         )
         return result
@@ -81,14 +82,14 @@ def analyze_specification_constraints(
     entities = specification.get("entities")
     if not isinstance(entities, list):
         _diagnostic(
-            result, "INVALID_ENTITIES", "ERROR",
+            result, diagnostic_codes.DIAGNOSTIC_INVALID_ENTITIES, "ERROR",
             "Specification entities must be a list.", "entities",
         )
         return result
 
     if not entities:
         _diagnostic(
-            result, "EMPTY_ENTITIES", "ERROR",
+            result, diagnostic_codes.DIAGNOSTIC_EMPTY_ENTITIES, "ERROR",
             "Specification must contain at least one entity.",
             "entities",
         )
@@ -99,7 +100,7 @@ def analyze_specification_constraints(
     for entity in entities:
         if not isinstance(entity, dict) or not isinstance(entity.get("name"), str):
             _diagnostic(
-                result, "INVALID_ENTITY", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_INVALID_ENTITY, "ERROR",
                 "Every entity must be an object with a name.", "entities",
             )
             continue
@@ -107,7 +108,7 @@ def analyze_specification_constraints(
         name = entity["name"]
         if name in entity_map:
             _diagnostic(
-                result, "DUPLICATE_ENTITY", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_DUPLICATE_ENTITY, "ERROR",
                 f"Entity {name!r} is declared more than once.", name,
             )
             continue
@@ -123,19 +124,19 @@ def analyze_specification_constraints(
             isinstance(count, bool) or not isinstance(count, int) or count < 0
         ):
             _diagnostic(
-                result, "INVALID_POPULATION_COUNT", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_INVALID_POPULATION_COUNT, "ERROR",
                 "Population count must be a non-negative integer or null.", name,
             )
 
         if scaling not in POPULATION_SCALING_VALUES:
             _diagnostic(
-                result, "UNSUPPORTED_SCALING", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_SCALING, "ERROR",
                 f"Unsupported persisted population scaling mode: {scaling}.", name,
             )
 
         if scaling == PopulationScaling.FIXED.value and count is None:
             _diagnostic(
-                result, "FIXED_COUNT_MISSING", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_FIXED_COUNT_MISSING, "ERROR",
                 "FIXED population requires an explicit count.", name,
             )
 
@@ -154,7 +155,7 @@ def analyze_specification_constraints(
     foreign_keys = specification.get("foreign_keys", [])
     if not isinstance(foreign_keys, list):
         _diagnostic(
-            result, "INVALID_FOREIGN_KEYS", "ERROR",
+            result, diagnostic_codes.DIAGNOSTIC_INVALID_FOREIGN_KEYS, "ERROR",
             "Foreign keys must be a list.", "foreign_keys",
         )
         foreign_keys = []
@@ -169,7 +170,7 @@ def analyze_specification_constraints(
 
         if not isinstance(fk, dict):
             _diagnostic(
-                result, "INVALID_FOREIGN_KEY", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_INVALID_FOREIGN_KEY, "ERROR",
                 "Foreign key must be an object.", subject,
             )
             continue
@@ -179,7 +180,7 @@ def analyze_specification_constraints(
 
         if not isinstance(source, dict) or not isinstance(target, dict):
             _diagnostic(
-                result, "INVALID_FOREIGN_KEY_ENDPOINT", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_INVALID_FOREIGN_KEY_ENDPOINT, "ERROR",
                 "Foreign key source and target must be objects.", subject,
             )
             continue
@@ -199,7 +200,7 @@ def analyze_specification_constraints(
 
         if child not in entity_map or parent not in entity_map or not valid_fields:
             _diagnostic(
-                result, "INVALID_FOREIGN_KEY_MAPPING", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_INVALID_FOREIGN_KEY_MAPPING, "ERROR",
                 "Foreign key has unknown entities or invalid/mismatched field lists.",
                 subject,
             )
@@ -207,7 +208,7 @@ def analyze_specification_constraints(
 
         if child == parent:
             _diagnostic(
-                result, "SELF_REFERENCING_FOREIGN_KEY", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_SELF_REFERENCING_FOREIGN_KEY, "ERROR",
                 "Foreign keys must reference a different source and target entity.",
                 subject,
             )
@@ -218,7 +219,7 @@ def analyze_specification_constraints(
             or len(set(parent_fields)) != len(parent_fields)
         ):
             _diagnostic(
-                result, "DUPLICATE_FOREIGN_KEY_FIELD", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_DUPLICATE_FOREIGN_KEY_FIELD, "ERROR",
                 "Foreign key source and target fields must not contain duplicates.",
                 subject,
             )
@@ -241,7 +242,7 @@ def analyze_specification_constraints(
                 for field_name in names
             )
             _diagnostic(
-                result, "FOREIGN_KEY_FIELD_MISSING", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_FOREIGN_KEY_FIELD_MISSING, "ERROR",
                 "Foreign key references unknown fields: "
                 + ", ".join(missing) + ".",
                 subject,
@@ -254,7 +255,7 @@ def analyze_specification_constraints(
 
         if not parent_identity:
             _diagnostic(
-                result, "FOREIGN_KEY_PARENT_IDENTITY_MISSING", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_FOREIGN_KEY_PARENT_IDENTITY_MISSING, "ERROR",
                 "Foreign key target entity must define an identity.",
                 subject,
             )
@@ -262,7 +263,7 @@ def analyze_specification_constraints(
 
         if parent_fields != parent_identity:
             _diagnostic(
-                result, "FOREIGN_KEY_TARGET_IDENTITY_MISMATCH", "ERROR",
+                result, diagnostic_codes.DIAGNOSTIC_FOREIGN_KEY_TARGET_IDENTITY_MISMATCH, "ERROR",
                 "Foreign key target fields must exactly match the parent "
                 "identity fields in the same order.",
                 subject,
