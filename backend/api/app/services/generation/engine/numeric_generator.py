@@ -26,6 +26,7 @@ from typing import Any
 
 from app.constants.specification_vocabulary import (
     DECIMAL_DISTRIBUTIONS,
+    DISTRIBUTION_UNIFORM,
     INTEGER_DISTRIBUTIONS,
 )
 
@@ -193,7 +194,7 @@ class NumericGenerator:
                 if minimum_units == maximum_units:
                     return scaled_integer_to_decimal(minimum_units, scale)
 
-                if distribution == "UNIFORM":
+                if distribution == DISTRIBUTION_UNIFORM:
                     generated_units = self._random.randint(
                         minimum_units,
                         maximum_units,
@@ -237,7 +238,7 @@ class NumericGenerator:
             if minimum == maximum:
                 return minimum
 
-            if distribution == "UNIFORM":
+            if distribution == DISTRIBUTION_UNIFORM:
                 return minimum + (maximum - minimum) * Decimal(
                     str(self._random.random())
                 )

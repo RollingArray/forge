@@ -19,6 +19,8 @@ Responsibilities:
 
 from typing import Callable
 
+from app.constants.specification_vocabulary import SEMANTIC_MODE_UNIQUE
+
 from app.services.ollama.semantic_generation_support import (
     accept_semantic_values,
     build_semantic_generation_payload,
@@ -70,7 +72,7 @@ class SemanticGenerationMixin:
 
         while len(collected_values) < count:
             if attempt_count >= max_attempts:
-                if normalized_mode == "UNIQUE":
+                if normalized_mode == SEMANTIC_MODE_UNIQUE:
                     if on_progress is not None:
                         on_progress({
                             "status": "PARTIAL",

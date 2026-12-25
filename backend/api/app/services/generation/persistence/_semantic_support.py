@@ -26,6 +26,10 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from app.constants.specification_vocabulary import (
+    SEMANTIC_MODE_UNIQUE,
+    SEMANTIC_MODE_VOCABULARY,
+)
 from app.repositories.file_persistence import (
     atomic_write_text,
     generation_file_lock,
@@ -43,6 +47,8 @@ __all__ = [
     "Mapping",
     "Path",
     "SCHEMA_VERSION",
+    "SEMANTIC_MODE_UNIQUE",
+    "SEMANTIC_MODE_VOCABULARY",
     "SemanticStoreIntegrityError",
     "atomic_write_text",
     "generation_file_lock",

@@ -65,7 +65,7 @@ class ImportGenerationConversionMixin:
         elif field_type == specification_codes.FIELD_TYPE_STRING:
             if distribution:
                 raise ValueError("STRING fields do not use a distribution.")
-            if generator == "RANDOM_STRING":
+            if generator == specification_codes.STRING_GENERATOR_RANDOM_STRING:
                 minimum = self._optional_integer(
                     values.get("minimum_length", ""), minimum=1
                 )
@@ -85,12 +85,12 @@ class ImportGenerationConversionMixin:
                         )
                     parameters["character_set"] = charset
 
-            elif generator == "PATTERN":
+            elif generator == specification_codes.STRING_GENERATOR_PATTERN:
                 pattern = values.get("pattern", "")
                 if pattern.strip():
                     parameters["pattern"] = pattern
 
-            elif generator == "SEMANTIC":
+            elif generator == specification_codes.STRING_GENERATOR_SEMANTIC:
                 description = values.get("semantic_description", "").strip()
                 mode = values.get("semantic_mode", "").strip().upper()
                 if description:

@@ -134,7 +134,7 @@ class Generator:
         generator = generation.get("generator")
         field_name = field.get("name", "FIELD")
 
-        if generator == "RANDOM_STRING":
+        if generator == specification_codes.STRING_GENERATOR_RANDOM_STRING:
             minimum = parameters.get("minimum_length")
             maximum = parameters.get("maximum_length")
             character_set = parameters.get("character_set")
@@ -177,7 +177,7 @@ class Generator:
                 for _ in range(length)
             )
 
-        if generator == "PATTERN":
+        if generator == specification_codes.STRING_GENERATOR_PATTERN:
             pattern = parameters.get("pattern")
 
             if not isinstance(pattern, str) or not pattern.strip():
@@ -196,7 +196,7 @@ class Generator:
                     f"Invalid pattern for {field_name}: {exc}"
                 ) from exc
 
-        if generator == "SEMANTIC":
+        if generator == specification_codes.STRING_GENERATOR_SEMANTIC:
             raise GenerationError(
                 f"Semantic generation for {field_name} must be handled "
                 "by RowGenerator."

@@ -162,7 +162,7 @@ def validate_field_generation(
         if generation.get("strategy") != specification_codes.GENERATION_STRATEGY_RANDOM:
             errors.append("STRING requires generation.strategy RANDOM.")
 
-        if generator == "RANDOM_STRING":
+        if generator == specification_codes.STRING_GENERATOR_RANDOM_STRING:
             minimum = parameters.get("minimum_length")
             maximum = parameters.get("maximum_length")
             charset = parameters.get("character_set")
@@ -185,14 +185,14 @@ def validate_field_generation(
                     "RANDOM_STRING requires a supported character_set."
                 )
 
-        elif generator == "PATTERN":
+        elif generator == specification_codes.STRING_GENERATOR_PATTERN:
             pattern = parameters.get("pattern")
             if not isinstance(pattern, str) or not pattern.strip():
                 errors.append("PATTERN requires a non-empty pattern.")
             else:
                 errors.extend(validate_pattern(pattern))
 
-        elif generator == "SEMANTIC":
+        elif generator == specification_codes.STRING_GENERATOR_SEMANTIC:
             description = parameters.get("description")
             mode = parameters.get("mode")
 

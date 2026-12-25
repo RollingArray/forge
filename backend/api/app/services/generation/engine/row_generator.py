@@ -19,6 +19,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.constants.specification_vocabulary import (
+    SEMANTIC_MODE_UNIQUE,
+    SEMANTIC_MODE_VOCABULARY,
+    STRING_GENERATOR_SEMANTIC,
+)
+
 from app.services.generation.engine.context import GenerationContext
 from app.services.generation.engine.foreign_keys import ForeignKeyGenerator
 from app.services.generation.engine.generator import Generator
@@ -118,11 +124,11 @@ class RowGenerator:
 
             generation = field.get("generation") or {}
 
-            if generation.get("generator") == "SEMANTIC":
+            if generation.get("generator") == STRING_GENERATOR_SEMANTIC:
                 parameters = generation.get("parameters") or {}
                 mode = str(parameters.get("mode", "")).strip().upper()
 
-                if mode == "UNIQUE":
+                if mode == SEMANTIC_MODE_UNIQUE:
                     row_index = row_number - 1
                     semantic_value = context.get_unique_semantic_value(
                         entity_name=entity_name,
@@ -147,7 +153,7 @@ class RowGenerator:
                     row[field_name] = semantic_value
                     continue
 
-                if mode == "VOCABULARY":
+                if mode == SEMANTIC_MODE_VOCABULARY:
                     semantic_values = context.get_semantic_values(
                         entity_name=entity_name,
                         field_name=field_name,

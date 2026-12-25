@@ -30,7 +30,7 @@ from app.constants.specification_vocabulary import (
     RelationshipType,
     SEMANTIC_MODES as CANONICAL_SEMANTIC_MODES,
     STRING_CHARACTER_SET_VALUES,
-    StringGenerator,
+    STRING_GENERATOR_VALUES,
 )
 from app.models.population_scaling_model import POPULATION_SCALING_VALUES
 
@@ -107,7 +107,7 @@ class SpecificationImportConstants:
 
     DISTRIBUTIONS = set(DISTRIBUTION_VALUES)
 
-    STRING_GENERATORS = set(get_args(StringGenerator))
+    STRING_GENERATORS = set(STRING_GENERATOR_VALUES)
 
     CHARACTER_SETS = set(STRING_CHARACTER_SET_VALUES)
 

@@ -20,6 +20,11 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from app.constants.specification_vocabulary import (
+    SEMANTIC_MODE_UNIQUE,
+    STRING_GENERATOR_SEMANTIC,
+)
+
 
 def validate_semantic_uniqueness(
     *,
@@ -49,7 +54,7 @@ def validate_semantic_uniqueness(
             if not isinstance(generation, dict):
                 continue
 
-            if generation.get("generator") != "SEMANTIC":
+            if generation.get("generator") != STRING_GENERATOR_SEMANTIC:
                 continue
 
             parameters = generation.get("parameters") or {}
@@ -57,7 +62,7 @@ def validate_semantic_uniqueness(
                 continue
 
             mode = parameters.get("mode")
-            if not isinstance(mode, str) or mode.strip().upper() != "UNIQUE":
+            if not isinstance(mode, str) or mode.strip().upper() != SEMANTIC_MODE_UNIQUE:
                 continue
 
             field_id = f"{entity_name}.{field_name}"

@@ -19,6 +19,11 @@ from __future__ import annotations
 
 from typing import Callable
 
+from app.constants.specification_vocabulary import (
+    SEMANTIC_MODE_UNIQUE,
+    STRING_GENERATOR_SEMANTIC,
+)
+
 from app.services.generation.engine.context import GenerationContext
 from app.services.generation.artifacts.reader import GenerationArtifactReader
 from app.services.generation.events.event_broker import GenerationEventBroker
@@ -79,13 +84,13 @@ class ExecutorUniqueSemanticCoordinator:
         for field in entity.get("fields", []):
             generation = field.get("generation") or {}
 
-            if generation.get("generator") != "SEMANTIC":
+            if generation.get("generator") != STRING_GENERATOR_SEMANTIC:
                 continue
 
             parameters = generation.get("parameters") or {}
             mode = str(parameters.get("mode", "")).strip().upper()
 
-            if mode != "UNIQUE":
+            if mode != SEMANTIC_MODE_UNIQUE:
                 continue
 
             field_name = field["name"]

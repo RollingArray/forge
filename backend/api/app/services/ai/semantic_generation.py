@@ -18,6 +18,11 @@ Responsibilities:
 from math import ceil
 from typing import Callable
 
+from app.constants.specification_vocabulary import (
+    SEMANTIC_MODE_UNIQUE,
+    SEMANTIC_MODE_VOCABULARY,
+)
+
 
 def generate_semantic_values(
     self,
@@ -33,7 +38,7 @@ def generate_semantic_values(
 
     normalized_mode = mode.strip().upper()
 
-    if normalized_mode == "VOCABULARY":
+    if normalized_mode == SEMANTIC_MODE_VOCABULARY:
         return self._provider.generate_semantic_values(
             description=description,
             mode=mode,
@@ -43,7 +48,7 @@ def generate_semantic_values(
             on_progress=on_progress,
         )
 
-    if normalized_mode != "UNIQUE":
+    if normalized_mode != SEMANTIC_MODE_UNIQUE:
         raise ValueError("Semantic generation mode must be UNIQUE or VOCABULARY.")
 
     if isinstance(count, bool) or not isinstance(count, int) or count <= 0:
@@ -174,7 +179,7 @@ def generate_semantic_values(
         # The provider must execute exactly one Ollama request here.
         batch_values = self._provider.generate_semantic_values_once(
             description=description,
-            mode="UNIQUE",
+            mode=SEMANTIC_MODE_UNIQUE,
             count=requested_count,
             exclude_values=round_exclusions,
             on_call_completed=record_call,

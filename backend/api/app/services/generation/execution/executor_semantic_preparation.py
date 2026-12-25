@@ -20,6 +20,12 @@ from __future__ import annotations
 from time import perf_counter
 from typing import Callable
 
+from app.constants.specification_vocabulary import (
+    SEMANTIC_MODE_UNIQUE,
+    SEMANTIC_MODE_VOCABULARY,
+    STRING_GENERATOR_SEMANTIC,
+)
+
 from app.constants.generation import SEMANTIC_VOCABULARY_SIZE
 from app.models.generation_log_model import GenerationLogEntry
 from app.services.ai.service import AIService
@@ -70,7 +76,7 @@ class ExecutorSemanticPreparation:
         for field in entity.get("fields", []):
                         generation = field.get("generation") or {}
 
-                        if generation.get("generator") != "SEMANTIC":
+                        if generation.get("generator") != STRING_GENERATOR_SEMANTIC:
                             continue
 
                         parameters = generation.get("parameters") or {}
@@ -91,10 +97,10 @@ class ExecutorSemanticPreparation:
 
                         normalized_mode = mode.strip().upper()
 
-                        if normalized_mode == "UNIQUE":
+                        if normalized_mode == SEMANTIC_MODE_UNIQUE:
                             continue
 
-                        if normalized_mode != "VOCABULARY":
+                        if normalized_mode != SEMANTIC_MODE_VOCABULARY:
                             raise GenerationExecutionError(
                                 f"Unsupported semantic generation mode "
                                 f"{mode!r} for "

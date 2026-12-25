@@ -20,7 +20,11 @@ Responsibilities:
 import json
 from urllib.error import URLError
 
-from app.constants.specification_vocabulary import SEMANTIC_MODES
+from app.constants.specification_vocabulary import (
+    SEMANTIC_MODES,
+    SEMANTIC_MODE_UNIQUE,
+    SEMANTIC_MODE_VOCABULARY,
+)
 from app.prompts.semantic_prompt import SEMANTIC_GENERATION_SYSTEM_PROMPT
 
 
@@ -303,7 +307,7 @@ def calculate_next_semantic_batch_size(
     """Calculate the next request size using observed generation yield."""
 
     if (
-        normalized_mode == "UNIQUE"
+        normalized_mode == SEMANTIC_MODE_UNIQUE
         and count >= adaptive_generation_threshold
         and effective_yield < 0.85
     ):

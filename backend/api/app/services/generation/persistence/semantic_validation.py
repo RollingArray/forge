@@ -195,7 +195,7 @@ class SemanticValidationMixin:
                     f"Semantic state mode is invalid for {field_key!r}."
                 )
 
-            if mode == "UNIQUE":
+            if mode == SEMANTIC_MODE_UNIQUE:
                 if set(record) != {
                     "entity_name",
                     "field_name",

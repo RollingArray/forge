@@ -44,7 +44,7 @@ class SemanticUniquenessMixin:
         if record is None:
             return {}
 
-        if record["mode"] != "UNIQUE":
+        if record["mode"] != SEMANTIC_MODE_UNIQUE:
             raise SemanticStoreIntegrityError(
                 f"Semantic field {entity_name}.{field_name} is not UNIQUE."
             )
@@ -124,7 +124,7 @@ class SemanticUniquenessMixin:
             fields = dict(document["fields"])
             current = fields.get(key)
 
-            if current is not None and current["mode"] != "UNIQUE":
+            if current is not None and current["mode"] != SEMANTIC_MODE_UNIQUE:
                 raise SemanticStoreIntegrityError(
                     f"Cannot commit UNIQUE values to semantic field "
                     f"{key!r} with mode {current['mode']!r}."
@@ -166,7 +166,7 @@ class SemanticUniquenessMixin:
             fields[key] = {
                 "entity_name": entity_name,
                 "field_name": field_name,
-                "mode": "UNIQUE",
+                "mode": SEMANTIC_MODE_UNIQUE,
                 "values_by_row": {
                     str(row_index): value
                     for row_index, value in sorted(combined.items())

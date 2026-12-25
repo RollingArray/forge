@@ -61,7 +61,7 @@ class SemanticVocabularyMixin:
             new_record = {
                 "entity_name": entity_name,
                 "field_name": field_name,
-                "mode": "VOCABULARY",
+                "mode": SEMANTIC_MODE_VOCABULARY,
                 "values": list(validated_values),
             }
 
