@@ -20,9 +20,9 @@ Responsibilities:
 """
 
 from datetime import datetime
-from typing import Literal
-
 from pydantic import BaseModel, Field
+
+from app.constants.data_model_access import DataModelEffectiveAccessRole
 
 
 class DataModelListItemModel(BaseModel):
@@ -37,7 +37,7 @@ class DataModelListItemModel(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
-    access_role: Literal["OWNER", "CONTRIBUTOR", "VIEWER"]
+    access_role: DataModelEffectiveAccessRole
 
     entities: int = Field(default=0, ge=0)
     relationships: int = Field(default=0, ge=0)

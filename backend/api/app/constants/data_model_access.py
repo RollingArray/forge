@@ -18,6 +18,7 @@ Responsibilities:
 """
 
 from enum import StrEnum
+from typing import Literal
 
 
 class DataModelAccessRole(StrEnum):
@@ -25,3 +26,8 @@ class DataModelAccessRole(StrEnum):
 
     CONTRIBUTOR = "CONTRIBUTOR"
     VIEWER = "VIEWER"
+
+
+DataModelEffectiveAccessRole = (
+    DataModelAccessRole | Literal["OWNER"]
+)
