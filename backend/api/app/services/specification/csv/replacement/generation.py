@@ -17,6 +17,7 @@ Responsibilities:
 """
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 
 import copy
 import json
@@ -94,7 +95,7 @@ class ReplacementGenerationMixin:
                         f"{column} must be an integer.",
                     ) from exc
             elif column in {"minimum", "maximum"}:
-                if field_type == "INTEGER":
+                if field_type == specification_codes.FIELD_TYPE_INTEGER:
                     try:
                         value = int(text)
                     except ValueError as exc:

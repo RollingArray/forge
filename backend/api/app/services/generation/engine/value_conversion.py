@@ -18,6 +18,7 @@ Responsibilities:
 """
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -33,10 +34,10 @@ def convert_value(
         return None
 
     normalized_type = str(
-        field_type or "STRING"
+        field_type or specification_codes.FIELD_TYPE_STRING
     ).strip().upper()
 
-    if normalized_type == "DECIMAL":
+    if normalized_type == specification_codes.FIELD_TYPE_DECIMAL:
         if isinstance(value, Decimal):
             return value
 
@@ -62,10 +63,10 @@ def convert_value(
     if not isinstance(value, str):
         return value
 
-    if normalized_type in {"INTEGER", "IDENTIFIER"}:
+    if normalized_type in {specification_codes.FIELD_TYPE_INTEGER, specification_codes.FIELD_TYPE_IDENTIFIER}:
         return int(value)
 
-    if normalized_type == "BOOLEAN":
+    if normalized_type == specification_codes.FIELD_TYPE_BOOLEAN:
         normalized_value = value.strip().lower()
 
         if normalized_value == "true":

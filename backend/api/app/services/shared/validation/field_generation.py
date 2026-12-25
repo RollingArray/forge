@@ -17,6 +17,7 @@ Responsibilities:
 - Check field-level generation parameters and constraints.
 - Report configuration errors with actionable validation messages.
 """
+from app.constants import specification_vocabulary as specification_codes
 
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -82,12 +83,12 @@ def validate_field_generation(
     precision_present = "precision" in parameters
     scale_present = "scale" in parameters
 
-    if field_type != "DECIMAL" and (precision_present or scale_present):
+    if field_type != specification_codes.FIELD_TYPE_DECIMAL and (precision_present or scale_present):
         errors.append(
             "precision and scale are only supported for DECIMAL fields."
         )
 
-    elif field_type == "DECIMAL":
+    elif field_type == specification_codes.FIELD_TYPE_DECIMAL:
         if precision_present != scale_present:
             errors.append(
                 "DECIMAL precision and scale must be provided together."
@@ -131,11 +132,11 @@ def validate_field_generation(
     # FK source fields receive their values through FK assignment. Their
     # configuration structure must still be valid, but scalar generation
     # settings are not required (except IDENTIFIER identity strategy).
-    if not require_generation and field_type != "IDENTIFIER":
+    if not require_generation and field_type != specification_codes.FIELD_TYPE_IDENTIFIER:
         return errors
 
-    if field_type == "IDENTIFIER":
-        if identity.get("strategy") != "SEQUENTIAL_ID":
+    if field_type == specification_codes.FIELD_TYPE_IDENTIFIER:
+        if identity.get("strategy") != specification_codes.IDENTITY_STRATEGY_SEQUENTIAL_ID:
             errors.append("IDENTIFIER requires SEQUENTIAL_ID.")
 
         start = identity.get("start", 1)
@@ -149,16 +150,16 @@ def validate_field_generation(
             )
         return errors
 
-    if field_type == "BOOLEAN":
-        if generation.get("strategy") != "RANDOM":
+    if field_type == specification_codes.FIELD_TYPE_BOOLEAN:
+        if generation.get("strategy") != specification_codes.GENERATION_STRATEGY_RANDOM:
             errors.append("BOOLEAN requires RANDOM.")
         return errors
 
     generator = generation.get("generator")
     distribution = generation.get("distribution")
 
-    if field_type == "STRING":
-        if generation.get("strategy") != "RANDOM":
+    if field_type == specification_codes.FIELD_TYPE_STRING:
+        if generation.get("strategy") != specification_codes.GENERATION_STRATEGY_RANDOM:
             errors.append("STRING requires generation.strategy RANDOM.")
 
         if generator == "RANDOM_STRING":
@@ -208,11 +209,11 @@ def validate_field_generation(
 
         return errors
 
-    if field_type == "CATEGORICAL":
+    if field_type == specification_codes.FIELD_TYPE_CATEGORICAL:
         values = parameters.get("values")
         if (
-            generation.get("strategy") != "RANDOM"
-            or distribution != "CATEGORICAL"
+            generation.get("strategy") != specification_codes.GENERATION_STRATEGY_RANDOM
+            or distribution != specification_codes.DISTRIBUTION_CATEGORICAL
             or not isinstance(values, list)
             or not values
         ):
@@ -225,11 +226,11 @@ def validate_field_generation(
     if field_type in NUMERIC_FIELD_TYPES:
         allowed = (
             INTEGER_DISTRIBUTIONS
-            if field_type == "INTEGER"
+            if field_type == specification_codes.FIELD_TYPE_INTEGER
             else DECIMAL_DISTRIBUTIONS
         )
 
-        if generation.get("strategy") != "RANDOM" or distribution not in allowed:
+        if generation.get("strategy") != specification_codes.GENERATION_STRATEGY_RANDOM or distribution not in allowed:
             errors.append(
                 f"{field_type} supports only RANDOM with distributions "
                 f"{', '.join(sorted(allowed))}."
@@ -238,7 +239,7 @@ def validate_field_generation(
         minimum_raw = parameters.get("minimum")
         maximum_raw = parameters.get("maximum")
 
-        if field_type == "DECIMAL" and (
+        if field_type == specification_codes.FIELD_TYPE_DECIMAL and (
             not isinstance(minimum_raw, str)
             or not isinstance(maximum_raw, str)
         ):
@@ -258,7 +259,7 @@ def validate_field_generation(
             if minimum > maximum:
                 errors.append("minimum cannot exceed maximum.")
 
-            if field_type == "INTEGER" and (
+            if field_type == specification_codes.FIELD_TYPE_INTEGER and (
                 minimum != minimum.to_integral_value()
                 or maximum != maximum.to_integral_value()
             ):

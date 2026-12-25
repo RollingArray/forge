@@ -19,6 +19,7 @@ Responsibilities:
 """
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 
 import random
 from decimal import Decimal
@@ -63,33 +64,33 @@ class Generator:
 
         field_type = field.get("type")
 
-        if field_type == "IDENTIFIER":
+        if field_type == specification_codes.FIELD_TYPE_IDENTIFIER:
             return self._generate_identifier(
                 field=field,
                 row_number=row_number,
             )
 
-        if field_type == "STRING":
+        if field_type == specification_codes.FIELD_TYPE_STRING:
             return self._generate_string(
                 field=field,
             )
 
-        if field_type == "CATEGORICAL":
+        if field_type == specification_codes.FIELD_TYPE_CATEGORICAL:
             return self._generate_categorical(
                 field=field,
             )
 
-        if field_type == "INTEGER":
+        if field_type == specification_codes.FIELD_TYPE_INTEGER:
             return self._generate_integer(
                 field=field,
             )
 
-        if field_type == "DECIMAL":
+        if field_type == specification_codes.FIELD_TYPE_DECIMAL:
             return self._generate_decimal(
                 field=field,
             )
 
-        if field_type == "BOOLEAN":
+        if field_type == specification_codes.FIELD_TYPE_BOOLEAN:
             return self._generate_boolean()
 
         raise GenerationError(
@@ -107,7 +108,7 @@ class Generator:
         identity = field.get("identity") or {}
         strategy = identity.get("strategy")
 
-        if strategy != "SEQUENTIAL_ID":
+        if strategy != specification_codes.IDENTITY_STRATEGY_SEQUENTIAL_ID:
             raise GenerationError(
                 "Unsupported identifier strategy: "
                 f"{strategy!r}"
@@ -152,9 +153,11 @@ class Generator:
                 )
 
             alphabets = {
-                "ALPHA": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
-                "DIGITS": "0123456789",
-                "ALPHANUMERIC": (
+                specification_codes.STRING_CHARACTER_SET_ALPHA:
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+                specification_codes.STRING_CHARACTER_SET_DIGITS:
+                    "0123456789",
+                specification_codes.STRING_CHARACTER_SET_ALPHANUMERIC: (
                     "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                     "abcdefghijklmnopqrstuvwxyz"
                     "0123456789"

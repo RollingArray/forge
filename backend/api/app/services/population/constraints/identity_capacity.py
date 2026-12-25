@@ -18,6 +18,7 @@ Responsibilities:
 """
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -53,8 +54,8 @@ def _local_identity_capacity(field_spec: dict[str, Any]) -> int | None:
     generation = field_spec.get("generation") or {}
 
     if (
-        field_spec.get("type") == "IDENTIFIER"
-        and identity.get("strategy") == "SEQUENTIAL_ID"
+        field_spec.get("type") == specification_codes.FIELD_TYPE_IDENTIFIER
+        and identity.get("strategy") == specification_codes.IDENTITY_STRATEGY_SEQUENTIAL_ID
     ):
         return None
 
@@ -62,7 +63,7 @@ def _local_identity_capacity(field_spec: dict[str, Any]) -> int | None:
     distribution = generation.get("distribution")
     parameters = generation.get("parameters") or {}
 
-    if strategy == "RANDOM" and distribution == "CATEGORICAL":
+    if strategy == specification_codes.GENERATION_STRATEGY_RANDOM and distribution == specification_codes.DISTRIBUTION_CATEGORICAL:
         values = parameters.get("values")
         if not isinstance(values, list) or not values:
             raise ValueError(
@@ -76,8 +77,8 @@ def _local_identity_capacity(field_spec: dict[str, Any]) -> int | None:
             ) from None
 
     if (
-        field_spec.get("type") == "INTEGER"
-        and strategy == "RANDOM"
+        field_spec.get("type") == specification_codes.FIELD_TYPE_INTEGER
+        and strategy == specification_codes.GENERATION_STRATEGY_RANDOM
         and distribution in INTEGER_DISTRIBUTIONS
     ):
         minimum = parameters.get("minimum")

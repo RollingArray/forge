@@ -18,6 +18,7 @@ Responsibilities:
 """
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 
 import copy
 import json
@@ -87,7 +88,7 @@ class ReplacementConstraintMixin:
 
             # DECIMAL comparison values must remain strings. Converting them
             # through float loses precision and violates canonical validation.
-            if field_type == "DECIMAL":
+            if field_type == specification_codes.FIELD_TYPE_DECIMAL:
                 stripped = raw.strip()
                 value = stripped if stripped else None
             elif old and isinstance(old_value, str):

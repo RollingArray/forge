@@ -17,6 +17,7 @@ Responsibilities:
 from __future__ import annotations
 
 from app.constants.specification_vocabulary import Distribution, FieldType, GenerationStrategy, IdentityStrategy, StringCharacterSet, StringGenerator
+from app.constants.specification_vocabulary import IDENTITY_STRATEGY_SEQUENTIAL_ID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -30,7 +31,7 @@ class FieldIdentityModel(BaseModel):
 
     @model_validator(mode="after")
     def validate_strategy_start(self) -> "FieldIdentityModel":
-        if self.strategy == "SEQUENTIAL_ID":
+        if self.strategy == IDENTITY_STRATEGY_SEQUENTIAL_ID:
             if self.start is None:
                 self.start = 1
         elif self.start is not None:

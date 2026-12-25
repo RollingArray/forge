@@ -17,6 +17,7 @@ Responsibilities:
 """
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 import logging
 from collections import Counter
 from typing import Any, Callable
@@ -43,11 +44,11 @@ class QualityIdentityMixin:
 
         values = parameters.get("values")
 
-        if distribution == "CATEGORICAL" and isinstance(values, list):
+        if distribution == specification_codes.DISTRIBUTION_CATEGORICAL and isinstance(values, list):
             return len(values)
 
         if (
-            field.get("type") == "INTEGER"
+            field.get("type") == specification_codes.FIELD_TYPE_INTEGER
             and distribution in INTEGER_DISTRIBUTIONS
         ):
             minimum = parameters.get("minimum")

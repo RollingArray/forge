@@ -24,8 +24,8 @@ from app.constants.specification_vocabulary import (
     ConstraintOperator,
     DISTRIBUTION_VALUES,
     FieldType,
-    GenerationStrategy,
-    IdentityStrategy,
+    GENERATION_STRATEGY_VALUES,
+    IDENTITY_STRATEGY_VALUES,
     RelationshipParticipation,
     RelationshipType,
     SEMANTIC_MODES as CANONICAL_SEMANTIC_MODES,
@@ -101,9 +101,9 @@ class SpecificationImportConstants:
 
     FIELD_TYPES = set(get_args(FieldType))
 
-    IDENTITY_STRATEGIES = set(get_args(IdentityStrategy))
+    IDENTITY_STRATEGIES = set(IDENTITY_STRATEGY_VALUES)
 
-    GENERATION_STRATEGIES = set(get_args(GenerationStrategy))
+    GENERATION_STRATEGIES = set(GENERATION_STRATEGY_VALUES)
 
     DISTRIBUTIONS = set(DISTRIBUTION_VALUES)
 

@@ -18,6 +18,7 @@ Responsibilities:
 - Collect domain validation metrics and diagnostics.
 """
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 
 from typing import Any, Callable
 
@@ -55,7 +56,7 @@ def validate_domain_fields(
             # Categorical generation values define the field domain.
             if (
                 allowed_values is None
-                and distribution == "CATEGORICAL"
+                and distribution == specification_codes.DISTRIBUTION_CATEGORICAL
             ):
                 allowed_values = generation_parameters.get("values")
 

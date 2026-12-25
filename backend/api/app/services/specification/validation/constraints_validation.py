@@ -16,6 +16,7 @@ Responsibilities:
 - Validate numeric comparison values.
 - Emit constraint validation findings.
 """
+from app.constants import specification_vocabulary as specification_codes
 
 from decimal import Decimal, InvalidOperation
 
@@ -81,7 +82,7 @@ def validate_constraints(
                         "Boolean or null values are not numeric."
                     )
 
-                if field_type == "DECIMAL":
+                if field_type == specification_codes.FIELD_TYPE_DECIMAL:
                     if not isinstance(value, str):
                         raise ValueError(
                             "DECIMAL constraint values must be strings."
@@ -94,7 +95,7 @@ def validate_constraints(
                     raise ValueError("Value must be finite.")
 
                 if (
-                    field_type == "INTEGER"
+                    field_type == specification_codes.FIELD_TYPE_INTEGER
                     and number != number.to_integral_value()
                 ):
                     raise ValueError("Value must be an integer.")
@@ -102,7 +103,7 @@ def validate_constraints(
             except (InvalidOperation, TypeError, ValueError):
                 reason = (
                     "comparison value must be a valid "
-                    f"{'decimal string' if field_type == 'DECIMAL' else 'integer'}."
+                    f"{'decimal string' if field_type == specification_codes.FIELD_TYPE_DECIMAL else 'integer'}."
                 )
 
         if reason is None:

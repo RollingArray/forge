@@ -17,6 +17,7 @@ Responsibilities:
 """
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 import logging
 from collections import Counter
 from typing import Any, Callable
@@ -44,7 +45,7 @@ class QualityDistributionMixin:
                 generation = field.get("generation") or {}
                 distribution = generation.get("distribution")
 
-                if distribution != "CATEGORICAL":
+                if distribution != specification_codes.DISTRIBUTION_CATEGORICAL:
                     continue
 
                 parameters = generation.get("parameters") or {}

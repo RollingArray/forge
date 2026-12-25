@@ -17,6 +17,7 @@ Responsibilities:
 """
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 
 from typing import Any
 
@@ -74,11 +75,11 @@ def merge_constraints(service: Any, context: MergeContext) -> None:
 
                 raw_value = item["raw_value"]
                 try:
-                    if field_type == "INTEGER":
+                    if field_type == specification_codes.FIELD_TYPE_INTEGER:
                         parsed_value = self._optional_integer(raw_value)
                         if parsed_value is None:
                             raise ValueError("Constraint value is required.")
-                    elif field_type == "DECIMAL":
+                    elif field_type == specification_codes.FIELD_TYPE_DECIMAL:
                         parsed_value = self._optional_decimal_text(raw_value)
                         if parsed_value is None:
                             raise ValueError("Constraint value is required.")

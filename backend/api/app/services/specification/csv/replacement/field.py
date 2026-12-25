@@ -21,9 +21,14 @@ from __future__ import annotations
 
 import copy
 import json
-from typing import Any, get_args
+from typing import Any
 
-from app.constants.specification_vocabulary import FIELD_TYPES, IdentityStrategy
+from app.constants.specification_vocabulary import (
+    FIELD_TYPE_IDENTIFIER,
+    FIELD_TYPES,
+    IDENTITY_STRATEGY_SEQUENTIAL_ID,
+    IDENTITY_STRATEGY_VALUES,
+)
 
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
 from app.services.shared.relationships.endpoint import (
@@ -108,13 +113,13 @@ class ReplacementFieldMixin:
 
             if identity_strategy:
                 strategy = identity_strategy.upper()
-                if strategy not in get_args(IdentityStrategy):
+                if strategy not in IDENTITY_STRATEGY_VALUES:
                     raise _SpecificationCsvConversionError(
                         section="fields_and_keys", row=number,
                         column="identity_strategy",
                         message="identity_strategy must be UUID or SEQUENTIAL_ID.",
                     )
-                if field_type != "IDENTIFIER":
+                if field_type != FIELD_TYPE_IDENTIFIER:
                     raise _SpecificationCsvConversionError(
                         section="fields_and_keys", row=number,
                         column="identity_strategy",
@@ -123,7 +128,7 @@ class ReplacementFieldMixin:
 
                 identity["strategy"] = strategy
 
-                if strategy == "SEQUENTIAL_ID":
+                if strategy == IDENTITY_STRATEGY_SEQUENTIAL_ID:
                     if identity_start_text:
                         try:
                             identity_start = int(identity_start_text)

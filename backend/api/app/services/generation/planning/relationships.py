@@ -20,6 +20,7 @@ Responsibilities:
 
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 
 import math
 from decimal import Decimal
@@ -169,7 +170,7 @@ def _parse_constraint(
         )
 
     value = constraint["value"]
-    if field_type == "DECIMAL":
+    if field_type == specification_codes.FIELD_TYPE_DECIMAL:
         try:
             if not isinstance(value, str):
                 raise ValueError("DECIMAL comparison values must be strings.")
@@ -182,7 +183,7 @@ def _parse_constraint(
                 f"{field_type.lower()}."
             ) from exc
 
-    elif field_type == "INTEGER":
+    elif field_type == specification_codes.FIELD_TYPE_INTEGER:
         try:
             if isinstance(value, bool):
                 raise ValueError("Boolean values are not numeric.")

@@ -15,6 +15,7 @@ Responsibilities:
 - Raise the configured generation error when identity constraints fail."""
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 from decimal import Decimal
 from typing import Any
 
@@ -29,14 +30,14 @@ def local_identity_values(*, field: dict[str, Any], target_rows: int, error_type
     distribution = generation.get('distribution')
     parameters = generation.get('parameters') or {}
     field_name = field.get('name', 'FIELD')
-    if field.get('type') == 'IDENTIFIER' and identity_strategy == 'SEQUENTIAL_ID':
+    if field.get('type') == specification_codes.FIELD_TYPE_IDENTIFIER and identity_strategy == specification_codes.IDENTITY_STRATEGY_SEQUENTIAL_ID:
         start = identity.get('start', 1)
         if isinstance(start, bool) or not isinstance(start, int) or start < 1:
             raise error_type(
                 f'Sequential identity start for {field_name} must be a positive integer.'
             )
         return range(start, start + target_rows)
-    if generation_strategy == 'RANDOM' and distribution == 'CATEGORICAL':
+    if generation_strategy == specification_codes.GENERATION_STRATEGY_RANDOM and distribution == specification_codes.DISTRIBUTION_CATEGORICAL:
         values = parameters.get('values')
         if not isinstance(values, list) or not values:
             raise error_type(f'Categorical identity field {field_name} requires a non-empty values list.')
@@ -45,7 +46,7 @@ def local_identity_values(*, field: dict[str, Any], target_rows: int, error_type
             if value not in unique_values:
                 unique_values.append(value)
         return unique_values
-    if field.get('type') == 'INTEGER' and generation_strategy == 'RANDOM' and (distribution in INTEGER_DISTRIBUTIONS):
+    if field.get('type') == specification_codes.FIELD_TYPE_INTEGER and generation_strategy == specification_codes.GENERATION_STRATEGY_RANDOM and (distribution in INTEGER_DISTRIBUTIONS):
         minimum = parameters.get('minimum')
         maximum = parameters.get('maximum')
         if minimum is None or maximum is None or isinstance(minimum, bool) or isinstance(maximum, bool):

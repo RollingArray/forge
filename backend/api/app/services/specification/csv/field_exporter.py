@@ -21,6 +21,8 @@ Responsibilities:
 from collections.abc import Mapping
 from typing import Any
 
+from app.constants.specification_vocabulary import IDENTITY_STRATEGY_SEQUENTIAL_ID
+
 
 class SpecificationCsvFieldExporter:
     """Export the fields_and_keys CSV section."""
@@ -102,7 +104,7 @@ class SpecificationCsvFieldExporter:
                         "identity_start": self._text(
                             (field.get("identity") or {}).get("start", 1)
                             if isinstance(field.get("identity") or {}, Mapping)
-                            and (field.get("identity") or {}).get("strategy") == "SEQUENTIAL_ID"
+                            and (field.get("identity") or {}).get("strategy") == IDENTITY_STRATEGY_SEQUENTIAL_ID
                             else None
                         ),
                         "generation_strategy": self._text(generation.get("strategy")),

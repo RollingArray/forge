@@ -17,6 +17,7 @@ Responsibilities:
 """
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 from typing import Any
 
 from app.constants.specification_vocabulary import (
@@ -48,20 +49,20 @@ class ImportGenerationConversionMixin:
 
         parameters: dict[str, Any] = {}
 
-        if field_type == "IDENTIFIER":
+        if field_type == specification_codes.FIELD_TYPE_IDENTIFIER:
             if any((strategy, distribution, generator)):
                 raise ValueError(
                     "IDENTIFIER fields use identity_strategy, not generation settings."
                 )
             return None
 
-        if field_type == "BOOLEAN":
+        if field_type == specification_codes.FIELD_TYPE_BOOLEAN:
             if distribution or generator:
                 raise ValueError(
                     "BOOLEAN fields support generation_strategy only."
                 )
 
-        elif field_type == "STRING":
+        elif field_type == specification_codes.FIELD_TYPE_STRING:
             if distribution:
                 raise ValueError("STRING fields do not use a distribution.")
             if generator == "RANDOM_STRING":
@@ -117,7 +118,7 @@ class ImportGenerationConversionMixin:
                 raise ValueError(
                     f"{field_type} fields use distribution, not generator."
                 )
-            if field_type == "INTEGER":
+            if field_type == specification_codes.FIELD_TYPE_INTEGER:
                 minimum = self._optional_number(values.get("minimum", ""))
                 maximum = self._optional_number(values.get("maximum", ""))
             else:
@@ -133,7 +134,7 @@ class ImportGenerationConversionMixin:
             if maximum is not None:
                 parameters["maximum"] = maximum
 
-            if field_type == "INTEGER":
+            if field_type == specification_codes.FIELD_TYPE_INTEGER:
                 if distribution and distribution not in INTEGER_DISTRIBUTIONS:
                     raise ValueError(
                         "INTEGER supports UNIFORM or DISCRETE_UNIFORM."
@@ -148,12 +149,12 @@ class ImportGenerationConversionMixin:
             elif distribution and distribution not in DECIMAL_DISTRIBUTIONS:
                 raise ValueError("DECIMAL supports UNIFORM or NORMAL.")
 
-        elif field_type == "CATEGORICAL":
+        elif field_type == specification_codes.FIELD_TYPE_CATEGORICAL:
             if generator:
                 raise ValueError(
                     "CATEGORICAL fields use distribution, not generator."
                 )
-            if distribution and distribution != "CATEGORICAL":
+            if distribution and distribution != specification_codes.DISTRIBUTION_CATEGORICAL:
                 raise ValueError(
                     "CATEGORICAL fields require CATEGORICAL distribution."
                 )

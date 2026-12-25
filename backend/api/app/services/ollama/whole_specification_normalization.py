@@ -16,6 +16,7 @@ Responsibilities:
 - Return the normalized specification for proposal processing."""
 
 from __future__ import annotations
+from app.constants import specification_vocabulary as specification_codes
 
 from app.services.specification.defaults.service import apply_specification_defaults
 
@@ -70,7 +71,7 @@ def normalize_and_validate_specification(
             for field in fields:
                 if (
                     not isinstance(field, dict)
-                    or field.get("type") != "IDENTIFIER"
+                    or field.get("type") != specification_codes.FIELD_TYPE_IDENTIFIER
                 ):
                     continue
 
@@ -79,7 +80,7 @@ def normalize_and_validate_specification(
                     identity = {}
                     field["identity"] = identity
 
-                identity["strategy"] = "SEQUENTIAL_ID"
+                identity["strategy"] = specification_codes.IDENTITY_STRATEGY_SEQUENTIAL_ID
                 field.pop("generation", None)
 
     # Normalize unambiguous flat AI foreign-key shorthand.

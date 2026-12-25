@@ -17,9 +17,13 @@ Responsibilities:
 """
 
 from __future__ import annotations
-from typing import Any, get_args
+from app.constants import specification_vocabulary as specification_codes
+from typing import Any
 
-from app.constants.specification_vocabulary import IdentityStrategy
+from app.constants.specification_vocabulary import (
+    IDENTITY_STRATEGY_SEQUENTIAL_ID,
+    IDENTITY_STRATEGY_VALUES,
+)
 
 
 class ImportFieldConversionMixin:
@@ -62,14 +66,14 @@ class ImportFieldConversionMixin:
             identity_start_text = values.get("identity_start", "").strip()
 
             if identity_strategy:
-                if identity_strategy not in get_args(IdentityStrategy):
+                if identity_strategy not in IDENTITY_STRATEGY_VALUES:
                     self._issue(
                         issues, "fields_and_keys", number,
                         "identity_strategy",
                         "Must be UUID or SEQUENTIAL_ID.",
                     )
                     continue
-                if field_type != "IDENTIFIER":
+                if field_type != specification_codes.FIELD_TYPE_IDENTIFIER:
                     self._issue(
                         issues, "fields_and_keys", number,
                         "identity_strategy",
@@ -78,7 +82,7 @@ class ImportFieldConversionMixin:
                     continue
 
                 identity = {"strategy": identity_strategy}
-                if identity_strategy == "SEQUENTIAL_ID":
+                if identity_strategy == IDENTITY_STRATEGY_SEQUENTIAL_ID:
                     try:
                         identity_start = (
                             int(identity_start_text)

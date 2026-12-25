@@ -31,19 +31,33 @@ FieldType = Literal[
     "BOOLEAN",
     "CATEGORICAL",
 ]
+FIELD_TYPE_IDENTIFIER = "IDENTIFIER"
+FIELD_TYPE_STRING = "STRING"
+FIELD_TYPE_INTEGER = "INTEGER"
+FIELD_TYPE_DECIMAL = "DECIMAL"
+FIELD_TYPE_BOOLEAN = "BOOLEAN"
+FIELD_TYPE_CATEGORICAL = "CATEGORICAL"
 
 FIELD_TYPE_VALUES = get_args(FieldType)
 FIELD_TYPES = frozenset(FIELD_TYPE_VALUES)
-NUMERIC_FIELD_TYPES = frozenset({"INTEGER", "DECIMAL"})
+NUMERIC_FIELD_TYPES = frozenset({FIELD_TYPE_INTEGER, FIELD_TYPE_DECIMAL})
 
 IdentityStrategy = Literal[
     "UUID",
     "SEQUENTIAL_ID",
 ]
+IDENTITY_STRATEGY_UUID = "UUID"
+IDENTITY_STRATEGY_SEQUENTIAL_ID = "SEQUENTIAL_ID"
+IDENTITY_STRATEGY_VALUES = get_args(IdentityStrategy)
+IDENTITY_STRATEGIES = frozenset(IDENTITY_STRATEGY_VALUES)
 
 GenerationStrategy = Literal[
     "RANDOM",
 ]
+
+GENERATION_STRATEGY_RANDOM = "RANDOM"
+GENERATION_STRATEGY_VALUES = get_args(GenerationStrategy)
+GENERATION_STRATEGIES = frozenset(GENERATION_STRATEGY_VALUES)
 
 Distribution = Literal[
     "UNIFORM",
@@ -52,6 +66,7 @@ Distribution = Literal[
     "NORMAL",
     "POISSON",
 ]
+DISTRIBUTION_CATEGORICAL = "CATEGORICAL"
 
 DISTRIBUTION_VALUES = get_args(Distribution)
 DISTRIBUTIONS = frozenset(DISTRIBUTION_VALUES)
@@ -77,6 +92,10 @@ StringCharacterSet = Literal[
     "DIGITS",
     "ALPHANUMERIC",
 ]
+
+STRING_CHARACTER_SET_ALPHA = "ALPHA"
+STRING_CHARACTER_SET_DIGITS = "DIGITS"
+STRING_CHARACTER_SET_ALPHANUMERIC = "ALPHANUMERIC"
 
 STRING_CHARACTER_SET_VALUES = get_args(StringCharacterSet)
 STRING_CHARACTER_SETS = frozenset(STRING_CHARACTER_SET_VALUES)
@@ -133,8 +152,8 @@ ConstraintOperator = Literal[
 
 
 CONSTRAINT_OPERATORS_BY_FIELD_TYPE = MappingProxyType({
-    "INTEGER": frozenset({">", ">=", "<", "<="}),
-    "DECIMAL": frozenset({">", ">=", "<", "<="}),
-    "STRING": frozenset({"==", "!="}),
-    "CATEGORICAL": frozenset({"==", "!="}),
+    FIELD_TYPE_INTEGER: frozenset({">", ">=", "<", "<="}),
+    FIELD_TYPE_DECIMAL: frozenset({">", ">=", "<", "<="}),
+    FIELD_TYPE_STRING: frozenset({"==", "!="}),
+    FIELD_TYPE_CATEGORICAL: frozenset({"==", "!="}),
 })
