@@ -20,6 +20,8 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from app.models.population_scaling_model import PopulationScaling
+
 from app.models.specification_entity_model import (
     CreateEntityRequest,
     UpdateEntityRequest,
@@ -79,7 +81,7 @@ class EntityService(SpecificationDomainService):
             else:
                 entity["population"] = {
                     "count": 100,
-                    "scaling": "SCALABLE",
+                    "scaling": PopulationScaling.SCALABLE.value,
                 }
 
             candidate = deepcopy(specification)
@@ -175,14 +177,14 @@ class EntityService(SpecificationDomainService):
                         "count": request.population,
                         "scaling": existing_population.get(
                             "scaling",
-                            "SCALABLE",
+                            PopulationScaling.SCALABLE.value,
                         ),
                     }
 
             if request.scaling is not None:
                 previous_scaling = existing_population.get(
                     "scaling",
-                    "SCALABLE",
+                    PopulationScaling.SCALABLE.value,
                 )
                 requested_scaling = request.scaling.value
 

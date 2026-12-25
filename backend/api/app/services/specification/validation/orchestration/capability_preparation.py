@@ -19,6 +19,8 @@ Responsibilities:
 
 from typing import Any
 
+from app.models.population_scaling_model import PopulationScaling
+
 
 def build_capability_specification(specification):
     safe_entities: list[dict[str, Any]] = []
@@ -71,7 +73,10 @@ def build_capability_specification(specification):
                     "name": name.strip(),
                     "fields": safe_fields,
                     "identity": identity,
-                    "population": {"count": None, "scaling": "SCALABLE"},
+                    "population": {
+                        "count": None,
+                        "scaling": PopulationScaling.SCALABLE.value,
+                    },
                 })
                 safe_entity_names.add(name.strip())
 

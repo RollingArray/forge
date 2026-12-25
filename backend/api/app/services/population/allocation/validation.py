@@ -22,7 +22,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.models.population_scaling_model import POPULATION_SCALING_VALUES
+from app.models.population_scaling_model import (
+    POPULATION_SCALING_VALUES,
+    PopulationScaling,
+)
 
 
 def _validate_positive_integer(value: object, field_name: str) -> int:
@@ -61,7 +64,7 @@ def _validate_population_inputs(
         if not isinstance(population, dict):
             raise ValueError(f"Population definition for '{name}' must be an object.")
 
-        mode = population.get("scaling", "SCALABLE")
+        mode = population.get("scaling", PopulationScaling.SCALABLE.value)
         if mode not in POPULATION_SCALING_VALUES:
             raise ValueError(
                 f"Population scaling for '{name}' must be FIXED or SCALABLE."
@@ -70,7 +73,7 @@ def _validate_population_inputs(
         count = population.get("count")
 
         if count is None:
-            if mode == "FIXED":
+            if mode == PopulationScaling.FIXED.value:
                 raise ValueError(
                     f"FIXED entity '{name}' must have an explicit population count."
                 )

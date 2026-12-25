@@ -20,6 +20,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.models.population_scaling_model import PopulationScaling
+
 from app.constants.specification_vocabulary import RELATIONSHIP_PARTICIPATION_MANDATORY
 
 
@@ -69,7 +71,7 @@ class ImportEntityConversionMixin:
             if count is not None or scaling_text:
                 entity["population"] = {
                     "count": 100 if count is None else count,
-                    "scaling": scaling_text or "SCALABLE",
+                    "scaling": scaling_text or PopulationScaling.SCALABLE.value,
                 }
 
             converted.append({

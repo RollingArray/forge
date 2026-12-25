@@ -21,7 +21,10 @@ from copy import deepcopy
 from typing import Any
 
 from app.constants.activity import ActivityType
-from app.models.population_scaling_model import POPULATION_SCALING_VALUES
+from app.models.population_scaling_model import (
+    POPULATION_SCALING_VALUES,
+    PopulationScaling,
+)
 
 from app.services.specification.core.context import SpecificationDomainService
 
@@ -73,7 +76,9 @@ class PopulationService(SpecificationDomainService):
 
             updated_entity["population"] = {
                 "count": count,
-                "scaling": existing_population.get("scaling", "SCALABLE"),
+                "scaling": existing_population.get(
+                    "scaling", PopulationScaling.SCALABLE.value
+                ),
             }
 
             self._specification_repository.save(
@@ -154,7 +159,7 @@ class PopulationService(SpecificationDomainService):
             existing_population = entity.get("population") or {}
             existing_scaling = existing_population.get(
                 "scaling",
-                "SCALABLE",
+                PopulationScaling.SCALABLE.value,
             )
 
             if existing_scaling == scaling:

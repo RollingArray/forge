@@ -32,7 +32,10 @@ from app.interfaces.population_constraint import PopulationConstraint
 from app.interfaces.population_definition import PopulationDefinition
 from app.interfaces.relationship_analysis import RelationshipAnalysis
 
-from app.models.population_scaling_model import POPULATION_SCALING_VALUES
+from app.models.population_scaling_model import (
+    POPULATION_SCALING_VALUES,
+    PopulationScaling,
+)
 
 from .identity_capacity import analyze_identity_capacities
 from .population import derive_population_constraints
@@ -111,7 +114,9 @@ def analyze_specification_constraints(
 
         entity_map[name] = entity
         population = entity.get("population") or {}
-        scaling = str(population.get("scaling", "SCALABLE")).upper()
+        scaling = str(
+            population.get("scaling", PopulationScaling.SCALABLE.value)
+        ).upper()
         count = population.get("count")
 
         if count is not None and (
@@ -128,7 +133,7 @@ def analyze_specification_constraints(
                 f"Unsupported persisted population scaling mode: {scaling}.", name,
             )
 
-        if scaling == "FIXED" and count is None:
+        if scaling == PopulationScaling.FIXED.value and count is None:
             _diagnostic(
                 result, "FIXED_COUNT_MISSING", "ERROR",
                 "FIXED population requires an explicit count.", name,

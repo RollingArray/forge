@@ -20,6 +20,8 @@ Responsibilities:
 
 from typing import Any
 
+from app.models.population_scaling_model import PopulationScaling
+
 from app.models.population_allocation_status_model import (
     PopulationAllocationStatus,
 )
@@ -71,8 +73,14 @@ def allocate_population_target(
 
     affected = tuple(sorted(names))
 
-    fixed = sorted(name for name in names if scaling[name] == "FIXED")
-    scalable = sorted(name for name in names if scaling[name] == "SCALABLE")
+    fixed = sorted(
+        name for name in names
+        if scaling[name] == PopulationScaling.FIXED.value
+    )
+    scalable = sorted(
+        name for name in names
+        if scaling[name] == PopulationScaling.SCALABLE.value
+    )
 
     fixed_populations = {name: counts[name] for name in fixed}
     fixed_total = sum(fixed_populations.values())
@@ -96,7 +104,7 @@ def allocate_population_target(
             diagnostics=diagnostics,
         )
 
-    if scaling[driver] == "FIXED":
+    if scaling[driver] == PopulationScaling.FIXED.value:
         return result(
             counts,
             PopulationAllocationStatus.INFEASIBLE,

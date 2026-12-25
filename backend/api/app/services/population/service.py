@@ -23,6 +23,7 @@ from dataclasses import asdict
 from typing import Any
 
 from app.models.population_allocation_status_model import PopulationAllocationStatus
+from app.models.population_scaling_model import PopulationScaling
 from app.services.population.adapter import (
     build_dependencies_by_entity,
     build_entities_metadata,
@@ -71,7 +72,9 @@ class PopulationService:
         result = asdict(plan)
 
         for entity_name, population in result["populations"].items():
-            population["scaling"] = populations[entity_name].get("scaling", "SCALABLE")
+            population["scaling"] = populations[entity_name].get(
+                "scaling", PopulationScaling.SCALABLE.value
+            )
 
         return result
 
@@ -114,7 +117,9 @@ class PopulationService:
         result = asdict(plan)
 
         for entity_name, population in result["populations"].items():
-            population["scaling"] = populations[entity_name].get("scaling", "SCALABLE")
+            population["scaling"] = populations[entity_name].get(
+                "scaling", PopulationScaling.SCALABLE.value
+            )
 
         result["target"] = allocation.target
         result["driver"] = allocation.driver

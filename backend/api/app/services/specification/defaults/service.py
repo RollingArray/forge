@@ -21,9 +21,11 @@ Responsibilities:
 from copy import deepcopy
 from typing import Any
 
+from app.models.population_scaling_model import PopulationScaling
+
 
 DEFAULT_POPULATION_COUNT = 100
-DEFAULT_POPULATION_SCALING = "SCALABLE"
+DEFAULT_POPULATION_SCALING = PopulationScaling.SCALABLE.value
 
 
 def apply_specification_defaults(

@@ -19,6 +19,9 @@ Responsibilities:
 from __future__ import annotations
 
 from typing import Any
+
+from app.models.population_scaling_model import PopulationScaling
+
 from .context import MergeContext
 
 
@@ -89,7 +92,7 @@ def merge_entities(service: Any, context: MergeContext) -> None:
                     "fields": [],
                     "population": definition.get(
                         "population",
-                        {"count": 100, "scaling": "SCALABLE"},
+                        {"count": 100, "scaling": PopulationScaling.SCALABLE.value},
                     ),
                 }
                 candidate["entities"].append(new_entity)

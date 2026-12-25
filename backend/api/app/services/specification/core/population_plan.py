@@ -20,6 +20,8 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from app.models.population_scaling_model import PopulationScaling
+
 from app.constants.activity import ActivityType
 
 from app.services.specification.core.context import SpecificationDomainService
@@ -82,7 +84,12 @@ class PopulationPlanService(SpecificationDomainService):
                 entity = specification_by_name[entity_name]
                 existing_population = entity.get("population") or {}
 
-                if existing_population.get("scaling", "SCALABLE") != "FIXED":
+                if (
+                    existing_population.get(
+                        "scaling", PopulationScaling.SCALABLE.value
+                    )
+                    != PopulationScaling.FIXED.value
+                ):
                     continue
 
                 existing_count = existing_population.get("count")
@@ -126,7 +133,7 @@ class PopulationPlanService(SpecificationDomainService):
                     "count": populations[entity_name],
                     "scaling": existing_population.get(
                         "scaling",
-                        "SCALABLE",
+                        PopulationScaling.SCALABLE.value,
                     ),
                 }
 
