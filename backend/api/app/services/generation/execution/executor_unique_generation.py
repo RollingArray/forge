@@ -19,6 +19,7 @@ from __future__ import annotations
 from time import perf_counter
 
 from app.constants.generation_events import GenerationEventType
+from app.constants.specification_vocabulary import SEMANTIC_MODE_UNIQUE
 from app.models.generation_log_model import (
     GenerationLogEntry,
     GenerationLogStage,
@@ -55,7 +56,7 @@ class ExecutorUniqueSemanticGeneration:
             if self._event_broker is not None:
                 self._event_broker.publish(data_model_id=data_model_id, job_id=job_id, event_type=GenerationEventType.GENERATION_ACTIVITY, data=semantic_activity.model_dump(mode='json', exclude_none=True))
             semantic_started_at = perf_counter()
-            semantic_call_kwargs = {'description': description, 'mode': 'UNIQUE', 'count': missing_count, 'exclude_values': list(values_by_row.values()), 'on_call_completed': semantic_progress.record_semantic_call, 'on_progress': semantic_progress.publish_semantic_progress}
+            semantic_call_kwargs = {'description': description, 'mode': SEMANTIC_MODE_UNIQUE, 'count': missing_count, 'exclude_values': list(values_by_row.values()), 'on_call_completed': semantic_progress.record_semantic_call, 'on_progress': semantic_progress.publish_semantic_progress}
             if before_semantic_call is not None:
                 semantic_call_kwargs['before_semantic_call'] = before_semantic_call
             semantic_batch = self._ai_service.generate_semantic_values(**semantic_call_kwargs)
