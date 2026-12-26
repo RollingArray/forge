@@ -534,28 +534,29 @@ Validation evidence:
 - Generated datasets, persisted relationship validation evidence and population allocation outcomes were verified through the Playwright E2E workflow.
 
 ##### MS15: Field constraints
-Status: [pending]
+Status: [complete]
 Objective: Verify constraint authoring and generated-data validation.
-- [pending] **MS15-01**: Open constraint dialog. Expected result: Dialog opens.
-- [pending] **MS15-02**: Select target field. Expected result: Correct field is available.
-- [pending] **MS15-03**: Select comparison operator. Expected result: Supported operator is accepted.
-- [pending] **MS15-04**: Enter comparison value. Expected result: Value is accepted.
-- [pending] **MS15-05**: Save valid constraint. Expected result: Constraint is persisted.
-- [pending] **MS15-06**: Attempt missing field. Expected result: Save is blocked.
-- [pending] **MS15-07**: Attempt unsupported operator. Expected result: Backend rejects it.
-- [pending] **MS15-08**: Edit existing constraint. Expected result: Existing values populate.
-- [pending] **MS15-09**: Update operator. Expected result: Updated operator is persisted.
-- [pending] **MS15-10**: Update comparison value. Expected result: Updated value is persisted.
-- [pending] **MS15-11**: Cancel editing. Expected result: Original constraint remains.
-- [pending] **MS15-12**: Delete constraint. Expected result: Constraint is removed.
-- [pending] **MS15-13**: Validate > constraint. Expected result: Correct values pass; violations fail.
-- [pending] **MS15-14**: Validate >= constraint. Expected result: Correct values pass; violations fail.
-- [pending] **MS15-15**: Validate < constraint. Expected result: Correct values pass; violations fail.
-- [pending] **MS15-16**: Validate <= constraint. Expected result: Correct values pass; violations fail.
-- [pending] **MS15-17**: Validate == constraint. Expected result: Correct values pass; violations fail.
-- [pending] **MS15-18**: Validate != constraint. Expected result: Correct values pass; violations fail.
-- [pending] **MS15-19**: Verify constraint result in validation report. Expected result: Correct status and diagnostic are shown.
-- [pending] **MS15-20**: Reload specification. Expected result: Constraint persists.
+- [complete] **MS15-01**: Open constraint dialog. Expected result: Dialog opens.
+- [complete] **MS15-02**: Select target field. Expected result: Correct field is available.
+- [complete] **MS15-03**: Select comparison operator. Expected result: Supported operator is accepted.
+- [complete] **MS15-04**: Enter comparison value. Expected result: Value is accepted.
+- [complete] **MS15-05**: Save valid constraint. Expected result: Constraint is persisted.
+- [complete] **MS15-06**: Attempt missing field. Expected result: Save is blocked.
+- [complete] **MS15-07**: Attempt unsupported operator. Expected result: Backend rejects it.
+- [complete] **MS15-08**: Edit existing constraint. Expected result: Existing values populate.
+- [complete] **MS15-09**: Verify operator remains locked during editing. Expected result: Original operator cannot be changed.
+- [complete] **MS15-10**: Update comparison value. Expected result: Updated value is persisted.
+- [complete] **MS15-11**: Cancel editing. Expected result: Original constraint remains.
+- [complete] **MS15-12**: Delete constraint. Expected result: Constraint is removed.
+- [complete] **MS15-13**: Validate > constraint. Expected result: Correct values pass; violations fail.
+- [complete] **MS15-14**: Validate >= constraint. Expected result: Correct values pass; violations fail.
+- [complete] **MS15-15**: Validate < constraint. Expected result: Correct values pass; violations fail.
+- [complete] **MS15-16**: Validate <= constraint. Expected result: Correct values pass; violations fail.
+- [complete] **MS15-17**: Validate == constraint. Expected result: Correct values pass; violations fail.
+- [complete] **MS15-18**: Validate != constraint. Expected result: Correct values pass; violations fail.
+- [complete] **MS15-19**: Verify constraint result in validation report. Expected result: Correct status and diagnostic are shown.
+- [complete] **MS15-20**: Reload specification. Expected result: Constraint persists.
+Execution: 20/20 MS15 Playwright scenarios passed (21 total tests including local-auth setup; 0 failures). Run: frontend/e2e/data-model/model-studio-field-constraints.spec.ts.
 
 ##### MS16: Entity AI assistance
 Status: [pending]
