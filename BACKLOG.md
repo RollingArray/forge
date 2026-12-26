@@ -582,23 +582,23 @@ Validation evidence:
 
 
 ##### MS17: Field AI assistance
-Status: [pending]
+Status: [done]
 Objective: Verify field AI proposal lifecycle.
-- [pending] **MS17-01**: Load field AI examples. Expected result: Examples are displayed.
-- [pending] **MS17-02**: Select example. Expected result: Prompt is populated.
-- [pending] **MS17-03**: Submit valid prompt. Expected result: AI request is submitted.
-- [pending] **MS17-04**: Submit empty prompt. Expected result: Request is blocked.
-- [pending] **MS17-05**: Submit duplicate request. Expected result: Duplicate request is blocked.
-- [pending] **MS17-06**: Receive field name and type proposal. Expected result: Proposal is displayed.
-- [pending] **MS17-07**: Receive identity strategy. Expected result: Valid identity configuration is displayed.
-- [pending] **MS17-08**: Receive generator and distribution. Expected result: Supported configuration is displayed.
-- [pending] **MS17-09**: Receive CLARIFY response. Expected result: Clarification message is displayed.
-- [pending] **MS17-10**: Receive UNSUPPORTED response. Expected result: Unsupported request is explained.
-- [pending] **MS17-11**: Simulate AI API error. Expected result: Error is displayed.
-- [pending] **MS17-12**: Regenerate proposal. Expected result: New proposal is requested.
-- [pending] **MS17-13**: Apply proposal. Expected result: Manual field form is populated.
-- [pending] **MS17-14**: Review and modify proposal. Expected result: User can change proposed values.
-- [pending] **MS17-15**: Save reviewed field. Expected result: Field is persisted.
+- [done] **MS17-01**: Load field AI examples. Expected result: Examples are displayed.
+- [done] **MS17-02**: Select example. Expected result: Prompt is populated.
+- [done] **MS17-03**: Submit valid prompt. Expected result: AI request is submitted.
+- [done] **MS17-04**: Submit empty prompt. Expected result: Request is blocked.
+- [done] **MS17-05**: Submit duplicate request. Expected result: Duplicate request is blocked.
+- [done] **MS17-06**: Receive field name and type proposal. Expected result: Proposal is displayed.
+- [done] **MS17-07**: Receive identity strategy. Expected result: Valid identity configuration is displayed.
+- [done] **MS17-08**: Receive generator and distribution. Expected result: Supported configuration is displayed.
+- [done] **MS17-09**: Receive CLARIFY response. Expected result: Clarification message is displayed.
+- [done] **MS17-10**: Receive UNSUPPORTED response. Expected result: Unsupported request is explained.
+- [done] **MS17-11**: Simulate AI API error. Expected result: Error is displayed.
+- [done] **MS17-12**: Regenerate proposal. Expected result: New proposal is requested.
+- [done] **MS17-13**: Apply proposal. Expected result: Manual field form is populated.
+- [done] **MS17-14**: Review and modify proposal. Expected result: User can change proposed values.
+- [done] **MS17-15**: Save reviewed field. Expected result: Field is persisted.
 
 ##### MS18: Identity AI assistance
 Status: [pending]
