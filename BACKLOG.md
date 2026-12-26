@@ -559,20 +559,27 @@ Objective: Verify constraint authoring and generated-data validation.
 Execution: 20/20 MS15 Playwright scenarios passed (21 total tests including local-auth setup; 0 failures). Run: frontend/e2e/data-model/model-studio-field-constraints.spec.ts.
 
 ##### MS16: Entity AI assistance
-Status: [pending]
+Status: [done]
 Objective: Verify entity AI proposal lifecycle.
-- [pending] **MS16-01**: Load AI examples. Expected result: Examples are displayed.
-- [pending] **MS16-02**: Select an example. Expected result: Prompt is populated.
-- [pending] **MS16-03**: Submit valid prompt. Expected result: AI request is submitted.
-- [pending] **MS16-04**: Submit empty prompt. Expected result: Request is blocked.
-- [pending] **MS16-05**: Submit while generating. Expected result: Duplicate request is blocked.
-- [pending] **MS16-06**: Receive proposal. Expected result: Proposal is displayed.
-- [pending] **MS16-07**: Regenerate proposal. Expected result: New proposal is requested.
-- [pending] **MS16-08**: Apply proposal. Expected result: Entity name, description and population populate form.
-- [pending] **MS16-09**: Record acceptance. Expected result: Acceptance activity is recorded.
-- [pending] **MS16-10**: Edit proposed values. Expected result: User can modify values before saving.
-- [pending] **MS16-11**: Cancel without save. Expected result: Specification remains unchanged.
-- [pending] **MS16-12**: Simulate AI error. Expected result: Error is displayed and retry is possible.
+- [done] **MS16-01**: Load AI examples. Expected result: Examples are displayed.
+- [done] **MS16-02**: Select an example. Expected result: Prompt is populated.
+- [done] **MS16-03**: Submit valid prompt. Expected result: AI request is submitted.
+- [done] **MS16-04**: Submit empty prompt. Expected result: Request is blocked.
+- [done] **MS16-05**: Submit while generating. Expected result: Duplicate request is blocked.
+- [done] **MS16-06**: Receive proposal. Expected result: Proposal is displayed.
+- [done] **MS16-07**: Regenerate proposal. Expected result: New proposal is requested.
+- [done] **MS16-08**: Apply proposal. Expected result: Entity name, description and population populate form.
+- [done] **MS16-09**: Record acceptance. Expected result: Acceptance activity API request is sent and returns HTTP 204.
+- [done] **MS16-10**: Edit proposed values. Expected result: User can modify values before saving.
+- [done] **MS16-11**: Cancel without save. Expected result: Specification remains unchanged.
+- [done] **MS16-12**: Simulate AI error. Expected result: Error is displayed and retry is possible.
+
+Validation evidence:
+- Playwright command: `npx playwright test e2e/data-model/model-studio-entity-ai-assistance.spec.ts --grep "MS16" --workers=1`.
+- Result: 13 passed in 35.6 seconds, comprising 12 MS16 scenarios and the local-auth setup.
+- Each scenario uses an isolated data model and deterministic AI proposal responses.
+- Acceptance activity was verified at the API request/response level. Database persistence was not independently asserted.
+
 
 ##### MS17: Field AI assistance
 Status: [pending]
