@@ -621,21 +621,21 @@ Objective: Verify AI-assisted single and composite identity creation.
 - [done] **MS18-16**: Cancel after applying proposal. Expected result: Persisted identity remains unchanged.
 
 ##### MS19: Relationship AI assistance
-Status: [pending]
+Status: [done]
 Objective: Verify AI-assisted relationship proposals.
-- [pending] **MS19-01**: Check AI capability and examples. Expected result: Availability is displayed.
-- [pending] **MS19-02**: Submit relationship prompt. Expected result: Request is accepted.
-- [pending] **MS19-03**: Submit empty prompt. Expected result: Request is blocked.
-- [pending] **MS19-04**: Receive source and target proposal. Expected result: Endpoints are displayed.
-- [pending] **MS19-05**: Receive type and participation proposal. Expected result: Proposed settings are displayed.
-- [pending] **MS19-06**: Receive CLARIFY response. Expected result: Clarification is displayed.
-- [pending] **MS19-07**: Receive UNSUPPORTED response. Expected result: Unsupported request is explained.
-- [pending] **MS19-08**: Simulate API error. Expected result: Error is displayed.
-- [pending] **MS19-09**: Regenerate proposal. Expected result: New proposal is requested.
-- [pending] **MS19-10**: Apply proposal. Expected result: All five settings populate the form.
-- [pending] **MS19-11**: Record acceptance. Expected result: Acceptance activity is recorded.
-- [pending] **MS19-12**: Apply proposal without compatible FK. Expected result: Relationship cannot be saved.
-- [pending] **MS19-13**: Save reviewed relationship. Expected result: Relationship is persisted.
+- [done] **MS19-01**: Check AI capability and examples. Expected result: Availability is displayed.
+- [done] **MS19-02**: Submit relationship prompt. Expected result: Request is accepted.
+- [done] **MS19-03**: Submit empty prompt. Expected result: Request is blocked.
+- [done] **MS19-04**: Receive source and target proposal. Expected result: Endpoints are displayed.
+- [done] **MS19-05**: Receive type and participation proposal. Expected result: Proposed settings are displayed.
+- [done] **MS19-06**: Receive CLARIFY response. Expected result: Clarification is displayed.
+- [done] **MS19-07**: Receive UNSUPPORTED response. Expected result: Unsupported request is explained.
+- [done] **MS19-08**: Simulate API error. Expected result: Error is displayed.
+- [done] **MS19-09**: Regenerate proposal. Expected result: New proposal is requested.
+- [done] **MS19-10**: Apply proposal. Expected result: All five settings populate the form.
+- [done] **MS19-11**: Record acceptance. Expected result: Acceptance activity is recorded.
+- [done] **MS19-12**: Apply proposal without compatible FK. Expected result: Relationship cannot be saved.
+- [done] **MS19-13**: Save reviewed relationship. Expected result: Relationship is persisted.
 
 ##### MS20: Constraint AI assistance
 Status: [pending]
