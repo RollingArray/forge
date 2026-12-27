@@ -601,24 +601,24 @@ Objective: Verify field AI proposal lifecycle.
 - [done] **MS17-15**: Save reviewed field. Expected result: Field is persisted.
 
 ##### MS18: Identity AI assistance
-Status: [pending]
+Status: [done]
 Objective: Verify AI-assisted single and composite identity creation.
-- [pending] **MS18-01**: Check AI capability. Expected result: Availability is displayed.
-- [pending] **MS18-02**: AI unavailable. Expected result: Prompt and examples are disabled appropriately.
-- [pending] **MS18-03**: Submit single-identity example. Expected result: Request is accepted.
-- [pending] **MS18-04**: Submit composite-identity example. Expected result: Request is accepted.
-- [pending] **MS18-05**: Submit empty prompt. Expected result: Request is blocked.
-- [pending] **MS18-06**: Generate proposal. Expected result: Proposal is displayed.
-- [pending] **MS18-07**: Receive single-field proposal. Expected result: Correct field is proposed.
-- [pending] **MS18-08**: Receive composite proposal. Expected result: Multiple fields are proposed.
-- [pending] **MS18-09**: Receive CLARIFY response. Expected result: Clarification is displayed.
-- [pending] **MS18-10**: Receive UNSUPPORTED response. Expected result: Unsupported request is explained.
-- [pending] **MS18-11**: Simulate AI error. Expected result: Error is displayed.
-- [pending] **MS18-12**: Regenerate. Expected result: New proposal is requested.
-- [pending] **MS18-13**: Apply proposal. Expected result: Selected fields are updated.
-- [pending] **MS18-14**: Record acceptance. Expected result: Acceptance activity is recorded.
-- [pending] **MS18-15**: Save identity. Expected result: Reviewed identity is persisted.
-- [pending] **MS18-16**: Cancel after applying proposal. Expected result: Persisted identity remains unchanged.
+- [done] **MS18-01**: Check AI capability. Expected result: Availability is displayed.
+- [done] **MS18-02**: AI unavailable. Expected result: Prompt and examples are disabled appropriately.
+- [done] **MS18-03**: Submit single-identity example. Expected result: Request is accepted.
+- [done] **MS18-04**: Submit composite-identity example. Expected result: Request is accepted.
+- [done] **MS18-05**: Submit empty prompt. Expected result: Request is blocked.
+- [done] **MS18-06**: Generate proposal. Expected result: Proposal is displayed.
+- [done] **MS18-07**: Receive single-field proposal. Expected result: Correct field is proposed.
+- [done] **MS18-08**: Receive composite proposal. Expected result: Multiple fields are proposed.
+- [done] **MS18-09**: Receive CLARIFY response. Expected result: Clarification is displayed.
+- [done] **MS18-10**: Receive UNSUPPORTED response. Expected result: Unsupported request is explained.
+- [done] **MS18-11**: Simulate AI error. Expected result: Error is displayed.
+- [done] **MS18-12**: Regenerate. Expected result: New proposal is requested.
+- [done] **MS18-13**: Apply proposal. Expected result: Selected fields are updated.
+- [done] **MS18-14**: Record acceptance. Expected result: Acceptance activity is recorded.
+- [done] **MS18-15**: Save identity. Expected result: Reviewed identity is persisted.
+- [done] **MS18-16**: Cancel after applying proposal. Expected result: Persisted identity remains unchanged.
 
 ##### MS19: Relationship AI assistance
 Status: [pending]
