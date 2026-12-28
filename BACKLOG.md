@@ -655,30 +655,30 @@ Objective: Verify AI-assisted constraint proposals.
 - [done] **MS20-13**: Save reviewed constraint. Expected result: Constraint is persisted.
 
 ##### MS21: Specification Wizard navigation and state
-Status: [completed]
+Status: [done]
 Objective: Verify navigation and CSV state management in the specification replacement workflow.
-- [completed] **MS21-01**: Open Specification Wizard for a selected data model. Expected result: Wizard opens with the correct model context.
-- [completed] **MS21-02**: Load the complete Aerospace sample. Expected result: All five CSV sections are populated with the expected sample content.
-- [completed] **MS21-03**: Navigate between the five CSV sections. Expected result: Each section displays its corresponding CSV content.
-- [completed] **MS21-04**: Edit CSV content and navigate between sections. Expected result: Edits remain intact.
-- [completed] **MS21-05**: Return from Model Validation to the Wizard. Expected result: Candidate CSV edits are preserved.
-- [completed] **MS21-06**: Leave the Wizard before applying a replacement. Expected result: The persisted specification remains unchanged.
-- [completed] **MS21-07**: Reopen the Wizard. Expected result: CSV content reflects the persisted specification.
-- [completed] **MS21-08**: Prepare a replacement candidate. Expected result: Candidate is prepared and the user is routed to Model Validation.
+- [done] **MS21-01**: Open Specification Wizard for a selected data model. Expected result: Wizard opens with the correct model context.
+- [done] **MS21-02**: Load the complete Aerospace sample. Expected result: All five CSV sections are populated with the expected sample content.
+- [done] **MS21-03**: Navigate between the five CSV sections. Expected result: Each section displays its corresponding CSV content.
+- [done] **MS21-04**: Edit CSV content and navigate between sections. Expected result: Edits remain intact.
+- [done] **MS21-05**: Return from Model Validation to the Wizard. Expected result: Candidate CSV edits are preserved.
+- [done] **MS21-06**: Leave the Wizard before applying a replacement. Expected result: The persisted specification remains unchanged.
+- [done] **MS21-07**: Reopen the Wizard. Expected result: CSV content reflects the persisted specification.
+- [done] **MS21-08**: Prepare a replacement candidate. Expected result: Candidate is prepared and the user is routed to Model Validation.
 Evidence: Deployment candidate `20261127T082208Z-bfe1a5f8-62b9c0`; Playwright combined run: 9 passed, 0 failed (MS21-01 through MS21-08 plus isolated authentication setup). Reports and screenshots: `dist/test-runs/20261127T082208Z-bfe1a5f8-62b9c0/evidence/`.
 
 
 ##### MS22: CSV structure and conversion validation
-Status: [pending]
+Status: [done]
 Objective: Verify CSV syntax, expected structure and basic value conversion in the Specification Wizard. Business and specification validation remain the responsibility of Model Validation.
-- [pending] **MS22-01**: Provide all five required CSV sections with valid headers. Expected result: CSV structure is accepted.
-- [pending] **MS22-02**: Omit required headers. Expected result: Missing headers are reported.
-- [pending] **MS22-03**: Provide unexpected columns. Expected result: Unexpected columns are reported.
-- [pending] **MS22-04**: Provide malformed CSV quoting or delimiters. Expected result: CSV parsing errors are reported.
-- [pending] **MS22-05**: Provide values that cannot be converted to the expected basic types. Expected result: Conversion errors are reported.
-- [pending] **MS22-06**: Provide multiple malformed rows. Expected result: Diagnostics identify the affected rows and errors.
-- [pending] **MS22-07**: Attempt candidate preparation with structural or conversion errors. Expected result: Candidate preparation is blocked.
-- [pending] **MS22-08**: Correct the reported CSV errors and retry. Expected result: Candidate preparation can proceed.
+- [done] **MS22-01**: Provide all five required CSV sections with valid headers. Expected result: CSV structure is accepted.
+- [done] **MS22-02**: Omit required headers. Expected result: Missing headers are reported.
+- [done] **MS22-03**: Provide unexpected columns. Expected result: Unexpected columns are reported.
+- [done] **MS22-04**: Provide malformed CSV quoting or delimiters. Expected result: CSV parsing errors are reported.
+- [done] **MS22-05**: Provide values that cannot be converted to the expected basic types. Expected result: Conversion errors are reported.
+- [done] **MS22-06**: Provide multiple malformed rows. Expected result: Diagnostics identify the affected rows and errors.
+- [done] **MS22-07**: Attempt candidate preparation with structural or conversion errors. Expected result: Candidate preparation is blocked.
+- [done] **MS22-08**: Correct the reported CSV errors and retry. Expected result: Candidate preparation can proceed.
 
 ##### MS23: Candidate preparation and canonical validation
 Status: [active]
