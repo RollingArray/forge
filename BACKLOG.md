@@ -638,21 +638,21 @@ Objective: Verify AI-assisted relationship proposals.
 - [done] **MS19-13**: Save reviewed relationship. Expected result: Relationship is persisted.
 
 ##### MS20: Constraint AI assistance
-Status: [pending]
+Status: [done]
 Objective: Verify AI-assisted constraint proposals.
-- [pending] **MS20-01**: Load examples. Expected result: Examples are displayed.
-- [pending] **MS20-02**: Submit prompt. Expected result: Request is accepted.
-- [pending] **MS20-03**: Submit empty prompt. Expected result: Request is blocked.
-- [pending] **MS20-04**: Receive proposal. Expected result: Entity, field, operator and value are displayed.
-- [pending] **MS20-05**: Receive CLARIFY response. Expected result: Clarification is displayed.
-- [pending] **MS20-06**: Receive UNSUPPORTED response. Expected result: Unsupported request is explained.
-- [pending] **MS20-07**: Simulate API error. Expected result: Error is displayed.
-- [pending] **MS20-08**: Regenerate. Expected result: New proposal is requested.
-- [pending] **MS20-09**: Apply proposal. Expected result: Constraint form is populated.
-- [pending] **MS20-10**: Verify field/operator/value. Expected result: Correct values appear.
-- [pending] **MS20-11**: Edit proposal value. Expected result: Only the intended value changes.
-- [pending] **MS20-12**: Record acceptance. Expected result: Acceptance activity is recorded.
-- [pending] **MS20-13**: Save reviewed constraint. Expected result: Constraint is persisted.
+- [done] **MS20-01**: Load examples. Expected result: Examples are displayed.
+- [done] **MS20-02**: Submit prompt. Expected result: Request is accepted.
+- [done] **MS20-03**: Submit empty prompt. Expected result: Request is blocked.
+- [done] **MS20-04**: Receive proposal. Expected result: Entity, field, operator and value are displayed.
+- [done] **MS20-05**: Receive CLARIFY response. Expected result: Clarification is displayed.
+- [done] **MS20-06**: Receive UNSUPPORTED response. Expected result: Unsupported request is explained.
+- [done] **MS20-07**: Simulate API error. Expected result: Error is displayed.
+- [done] **MS20-08**: Regenerate. Expected result: New proposal is requested.
+- [done] **MS20-09**: Apply proposal. Expected result: Constraint form is populated.
+- [done] **MS20-10**: Verify field/operator/value. Expected result: Correct values appear.
+- [done] **MS20-11**: Edit proposal value. Expected result: Only the intended value changes.
+- [done] **MS20-12**: Record acceptance. Expected result: Acceptance activity is recorded.
+- [done] **MS20-13**: Save reviewed constraint. Expected result: Constraint is persisted.
 
 ##### MS21: Specification Wizard navigation and state
 Status: [completed]
