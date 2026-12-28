@@ -111,7 +111,16 @@ def add_capability_diagnostics(analysis, valid_foreign_key_names, add):
                 elif category == "Entity":
                     entity = subject or None
 
-                severity = "unsupported" if is_unsupported else "error"
+                diagnostic_severity = str(
+                    diagnostic.get("severity", "ERROR")
+                ).upper()
+                severity = (
+                    "unsupported"
+                    if is_unsupported
+                    else "warning"
+                    if diagnostic_severity == "WARNING"
+                    else "error"
+                )
                 add(
                     severity,
                     category,

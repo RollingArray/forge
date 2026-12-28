@@ -1321,3 +1321,83 @@ def test_identity_position_errors_report_structured_csv_locations(
         "column": "identity_position",
         "message": message,
     }]
+
+
+def test_unmapped_relationship_survives_csv_conversion_as_warning():
+    original = {
+        "name": "Relationship Warning CSV Test",
+        "version": "1.0",
+        "vocabulary_version": "1.0",
+        "model": {"name": "Relationship Warning CSV Test"},
+        "generation": {"seed": 42},
+        "entities": [
+            {
+                "name": "PARENT",
+                "fields": [
+                    {
+                        "name": "PARENT_ID",
+                        "type": "IDENTIFIER",
+                        "identity": {"strategy": "SEQUENTIAL_ID"},
+                    }
+                ],
+                "identity": {"fields": ["PARENT_ID"]},
+                "population": {"count": 10},
+            },
+            {
+                "name": "CHILD",
+                "fields": [
+                    {
+                        "name": "CHILD_ID",
+                        "type": "IDENTIFIER",
+                        "identity": {"strategy": "SEQUENTIAL_ID"},
+                    }
+                ],
+                "identity": {"fields": ["CHILD_ID"]},
+                "population": {"count": 10},
+            },
+        ],
+        "relationships": [
+            {
+                "source": "PARENT.PARENT_ID",
+                "target": "CHILD.CHILD_ID",
+                "type": "ONE_TO_MANY",
+                "source_participation": "MANDATORY",
+                "target_participation": "OPTIONAL",
+            }
+        ],
+        "foreign_keys": [],
+        "constraints": [],
+    }
+
+    csv_sections = SpecificationCsvExportService().export(original)
+
+    converted = SpecificationCsvReplacementService().convert(
+        csv_sections, original
+    )
+
+    assert converted["issues"] == []
+    candidate = converted["specification"]
+
+    from app.services.specification.validation.service import (
+        SpecificationValidationService,
+    )
+
+    result = SpecificationValidationService().validate(candidate)
+
+    assert result["errors"] == 0, result["findings"]
+    assert result["warnings"] >= 1, result["findings"]
+    assert result["unsupported"] == 0, result["findings"]
+    assert result["can_continue"] is True
+
+    relationship_warnings = [
+        finding
+        for finding in result["findings"]
+        if finding["category"] == "Relationship"
+        and finding["severity"] == "warning"
+    ]
+
+    assert relationship_warnings
+    assert any(
+        "foreign key mapping" in finding["details"].lower()
+        for finding in relationship_warnings
+    )

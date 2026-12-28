@@ -681,23 +681,25 @@ Objective: Verify CSV syntax, expected structure and basic value conversion in t
 - [done] **MS22-08**: Correct the reported CSV errors and retry. Expected result: Candidate preparation can proceed.
 
 ##### MS23: Candidate preparation and canonical validation
-Status: [active]
+Status: [done]
 Objective: Verify that prepared replacement candidates are validated by the canonical Model Validation service before persistence.
-- [pending] **MS23-01**: Prepare a structurally valid candidate. Expected result: Candidate is displayed in Model Validation.
-- [pending] **MS23-02**: Verify candidate entities and fields. Expected result: Model Validation reflects the submitted CSV definitions.
-- [pending] **MS23-03**: Verify identity definitions and ordering. Expected result: Identity fields and their positions are represented correctly.
-- [pending] **MS23-04**: Verify foreign-key and relationship mappings. Expected result: Candidate mappings are represented correctly.
-- [pending] **MS23-05**: Verify constraint definitions. Expected result: Candidate constraints are represented correctly.
-- [pending] **MS23-06**: Submit a structurally valid but canonically invalid candidate. Expected result: Canonical validation findings are displayed and replacement is blocked.
-- [pending] **MS23-07**: Submit a candidate with warnings but no blocking findings. Expected result: Warnings are displayed and an eligible replacement can proceed.
-- [pending] **MS23-08**: Return to the Wizard to correct candidate CSV. Expected result: Previous CSV edits are preserved and can be corrected.
-- [pending] **MS23-09**: Prepare and validate a candidate without applying it. Expected result: Persisted specification remains unchanged.
+- [done] **MS23-01**: Prepare a structurally valid candidate. Expected result: Candidate is displayed in Model Validation.
+- [done] **MS23-02**: Verify candidate entities and fields. Expected result: Model Validation reflects the submitted CSV definitions.
+- [done] **MS23-03**: Verify identity definitions and ordering. Expected result: Identity fields and their positions are represented correctly.
+- [done] **MS23-04**: Verify foreign-key and relationship mappings. Expected result: Candidate mappings are represented correctly.
+- [done] **MS23-05**: Verify constraint definitions. Expected result: Candidate constraints are represented correctly.
+- [done] **MS23-06**: Submit a structurally valid but canonically invalid candidate. Expected result: Canonical validation findings are displayed and replacement is blocked.
+- [done] **MS23-07**: Submit a candidate with warnings but no blocking findings. Expected result: Warnings are displayed and an eligible replacement can proceed.
+- [done] **MS23-08**: Return to the Wizard to correct candidate CSV. Expected result: Previous CSV edits are preserved and can be corrected.
+- [done] **MS23-09**: Prepare and validate a candidate without applying it. Expected result: Persisted specification remains unchanged.
 
 - [done] **MS23-10**: Validate advanced patterns supplied through CSV. Expected result: Supported expressions pass canonical validation; malformed or unsupported expressions produce actionable findings and block replacement.
 - [done] **MS23-11**: Validate multiple fields with different advanced patterns. Expected result: Each field's expression is independently interpreted and validated, with findings associated with the correct field.
 
 Evidence:
 - APG Playwright regression: MS23-10 and MS23-11 passed. UI-triggered canonical validation accepted supported expressions and independently attributed malformed expressions to the correct fields. Combined generation and specification regression: 45 passed, including local authentication setup.
+- Dedicated canonical validation Playwright regression: MS23-01 through MS23-11 passed, 12 passed including local authentication setup, 0 failed (29.9s). Coverage includes candidate preparation, entity and field definitions, composite identity ordering, foreign-key and relationship mappings, constraints, canonical FK type incompatibility, non-blocking relationship warnings, Wizard CSV preservation, validation without persistence, and advanced patterns.
+- Backend regression coverage: capability diagnostic severity translation, canonical constraint validation, and CSV replacement round-trip preserve non-blocking relationship mapping warnings.
 
 
 ##### MS24: Replacement confirmation, persistence and stale protection

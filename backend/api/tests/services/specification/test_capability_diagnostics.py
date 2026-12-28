@@ -176,3 +176,18 @@ def test_relationship_mapping_capability_diagnostics_are_not_suppressed():
     assert len(findings) == 2
     assert all(finding[0] == "error" for finding in findings)
     assert all(finding[1] == "Relationship" for finding in findings)
+
+
+def test_relationship_mapping_warning_remains_non_blocking_warning():
+    findings = translate([{
+        "code": diagnostic_codes.DIAGNOSTIC_RELATIONSHIP_FK_NOT_FOUND,
+        "severity": "WARNING",
+        "message": "Relationship FK mapping is unresolved.",
+        "subject": "CUSTOMER.ORDER",
+    }])
+
+    assert len(findings) == 1
+    finding = findings[0]
+    assert finding[0] == "warning"
+    assert finding[1] == "Relationship"
+    assert finding[3] == "Relationship FK mapping is unresolved."
