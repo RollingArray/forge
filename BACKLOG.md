@@ -703,22 +703,23 @@ Evidence:
 
 
 ##### MS24: Replacement confirmation, persistence and stale protection
-Status: [active]
+Status: [done]
 Objective: Verify safe, complete replacement of the persisted specification.
-- [pending] **MS24-01**: Confirm a valid replacement. Expected result: All five CSV-managed sections are replaced.
-- [pending] **MS24-02**: Apply a replacement to a specification that contains unrelated top-level metadata. Expected result: The five CSV-managed sections are replaced and unrelated metadata is preserved.
-- [pending] **MS24-03**: Cancel the replacement confirmation. Expected result: Original persisted specification remains unchanged.
-- [pending] **MS24-04**: Attempt to apply an invalid candidate. Expected result: Replacement is rejected and original specification remains unchanged.
-- [pending] **MS24-05**: Modify the persisted specification after candidate preparation. Expected result: Stale revision is detected and replacement is rejected.
-- [pending] **MS24-06**: Submit a candidate with a mismatched CSV digest. Expected result: Candidate is rejected.
-- [pending] **MS24-07**: Simulate an apply API failure. Expected result: Persisted specification remains consistent and an actionable error is displayed.
-- [pending] **MS24-08**: Reload after successful replacement. Expected result: All five replaced sections are restored from persisted state.
-- [pending] **MS24-09**: Repeat or retry replacement submission. Expected result: No partial or duplicate replacement occurs and the final specification remains consistent.
+- [done] **MS24-01**: Confirm a valid replacement. Expected result: All five CSV-managed sections are replaced.
+- [done] **MS24-02**: Apply a replacement to a specification that contains unrelated top-level metadata. Expected result: The five CSV-managed sections are replaced and unrelated metadata is preserved.
+- [done] **MS24-03**: Cancel the replacement confirmation. Expected result: Original persisted specification remains unchanged.
+- [done] **MS24-04**: Attempt to apply an invalid candidate. Expected result: Replacement is rejected and original specification remains unchanged.
+- [done] **MS24-05**: Modify the persisted specification after candidate preparation. Expected result: Stale revision is detected and replacement is rejected.
+- [done] **MS24-06**: Submit a candidate with a mismatched CSV digest. Expected result: Candidate is rejected.
+- [done] **MS24-07**: Simulate an apply API failure. Expected result: Persisted specification remains consistent and an actionable error is displayed.
+- [done] **MS24-08**: Reload after successful replacement. Expected result: All five replaced sections are restored from persisted state.
+- [done] **MS24-09**: Repeat or retry replacement submission. Expected result: No partial or duplicate replacement occurs and the final specification remains consistent.
 - [done] **MS24-10**: Apply a CSV replacement containing advanced patterns. Expected result: Advanced pattern definitions are persisted exactly as submitted.
 - [done] **MS24-11**: Export and reload a specification containing advanced patterns. Expected result: Exported and reloaded pattern definitions remain equivalent to the original persisted specification.
 
 Evidence:
 - APG Playwright regression: MS24-10 and MS24-11 passed. UI-confirmed replacement persisted exact pattern definitions, and export remained equivalent after reload. Both tests also passed in the combined 45-test generation and specification regression.
+- Dedicated MS24 Playwright regression: MS24-01 through MS24-11 passed (12 passed including local authentication setup, 0 failed). Verified five-section replacement, metadata preservation, cancellation, invalid candidate rejection, stale revision protection, CSV digest mismatch, apply API failure handling, reload restoration, repeated submission rejection, and advanced-pattern persistence/export.
 
 ##### MS25: Model integrity and validation
 Status: [pending]
