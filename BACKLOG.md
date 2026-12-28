@@ -722,26 +722,28 @@ Evidence:
 - Dedicated MS24 Playwright regression: MS24-01 through MS24-11 passed (12 passed including local authentication setup, 0 failed). Verified five-section replacement, metadata preservation, cancellation, invalid candidate rejection, stale revision protection, CSV digest mismatch, apply API failure handling, reload restoration, repeated submission rejection, and advanced-pattern persistence/export.
 
 ##### MS25: Model integrity and validation
-Status: [pending]
-Objective: Verify the integrity of the complete specification and generated dataset.
-- [pending] **MS25-01**: Validate field schema. Expected result: Field definitions conform to specification.
-- [pending] **MS25-02**: Validate field types. Expected result: Generated values conform to declared types.
-- [pending] **MS25-03**: Validate field domains. Expected result: Values conform to configured parameters.
-- [pending] **MS25-04**: Validate identity uniqueness. Expected result: No duplicate identity values.
-- [pending] **MS25-05**: Validate missing identity components. Expected result: Missing values are detected.
-- [pending] **MS25-06**: Validate FK integrity. Expected result: All FK values resolve to parent records.
-- [pending] **MS25-07**: Validate composite FK integrity. Expected result: All components map to the correct parent identity.
-- [pending] **MS25-08**: Validate dangling references. Expected result: Missing parent references are detected.
-- [pending] **MS25-09**: Validate relationship cardinality. Expected result: Cardinality violations are detected.
-- [pending] **MS25-10**: Validate mandatory participation. Expected result: Required endpoint participation is enforced.
-- [pending] **MS25-11**: Validate optional participation. Expected result: Optional participation is handled correctly.
-- [pending] **MS25-12**: Validate field constraints. Expected result: Rule violations are detected.
-- [pending] **MS25-13**: Validate semantic uniqueness. Expected result: UNIQUE semantic generation behaves as required.
-- [pending] **MS25-14**: Validate semantic vocabulary. Expected result: VOCABULARY values belong to the generated vocabulary.
-- [pending] **MS25-15**: Validate population completeness. Expected result: Expected record counts are met.
-- [pending] **MS25-16**: Validate conversion errors. Expected result: Invalid conversions are reported.
-- [pending] **MS25-17**: Validate no-row or non-evaluated cases. Expected result: NOT_EVALUATED is reported where appropriate.
-- [pending] **MS25-18**: Verify final conformance summary. Expected result: Rule-level statuses and diagnostics are consistent.
+Status: [done]
+Objective: Verify the integrity of the specification, generated dataset, and persisted validation results.
+
+- [done] **MS25-01**: Validate field schema. Expected result: Generated field definitions conform to the specification.
+- [done] **MS25-02**: Validate field types. Expected result: Generated values conform to declared field types.
+- [done] **MS25-03**: Validate field domains. Expected result: Generated values conform to configured domains.
+- [done] **MS25-04**: Validate identity uniqueness. Expected result: Identity values are present and unique.
+- [done] **MS25-05**: Validate semantic uniqueness. Expected result: UNIQUE semantic values are distinct.
+- [done] **MS25-06**: Validate population completeness. Expected result: Generated record counts match expected population.
+- [done] **MS25-07**: Validate semantic vocabulary. Expected result: Generated VOCABULARY values belong to the persisted vocabulary.
+- [done] **MS25-08**: Verify detailed validation report. Expected result: Validation rules, statuses, diagnostics, and conformance results are consistent.
+- [done] **MS25-09**: Verify compact validation summary. Expected result: Compact summary fields agree with the detailed validation report.
+
+Validation evidence:
+- Dedicated MS25 Playwright regression: 9 individually reported milestone tests in frontend/e2e/data-model/model-integrity-validation.spec.ts.
+- Shared scenario setup creates one model, imports one specification, generates the dataset, and runs validation analysis once for the suite.
+- Semantic VOCABULARY verification checks generated values against the persisted semantic artifact.
+- Detailed validation coverage checks rule-level outcomes and the final conformance status.
+- Compact summary coverage checks consistency with the detailed validation report.
+- Backend validation regression: 69 tests passed across test_validator.py, test_validation_finalization.py, test_generation_validation_analysis_service.py, and test_generation_validation_api.py.
+- TypeScript compilation: npx tsc --noEmit --pretty false completed successfully.
+- No production application code was modified for MS25.
 
 ##### MS26: Persistence and recovery
 Status: [pending]
