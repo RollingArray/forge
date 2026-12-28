@@ -39,7 +39,7 @@ os.chdir(api_root)
 from app.core.token_service import TokenService
 from app.models.auth_session_model import AuthSessionModel
 from app.models.auth_user_model import AuthUserModel
-from app.services.json_user_repository import JsonUserRepository
+from app.repositories.json_user_repository import JsonUserRepository
 
 identities = {
     "owner": ("forge.owner@collins.com", "FORGE E2E Owner"),

@@ -1503,6 +1503,144 @@ def test_validation_rejects_partially_null_optional_composite_foreign_key(
     )
 
 
+def test_validation_accepts_valid_composite_foreign_key(
+    tmp_path: Path,
+) -> None:
+    result = _run_foreign_key_nullability_case(
+        tmp_path=tmp_path,
+        parent_fields=["PARENT_KEY_A", "PARENT_KEY_B"],
+        child_reference_fields=["PARENT_REF_A", "PARENT_REF_B"],
+        parent_rows=[
+            {"PARENT_KEY_A": "1", "PARENT_KEY_B": "10"},
+            {"PARENT_KEY_A": "2", "PARENT_KEY_B": "20"},
+        ],
+        child_rows=[
+            {
+                "ID": "101",
+                "PARENT_REF_A": "1",
+                "PARENT_REF_B": "10",
+            },
+            {
+                "ID": "102",
+                "PARENT_REF_A": "2",
+                "PARENT_REF_B": "20",
+            },
+        ],
+        child_participation="MANDATORY",
+    )
+
+    assert result.valid
+    assert result.errors == []
+
+    foreign_key_rule = next(
+        rule
+        for rule in result.evidence.rule_results
+        if rule["rule_id"] == "foreign_key:FK_CHILD_PARENT"
+    )
+    assert foreign_key_rule["status"] == "PASSED"
+    assert foreign_key_rule["details"]["invalid_reference_count"] == 0
+    assert foreign_key_rule["details"]["source_rows_checked"] == 2
+    assert foreign_key_rule["details"]["target_keys_available"] == 2
+
+
+def test_validation_rejects_composite_foreign_key_with_unmatched_tuple(
+    tmp_path: Path,
+) -> None:
+    result = _run_foreign_key_nullability_case(
+        tmp_path=tmp_path,
+        parent_fields=["PARENT_KEY_A", "PARENT_KEY_B"],
+        child_reference_fields=["PARENT_REF_A", "PARENT_REF_B"],
+        parent_rows=[
+            {"PARENT_KEY_A": "1", "PARENT_KEY_B": "10"},
+            {"PARENT_KEY_A": "2", "PARENT_KEY_B": "20"},
+        ],
+        child_rows=[
+            {
+                "ID": "101",
+                "PARENT_REF_A": "1",
+                "PARENT_REF_B": "20",
+            },
+        ],
+        child_participation="MANDATORY",
+    )
+
+    assert not result.valid
+    assert any(
+        "references missing PARENT key (1, 20)" in error
+        for error in result.errors
+    )
+
+    foreign_key_rule = next(
+        rule
+        for rule in result.evidence.rule_results
+        if rule["rule_id"] == "foreign_key:FK_CHILD_PARENT"
+    )
+    assert foreign_key_rule["status"] == "FAILED"
+    assert foreign_key_rule["details"]["invalid_reference_count"] == 1
+
+
+def test_validation_rejects_missing_composite_identity_component(
+    tmp_path: Path,
+) -> None:
+    job_id = "MISSING-COMPOSITE-IDENTITY-COMPONENT"
+
+    _write_chunk(
+        root=tmp_path,
+        job_id=job_id,
+        entity_name="ORGANIZATION",
+        chunk_number=1,
+        rows=[
+            {
+                "TENANT_ID": "T1",
+                "ORGANIZATION_ID": None,
+            },
+        ],
+    )
+
+    specification = {
+        "entities": [
+            {
+                "name": "ORGANIZATION",
+                "population": {"count": 1},
+                "fields": [
+                    {"name": "TENANT_ID", "type": "STRING"},
+                    {"name": "ORGANIZATION_ID", "type": "STRING"},
+                ],
+                "identity": {
+                    "fields": ["TENANT_ID", "ORGANIZATION_ID"],
+                },
+            },
+        ],
+    }
+
+    _commit_chunks(
+        root=tmp_path,
+        job_id=job_id,
+        specification=specification,
+    )
+
+    result = _validator(tmp_path).validate(
+        specification=specification,
+        data_model_id="TEST-MODEL",
+        job_id=job_id,
+    )
+
+    assert not result.valid
+
+    identity_metric = (
+        result.evidence.primary_keys["entities"]["ORGANIZATION"]
+    )
+    assert identity_metric["null_component_count"] == 1
+
+    identity_rule = next(
+        rule
+        for rule in result.evidence.rule_results
+        if rule["rule_id"] == "identity:ORGANIZATION"
+    )
+    assert identity_rule["status"] == "FAILED"
+    assert identity_rule["details"]["null_component_count"] == 1
+
+
 @pytest.mark.parametrize(
     ("score", "expected_status", "expected_valid"),
     [
@@ -2199,6 +2337,71 @@ def test_validation_rejects_dangling_child_reference(
         "child references do not match a parent endpoint" in reason
         for reason in rule["details"]["reasons"]
     )
+
+
+def test_validation_marks_zero_row_rules_not_evaluated(
+    tmp_path: Path,
+) -> None:
+    job_id = "ZERO-ROW-NOT-EVALUATED"
+
+    specification = {
+        "entities": [
+            {
+                "name": "PRODUCT",
+                "population": {"count": 0},
+                "fields": [
+                    {"name": "ID", "type": "INTEGER"},
+                    {
+                        "name": "SCORE",
+                        "type": "INTEGER",
+                        "min": 0,
+                        "max": 100,
+                    },
+                ],
+                "identity": {"fields": ["ID"]},
+            },
+        ],
+    }
+
+    # No chunk files are created. The committed manifest therefore
+    # represents a valid zero-row generation artifact.
+    _commit_chunks(
+        root=tmp_path,
+        job_id=job_id,
+        specification=specification,
+    )
+
+    result = _validator(tmp_path).validate(
+        specification=specification,
+        data_model_id="TEST-MODEL",
+        job_id=job_id,
+    )
+
+    assert result.expected_rows == 0
+    assert result.generated_rows == 0
+
+    rules = {
+        rule["rule_id"]: rule
+        for rule in result.evidence.rule_results
+    }
+
+    for rule_id in (
+        "schema:PRODUCT",
+        "identity:PRODUCT",
+        "domain:PRODUCT.SCORE",
+    ):
+        assert rules[rule_id]["status"] == "NOT_EVALUATED"
+        assert rules[rule_id]["evaluated"] is False
+
+    population_rule = rules["population:PRODUCT"]
+    assert population_rule["status"] == "PASSED"
+    assert population_rule["details"]["complete"] is True
+    assert population_rule["details"]["generated_rows"] == 0
+
+    coverage = result.evidence.coverage
+    assert coverage["conformance_status"] == "INCOMPLETE"
+    assert coverage["conformance_rules_failed"] == 0
+    assert coverage["conformance_rules_not_evaluated"] == 3
 
 
 def test_validation_reports_all_stages_and_ignores_callback_errors():
