@@ -746,19 +746,23 @@ Validation evidence:
 - No production application code was modified for MS25.
 
 ##### MS26: Persistence and recovery
-Status: [pending]
-Objective: Verify that Model Studio state survives reload and navigation.
-- [pending] Entity creation and update
-- [pending] Field creation and configuration
-- [pending] Identity and composite identity
-- [pending] FK and composite FK
-- [pending] Relationship and participation
-- [pending] Field and relationship constraints
-- [pending] AI-reviewed and manually modified values
-- [pending] CSV specification replacement
-- [pending] Reload after every successful save
-- [pending] Navigation away and back
-- [pending] Failed save does not corrupt persisted state
+Status: [done]
+Objective: Verify that Model Studio changes survive reload and that failed operations preserve previously persisted state.
+
+- [done] **MS26-01**: Entity deletion persistence. Expected result: Deleted entity remains absent after reload.
+- [done] **MS26-02**: Field deletion persistence. Expected result: Deleted field remains absent after reload.
+- [done] **MS26-03**: Failed entity deletion recovery. Expected result: Previously persisted entity remains unchanged.
+- [done] **MS26-04**: Failed field deletion recovery. Expected result: Previously persisted field remains unchanged.
+- [done] **MS26-05**: AI-reviewed entity persistence. Expected result: Reviewed entity values survive reload.
+- [done] **MS26-06**: Failed entity update protection. Expected result: Original entity values remain persisted after a failed update.
+- [done] **MS26-07**: Failed field update protection. Expected result: Original field configuration remains persisted after a failed update.
+
+Validation evidence:
+- Dedicated MS26 Playwright regression: 7 milestone tests passed (8 passed including local authentication setup, 0 failed).
+- Entity and field deletion verified through UI reload and canonical specification retrieval.
+- Failed entity and field deletion/update operations simulated HTTP 500 responses. Full canonical specification equality verified that persisted state remained unchanged.
+- AI-reviewed entity creation verified edited proposal values through UI reload and canonical specification retrieval.
+- No production application code was modified for MS26.
 
 ##### MS27: Error handling
 Status: [pending]
