@@ -765,20 +765,10 @@ Validation evidence:
 - No production application code was modified for MS26.
 
 ##### MS27: Error handling
-Status: [pending]
-Objective: Verify errors are visible, actionable, and recoverable.
-- [pending] API request failures
-- [pending] Validation failures
-- [pending] Duplicate creation attempts
-- [pending] Dependency-blocked deletion
-- [pending] AI capability unavailable
-- [pending] AI request failure and retry
-- [pending] Proposal acceptance tracking failure
-- [pending] CSV parsing and validation errors
-- [pending] Generation errors
-- [pending] Recovery after transient errors
-- [pending] Correct loading and busy states
-- [pending] No duplicate submission while an operation is in progress
+Status: [done]
+Objective: Verify uncovered error paths not already exercised by earlier milestones.
+- [done] **MS27-01**: Proposal acceptance survives activity tracking failure. Expected result: Proposal values are applied even when acceptance activity recording returns an API error.
+- [done] **MS27-02**: API-reported generation failure details are visible. Expected result: The generation page displays the failed job status and the error message returned by the API.
 
 ##### MS28: Integrated Model Studio journeys
 Status: [pending]
