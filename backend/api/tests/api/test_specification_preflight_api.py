@@ -253,6 +253,71 @@ def test_start_generation_job_records_start_and_resume_activity(
     }
 
 
+def test_retry_start_failure_records_generation_failed_activity(monkeypatch):
+    failed_job = SimpleNamespace(
+        status=GenerationJobStatus.FAILED,
+        job_id="test-job",
+        error="Checkpoint initialization failed.",
+        total_target_rows=100,
+        total_generated_rows=0,
+    )
+    activities = []
+    background_tasks = BackgroundTasks()
+
+    monkeypatch.setattr(
+        generation_dependencies,
+        "data_model_access_service",
+        SimpleNamespace(can_generate=lambda **kwargs: True),
+    )
+    monkeypatch.setattr(
+        generation_dependencies,
+        "generation_service",
+        SimpleNamespace(
+            get_job=lambda **kwargs: failed_job,
+            start_job=lambda **kwargs: failed_job,
+        ),
+    )
+    monkeypatch.setattr(
+        generation_dependencies,
+        "data_model_repository",
+        SimpleNamespace(
+            get_by_id_any=lambda data_model_id: SimpleNamespace(
+                owner_user_id="owner-user",
+                name="Test Model",
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        generation_dependencies,
+        "activity_service",
+        SimpleNamespace(
+            record=lambda **kwargs: activities.append(kwargs)
+        ),
+    )
+
+    result = asyncio.run(
+        generation_api.start_generation_job(
+            data_model_id=DATA_MODEL_ID,
+            job_id="test-job",
+            background_tasks=background_tasks,
+            current_user=USER,
+        )
+    )
+
+    assert result is failed_job
+    assert result.status == GenerationJobStatus.FAILED
+    assert result.error == "Checkpoint initialization failed."
+    assert background_tasks.tasks == []
+
+    assert len(activities) == 1
+    activity = activities[0]
+    assert activity["activity_type"] == ActivityType.GENERATION_FAILED
+    assert activity["metadata"]["status"] == GenerationJobStatus.FAILED.value
+    assert activity["metadata"]["error"] == (
+        "Checkpoint initialization failed."
+    )
+
+
 def _hold_generation_execution_lease_in_process(
     job_directory,
     release_event,
