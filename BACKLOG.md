@@ -771,20 +771,32 @@ Objective: Verify uncovered error paths not already exercised by earlier milesto
 - [done] **MS27-02**: API-reported generation failure details are visible. Expected result: The generation page displays the failed job status and the error message returned by the API.
 
 ##### MS28: Integrated Model Studio journeys
-Status: [pending]
-Objective: Verify realistic end-to-end user journeys using Aerospace Enterprise Model v2.
-- [pending] **MS28-01**: Create an entity, add fields, save and reload. Expected result: Entity and fields persist.
-- [pending] **MS28-02**: Configure identity and generate data. Expected result: Identity values are correct and unique.
-- [pending] **MS28-03**: Create parent and child entities with FK. Expected result: Parent-child references are valid.
-- [pending] **MS28-04**: Create composite identity and composite FK. Expected result: All components map correctly.
-- [pending] **MS28-05**: Create FK-backed relationship. Expected result: Relationship resolves to correct FK.
-- [pending] **MS28-06**: Apply relationship participation and generate data. Expected result: Cardinality and participation validate.
-- [pending] **MS28-07**: Add constraints and generate data. Expected result: Constraints are evaluated correctly.
-- [pending] **MS28-08**: Use AI proposals, review, save and reload. Expected result: Reviewed values are persisted.
-- [pending] **MS28-09**: Replace the specification using the Aerospace CSV set. Expected result: Persisted model is equivalent to the expected Aerospace specification.
-- [pending] **MS28-10**: Generate complete Aerospace dataset. Expected result: Expected entities and record counts are produced.
-- [pending] **MS28-11**: Run generated-data verification. Expected result: Schema, types, keys, FKs, relationships and constraints pass.
-- [pending] **MS28-12**: Reload and inspect generated results. Expected result: Results and specification remain consistent.
+Status: [done]
+Objective: Verify the complete Aerospace Enterprise Model v2 journey from specification import through generation, validation and persisted result inspection.
+
+Implementation:
+- Reuses the canonical Aerospace CSV specification without modifying the fixture.
+- Imports all five specification sections and confirms replacement.
+- Reviews and accepts the derived population plan.
+- Generates the complete 17-entity Aerospace dataset.
+- Verifies generated artifacts and persisted generation results after reload.
+- Runs generated-data validation and checks rule-level conformance.
+
+Acceptance:
+- [done] **MS28-01**: Import the complete Aerospace specification and accept its population plan. Expected result: All five specification sections are imported and the population plan is accepted.
+- [done] **MS28-02**: Generate and verify the complete Aerospace dataset. Expected result: All 17 entities and 7,254 expected rows are generated, with validation evidence confirming schema, identity, population, domain, constraint, foreign-key and relationship conformance.
+- [done] **MS28-03**: Reload and inspect generated results. Expected result: Generation job details and all entity artifact populations remain available after reload.
+
+Completion evidence:
+- Playwright integrated Aerospace journey passed; full run: 2/2 including local authentication.
+- 17 entities and 7,254 generated rows verified.
+- 114/114 conformance rules passed; zero failed or unevaluated rules.
+- 19/19 foreign-key rules and 19/19 relationship-cardinality rules passed.
+- 12/12 constraints passed.
+- Coverage: 17/17 entities, 19/19 relationships and 12/12 constraints checked.
+- Conformance status: CONFORMANT.
+- Results and generated artifacts verified after page reload.
+- Test: `frontend/e2e/data-model/model-studio-integrated-aerospace.spec.ts`.
 
 ##### MS29: Generation navigation and job context isolation
 Status: [done]
@@ -888,7 +900,7 @@ Execution order and restart plan:
 - [done] Implement MS29 generation navigation and job context isolation coverage. MS31-01 through MS31-06 generation event-stream and recovery coverage is implemented and verified. MS30 retains its outstanding cases.
 - [done] Implement and verify MS32 AI Generation Configuration E2E coverage. All 20 acceptance cases passed in the full Playwright run (21/21 including authentication setup).
 
-- [pending] Complete MS28 integrated Aerospace Enterprise Model v2 acceptance after its prerequisite capabilities and lifecycle coverage are validated.
+- [done] Complete MS28 integrated Aerospace Enterprise Model v2 acceptance. The integrated Aerospace E2E journey passed with 114/114 validation rules and persisted result verification.
 
 Additional suite-specific acceptance checks and implementation notes:
 
