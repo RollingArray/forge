@@ -20,10 +20,10 @@ from __future__ import annotations
 from app.constants import specification_vocabulary as specification_codes
 import logging
 from collections import Counter
-from decimal import Decimal, InvalidOperation
 from typing import Any, Callable
 from app.services.generation.artifacts.reader import GenerationArtifactReader
 from app.services.generation.planning.planner import GenerationPlan
+from app.services.generation.analysis.categorical_distribution_metrics import categorical_expected_probabilities
 
 
 class QualityDistributionMixin:
@@ -78,65 +78,36 @@ class QualityDistributionMixin:
                     }
                     continue
 
-                # Missing weights retain the legacy equal distribution.
-                # Explicitly supplied null or invalid weights are rejected.
-                if "weights" not in parameters:
-                    configured_weights = [Decimal("1")] * len(values)
-                else:
-                    raw_weights = parameters["weights"]
+                expected_probabilities = categorical_expected_probabilities(
+                    parameters,
+                    values,
+                )
 
-                    if (
-                        not isinstance(raw_weights, list)
-                        or len(raw_weights) != len(values)
-                    ):
-                        raw_weights = None
-
-                    configured_weights = []
-                    if raw_weights is not None:
-                        try:
-                            configured_weights = [
-                                Decimal(str(weight))
-                                if not isinstance(weight, bool)
-                                else Decimal("-1")
-                                for weight in raw_weights
-                            ]
-                        except (InvalidOperation, TypeError, ValueError):
-                            configured_weights = []
-
-                    if (
-                        len(configured_weights) != len(values)
-                        or any(
-                            not weight.is_finite() or weight < 0
-                            for weight in configured_weights
-                        )
-                        or not any(
-                            weight > 0 for weight in configured_weights
-                        )
-                    ):
-                        fields[field_key] = {
-                            "entity": entity_name,
-                            "field": field_name,
-                            "distribution": distribution,
-                            "measurement_status": "INVALID_CONFIGURATION",
-                            "invalid_reason": (
-                                "Categorical weights must match the configured "
-                                "values and contain finite non-negative numbers "
-                                "with a positive total."
-                            ),
-                            "rows_observed": None,
-                            "rows_total": None,
-                            "missing_count": None,
-                            "missing_rate": None,
-                            "declared_category_count": 0,
-                            "observed_category_count": 0,
-                            "category_coverage": None,
-                            "maximum_absolute_probability_difference": None,
-                            "declared_values": [str(value) for value in values],
-                            "values": {},
-                            "unexpected_category_count": 0,
-                            "unexpected_categories": {},
-                        }
-                        continue
+                if expected_probabilities is None:
+                    fields[field_key] = {
+                        "entity": entity_name,
+                        "field": field_name,
+                        "distribution": distribution,
+                        "measurement_status": "INVALID_CONFIGURATION",
+                        "invalid_reason": (
+                            "Categorical weights must match the configured "
+                            "values and contain finite non-negative numbers "
+                            "with a positive total."
+                        ),
+                        "rows_observed": None,
+                        "rows_total": None,
+                        "missing_count": None,
+                        "missing_rate": None,
+                        "declared_category_count": 0,
+                        "observed_category_count": 0,
+                        "category_coverage": None,
+                        "maximum_absolute_probability_difference": None,
+                        "declared_values": [str(value) for value in values],
+                        "values": {},
+                        "unexpected_category_count": 0,
+                        "unexpected_categories": {},
+                    }
+                    continue
 
                 observed_counts, rows_total, missing_count = (
                     self._distribution_counts(
@@ -149,25 +120,12 @@ class QualityDistributionMixin:
 
                 observed_total = sum(observed_counts.values())
 
-                # Aggregate duplicate stringified categories, preserving
-                # the probability contributed by each configured entry.
-                configured_counts: dict[str, Decimal] = {}
-                for value, weight in zip(values, configured_weights):
-                    key = str(value)
-                    configured_counts[key] = (
-                        configured_counts.get(key, Decimal("0")) + weight
-                    )
-
-                configured_total = sum(
-                    configured_counts.values(), Decimal("0")
-                )
                 value_metrics: dict[str, Any] = {}
                 probability_differences: list[float] = []
 
-                for value_string, configured_weight in configured_counts.items():
-                    expected_probability = float(
-                        configured_weight / configured_total
-                    )
+                for value_string, expected_probability in (
+                    expected_probabilities.items()
+                ):
                     observed_count = observed_counts.get(value_string, 0)
                     observed_probability = (
                         observed_count / observed_total
@@ -190,17 +148,17 @@ class QualityDistributionMixin:
                         "absolute_probability_difference": absolute_difference,
                     }
 
-                declared_categories = set(configured_counts)
+                declared_categories = set(expected_probabilities)
                 unexpected_categories = {
                     value: count
                     for value, count in observed_counts.items()
                     if value not in declared_categories
                 }
 
-                declared_category_count = len(configured_counts)
+                declared_category_count = len(expected_probabilities)
                 observed_category_count = sum(
                     1
-                    for value_string in configured_counts
+                    for value_string in expected_probabilities
                     if observed_counts.get(value_string, 0) > 0
                 )
 
