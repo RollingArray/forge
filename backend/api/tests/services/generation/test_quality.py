@@ -88,12 +88,20 @@ def test_population_fidelity_uses_row_count_agreement(
     assert entity_fidelity == result["fidelity_rate"]
 
 
+_WEIGHTS_NOT_SUPPLIED = object()
+
+
 def _analyze_distribution(
     rows: list[dict[str, str | None]],
     configured_values: object,
+    configured_weights: object = _WEIGHTS_NOT_SUPPLIED,
 ) -> dict:
     reader = FakeArtifactReader({"ITEM": rows})
     service = GenerationQualityService(artifact_reader=reader)
+
+    parameters = {"values": configured_values}
+    if configured_weights is not _WEIGHTS_NOT_SUPPLIED:
+        parameters["weights"] = configured_weights
 
     return service.analyze_distribution_fidelity(
         specification={
@@ -105,9 +113,7 @@ def _analyze_distribution(
                             "name": "CATEGORY",
                             "generation": {
                                 "distribution": "CATEGORICAL",
-                                "parameters": {
-                                    "values": configured_values,
-                                },
+                                "parameters": parameters,
                             },
                         }
                     ],
@@ -170,6 +176,91 @@ def test_distribution_reports_invalid_configuration(
     assert result["fields_analyzed"] == 1
     field = result["fields"]["ITEM.CATEGORY"]
     assert field["measurement_status"] == "INVALID_CONFIGURATION"
+
+def test_distribution_uses_equal_probabilities_when_weights_are_omitted() -> None:
+    rows = (
+        [{"CATEGORY": "A"}] * 2
+        + [{"CATEGORY": "B"}] * 2
+    )
+    result = _analyze_distribution(rows, ["A", "B"])
+
+    field = result["fields"]["ITEM.CATEGORY"]
+
+    assert field["values"]["A"]["expected_probability"] == pytest.approx(0.5)
+    assert field["values"]["B"]["expected_probability"] == pytest.approx(0.5)
+    assert field["maximum_absolute_probability_difference"] == pytest.approx(0.0)
+
+
+def test_distribution_reports_four_category_weighted_probabilities() -> None:
+    rows = (
+        [{"CATEGORY": "PLANNED"}] * 6
+        + [{"CATEGORY": "RELEASED"}] * 2
+        + [{"CATEGORY": "IN_PROGRESS"}]
+        + [{"CATEGORY": "COMPLETED"}]
+    )
+    result = _analyze_distribution(
+        rows,
+        ["PLANNED", "RELEASED", "IN_PROGRESS", "COMPLETED"],
+        [60, 20, 10, 10],
+    )
+
+    field = result["fields"]["ITEM.CATEGORY"]
+    values = field["values"]
+
+    assert values["PLANNED"]["expected_probability"] == pytest.approx(0.60)
+    assert values["RELEASED"]["expected_probability"] == pytest.approx(0.20)
+    assert values["IN_PROGRESS"]["expected_probability"] == pytest.approx(0.10)
+    assert values["COMPLETED"]["expected_probability"] == pytest.approx(0.10)
+    assert field["maximum_absolute_probability_difference"] == pytest.approx(0.0)
+
+
+def test_distribution_uses_configured_weights() -> None:
+    rows = (
+        [{"CATEGORY": "A"}] * 8
+        + [{"CATEGORY": "B"}] * 2
+    )
+    result = _analyze_distribution(rows, ["A", "B"], [80, 20])
+
+    field = result["fields"]["ITEM.CATEGORY"]
+
+    assert field["values"]["A"]["expected_probability"] == pytest.approx(0.8)
+    assert field["values"]["B"]["expected_probability"] == pytest.approx(0.2)
+    assert field["maximum_absolute_probability_difference"] == pytest.approx(0.0)
+
+
+def test_distribution_combines_weights_for_duplicate_categories() -> None:
+    result = _analyze_distribution(
+        [{"CATEGORY": "A"}, {"CATEGORY": "B"}],
+        ["A", "A", "B"],
+        [1, 2, 1],
+    )
+
+    values = result["fields"]["ITEM.CATEGORY"]["values"]
+
+    assert values["A"]["expected_probability"] == pytest.approx(0.75)
+    assert values["B"]["expected_probability"] == pytest.approx(0.25)
+
+
+@pytest.mark.parametrize(
+    "weights",
+    [
+        None,
+        [],
+        [1],
+        [1, -1],
+        [0, 0],
+        [1, float("inf")],
+        [1, float("nan")],
+        [True, 1],
+        ["invalid", 1],
+    ],
+)
+def test_distribution_rejects_invalid_weights(weights: object) -> None:
+    result = _analyze_distribution([], ["A", "B"], weights)
+
+    field = result["fields"]["ITEM.CATEGORY"]
+    assert field["measurement_status"] == "INVALID_CONFIGURATION"
+
 
 @pytest.mark.parametrize(
     ("dimension", "method_name"),
