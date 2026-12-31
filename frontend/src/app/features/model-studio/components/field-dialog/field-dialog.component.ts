@@ -23,6 +23,10 @@ import { FieldParameterHeaderComponent } from '../../../../shared/components/fie
 import { PatternGeneratorComponent } from '../../../../shared/components/pattern-generator/pattern-generator.component';
 import { SemanticGeneratorComponent } from '../../../../shared/components/semantic-generator/semantic-generator.component';
 import { ChoiceDividerComponent } from '../../../../shared/components/choice-divider/choice-divider.component';
+import {
+  CategoricalDistributionChange,
+  CategoricalDistributionEditorComponent,
+} from '../../../../shared/components/categorical-distribution-editor/categorical-distribution-editor.component';
 
 
 export type FieldType =
@@ -62,6 +66,7 @@ export type FieldDraft = {
     ChoiceCardComponent,
     DistributionPreviewComponent,
     ChoiceDividerComponent,
+    CategoricalDistributionEditorComponent,
   ],
   templateUrl: './field-dialog.component.html',
   styleUrl: './field-dialog.component.css',
@@ -107,6 +112,8 @@ export class FieldDialogComponent {
   readonly maximumLength = signal('');
 
   readonly categoricalValues = signal('');
+  readonly categoricalCustomDistribution = signal(false);
+  readonly categoricalWeights = signal<number[]>([]);
 
   readonly showValidation = signal(false);
 
@@ -221,6 +228,11 @@ export class FieldDialogComponent {
         Array.isArray(values)
           ? values.map((value) => String(value)).join(', ')
           : '',
+      );
+
+      this.loadCategoricalWeights(
+        parameters['weights'],
+        Array.isArray(values) ? values.length : 0,
       );
     });
 
@@ -446,16 +458,111 @@ export class FieldDialogComponent {
   }
 
   private isCategoricalConfigurationValid(): boolean {
-    const values = this.categoricalValues()
-      .split(',')
-      .map((value) => value.trim())
-      .filter((value) => value.length > 0);
+    const values = this.parseValues();
 
-    if (values.length === 0) {
+    if (values.length === 0 || new Set(values).size !== values.length) {
       return false;
     }
 
-    return new Set(values).size === values.length;
+    return (
+      !this.categoricalCustomDistribution() ||
+      this.isCategoricalDistributionValid()
+    );
+  }
+
+  onCategoricalValuesChanged(value: string): void {
+    const previousValues = this.parseValues();
+    const nextValues = value
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+
+    this.categoricalValues.set(value);
+
+    if (JSON.stringify(previousValues) !== JSON.stringify(nextValues)) {
+      this.resetCategoricalDistribution();
+    }
+  }
+
+  onCategoricalDistributionChange(
+    change: CategoricalDistributionChange,
+  ): void {
+    this.categoricalCustomDistribution.set(change.mode === 'CUSTOM');
+    this.categoricalWeights.set([...change.weights]);
+  }
+
+  resetCategoricalDistribution(): void {
+    this.categoricalCustomDistribution.set(false);
+    this.categoricalWeights.set([]);
+  }
+
+  get categoricalDistributionTotal(): number {
+    return this.categoricalWeights().reduce(
+      (total, weight) => total + weight,
+      0,
+    );
+  }
+
+  private isCategoricalDistributionValid(): boolean {
+    const values = this.parseValues();
+    const weights = this.categoricalWeights();
+
+    return (
+      weights.length === values.length &&
+      weights.every(
+        (weight) =>
+          Number.isInteger(weight) && weight >= 0 && weight <= 100,
+      ) &&
+      weights.reduce((total, weight) => total + weight, 0) === 100
+    );
+  }
+
+  private loadCategoricalWeights(
+    rawWeights: unknown,
+    valueCount: number,
+  ): void {
+    this.resetCategoricalDistribution();
+
+    if (!Array.isArray(rawWeights) || rawWeights.length !== valueCount) {
+      return;
+    }
+
+    const weights = rawWeights.map((weight) => Number(weight));
+
+    if (
+      weights.some(
+        (weight) => !Number.isFinite(weight) || weight < 0,
+      )
+    ) {
+      return;
+    }
+
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+
+    if (total <= 0) {
+      return;
+    }
+
+    const exactPercentages = weights.map(
+      (weight) => (weight / total) * 100,
+    );
+
+    const normalized = exactPercentages.map(Math.floor);
+    let remainder = 100 - normalized.reduce((sum, weight) => sum + weight, 0);
+
+    const order = exactPercentages
+      .map((value, index) => ({
+        index,
+        fraction: value - Math.floor(value),
+      }))
+      .sort((a, b) => b.fraction - a.fraction);
+
+    for (let index = 0; index < remainder; index += 1) {
+      normalized[order[index % order.length].index] += 1;
+    }
+
+    this.categoricalWeights.set(normalized);
+    this.categoricalCustomDistribution.set(true);
   }
 
   get nameValidationMessage(): string {
@@ -569,6 +676,13 @@ export class FieldDialogComponent {
 
       if (new Set(values).size !== values.length) {
         return 'Category values must be unique.';
+      }
+
+      if (
+        this.categoricalCustomDistribution() &&
+        !this.isCategoricalDistributionValid()
+      ) {
+        return `Category percentages must total 100%. Current total: ${this.categoricalDistributionTotal}%.`;
       }
     }
 
@@ -810,11 +924,10 @@ export class FieldDialogComponent {
     }
 
     if (Array.isArray(parameters['values'])) {
-      this.categoricalValues.set(
-        parameters['values']
-          .map((value) => String(value))
-          .join(', '),
-      );
+      const values = parameters['values'].map((value) => String(value));
+
+      this.onCategoricalValuesChanged(values.join(', '));
+      this.loadCategoricalWeights(parameters['weights'], values.length);
     }
   }
 
@@ -888,6 +1001,10 @@ export class FieldDialogComponent {
 
     if (this.type() === 'CATEGORICAL') {
       parameters['values'] = this.parseValues();
+
+      if (this.categoricalCustomDistribution()) {
+        parameters['weights'] = [...this.categoricalWeights()];
+      }
     }
 
     if (Object.keys(parameters).length > 0) {
@@ -997,6 +1114,7 @@ export class FieldDialogComponent {
     this.minimumLength.set('');
     this.maximumLength.set('');
     this.categoricalValues.set('');
+    this.resetCategoricalDistribution();
   }
 
   private loadAiCapabilities(): void {

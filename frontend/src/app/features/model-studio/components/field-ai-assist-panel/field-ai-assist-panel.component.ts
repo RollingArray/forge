@@ -64,6 +64,10 @@ export class FieldAiAssistPanelComponent {
       prompt: 'Assign lifecycle status from Active, Retired and Obsolete.',
     },
     {
+      label: 'Weighted categorical choices',
+      prompt: 'Assign lifecycle status with Active at 70%, Retired at 20% and Obsolete at 10%.',
+    },
+    {
       label: 'Unique meaningful text',
       prompt: 'Generate distinct, realistic descriptions for aerospace components.',
     },

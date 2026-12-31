@@ -619,16 +619,24 @@
               id="categorical-values"
               type="text"
               [ngModel]="categoricalValues()"
-              (ngModelChange)="categoricalValues.set($event)"
+              (ngModelChange)="onCategoricalValuesChanged($event)"
               placeholder="e.g. Bronze, Silver, Gold"
             />
+
+          </label>
+
+          <app-categorical-distribution-editor
+            [categories]="parseValues()"
+            [mode]="categoricalCustomDistribution() ? 'CUSTOM' : 'EQUAL'"
+            [weights]="categoricalWeights()"
+            (distributionChange)="onCategoricalDistributionChange($event)"
+          />
 
             @if (showValidation() && configurationValidationMessage) {
               <small class="validation-message">
                 {{ configurationValidationMessage }}
               </small>
             }
-          </label>
         </section>
       }
     </div>

@@ -1,0 +1,90 @@
+<section class="distribution-editor" aria-label="Categorical distribution">
+  <div class="distribution-editor__heading">
+    <span class="distribution-editor__title">Distribution</span>
+    <small class="distribution-editor__description">
+      Choose how frequently each category should appear in generated data.
+    </small>
+  </div>
+
+  @if (mode() === 'EQUAL') {
+    <div class="distribution-editor__equal">
+      <div class="distribution-editor__equal-copy">
+        <strong>Equal distribution</strong>
+        <small>
+          Each category has an equal chance of being selected.
+        </small>
+      </div>
+
+      <app-forge-button
+        label="Customize distribution"
+        variant="secondary"
+        [disabled]="categories().length === 0"
+        (clicked)="enableCustomDistribution()"
+      />
+    </div>
+  } @else {
+    <div class="distribution-editor__rows">
+      @for (category of categories(); track $index; let i = $index) {
+        <div class="distribution-editor__row">
+          <label
+            class="distribution-editor__category"
+            [for]="'categorical-weight-' + i"
+          >
+            {{ category }}
+          </label>
+
+          <input
+            class="distribution-editor__slider"
+            [id]="'categorical-weight-' + i"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            [attr.aria-label]="'Percentage for ' + category"
+            [ngModel]="getWeight(i)"
+            (ngModelChange)="setWeight(i, $event)"
+          />
+
+          <div class="distribution-editor__number">
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              [attr.aria-label]="'Percentage value for ' + category"
+              [ngModel]="getWeight(i)"
+              (ngModelChange)="setWeight(i, $event)"
+            />
+            <span>%</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div
+      class="distribution-editor__summary"
+      [class.distribution-editor__summary--invalid]="!isValid"
+      [class.distribution-editor__summary--valid]="isValid"
+      aria-live="polite"
+    >
+      <div class="distribution-editor__summary-copy">
+        <strong>Total allocation: {{ total }}%</strong>
+        <small>
+          @if (remaining > 0) {
+            {{ remaining }}% remaining
+          } @else if (remaining < 0) {
+            {{ -remaining }}% over the limit
+          } @else {
+            Distribution is complete
+          }
+        </small>
+      </div>
+
+      <app-forge-button
+        label="Reset to equal"
+        variant="secondary"
+        (clicked)="resetToEqual()"
+      />
+    </div>
+  }
+</section>
