@@ -81,6 +81,16 @@ FIELD GENERATION CONFIGURATIONS
   list is needed to complete the draft, use clearly identified synthetic
   candidate values supported by the generator and record this assumption.
   Do not present candidate values as confirmed business vocabulary.
+- When the input explicitly specifies category probabilities or percentages,
+  include generation.parameters.weights as numeric percentages aligned with
+  generation.parameters.values. Weights must be non-negative and sum to 100.
+- Convert explicitly specified relative likelihoods or ratios into equivalent
+  percentages summing to 100.
+- If no probabilities, percentages, or relative likelihoods are specified,
+  omit generation.parameters.weights. The generation engine will use equal
+  distribution across the categorical values.
+- Never invent unequal weights or infer them from category order or names.
+  The number of weights must exactly match the number of categorical values.
 - For numeric fields whose bounds are missing, infer a conservative finite
   synthetic range when possible. Record the range and rationale in assumptions
   as proposed generation settings, not business requirements. Where the

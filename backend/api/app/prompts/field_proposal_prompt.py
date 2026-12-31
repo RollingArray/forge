@@ -90,6 +90,18 @@ CATEGORICAL:
 - Use generation.strategy = RANDOM.
 - distribution must be CATEGORICAL.
 - parameters.values must contain the proposed allowed values.
+- When the user explicitly specifies a probability or percentage for
+  each category, include parameters.weights as numeric percentages in
+  the same order as parameters.values.
+- The weights must be non-negative and sum to 100.
+- When the user specifies relative likelihoods or ratios, convert them
+  to equivalent percentages that sum to 100.
+- When the user does not specify probabilities, percentages, or relative
+  likelihoods, omit parameters.weights entirely. FORGE will use equal
+  distribution across the categorical values.
+- Never invent weights or infer unequal probabilities from the order
+  or wording of the category names.
+- The number of weights must exactly match the number of values.
 
 Rules:
 - Propose a concise, meaningful field name.
