@@ -152,7 +152,10 @@ PY_CANDIDATE_VALIDATION
   export FORGE_E2E_CANDIDATE_ID="$candidate_id"
   export FORGE_E2E_DATA_MODEL_ROOT="$runtime/backend/api/data/data_model"
   export FORGE_E2E_GENERATION_GATE_DIR="$run_dir/e2e-generation-gates"
-  mkdir -p "$FORGE_E2E_GENERATION_GATE_DIR"
+  export FORGE_E2E_BACKEND_RESTART_DIR="$run_dir/e2e-backend-restart"
+  mkdir -p "$FORGE_E2E_GENERATION_GATE_DIR" "$FORGE_E2E_BACKEND_RESTART_DIR"
+  rm -f "$FORGE_E2E_BACKEND_RESTART_DIR/restart.request" \
+    "$FORGE_E2E_BACKEND_RESTART_DIR/restart.ack"
 
   printf '\nCandidate: %s\n' "$candidate_id"
   printf 'SHA-256: %s\n' "$candidate_sha"

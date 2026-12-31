@@ -149,17 +149,29 @@ PY_BUILD_INFO
   trap cleanup_candidate_services EXIT
   trap 'exit 130' INT TERM
 
+  local restart_dir="$run_dir/e2e-backend-restart"
+  local restart_request="$restart_dir/restart.request"
+  local restart_ack="$restart_dir/restart.ack"
+
+  mkdir -p "$restart_dir"
+  rm -f "$restart_request" "$restart_ack"
+
+  start_candidate_api() {
+    (
+      cd "$runtime/backend/api"
+      export FORGE_JWT_SECRET
+      export FORGE_FRONTEND_BASE_URL="http://127.0.0.1:18876"
+      export FORGE_E2E_GENERATION_GATE_DIR="$run_dir/e2e-generation-gates"
+      export FORGE_E2E_BACKEND_RESTART_DIR="$restart_dir"
+      mkdir -p "$FORGE_E2E_GENERATION_GATE_DIR"
+      exec "$runtime/.venv/bin/python" -m uvicorn app.main:app \
+        --host 127.0.0.1 --port 18875
+    ) >> "$run_dir/logs/api.log" 2>&1 &
+    api_pid=$!
+  }
+
   printf '\nStarting candidate API on port 18875...\n'
-  (
-    cd "$runtime/backend/api"
-    export FORGE_JWT_SECRET
-    export FORGE_FRONTEND_BASE_URL="http://127.0.0.1:18876"
-    export FORGE_E2E_GENERATION_GATE_DIR="$run_dir/e2e-generation-gates"
-    mkdir -p "$FORGE_E2E_GENERATION_GATE_DIR"
-    exec "$runtime/.venv/bin/python" -m uvicorn app.main:app \
-      --host 127.0.0.1 --port 18875
-  ) > "$run_dir/logs/api.log" 2>&1 &
-  api_pid=$!
+  start_candidate_api
 
   local nginx_prefix="$run_dir/nginx"
   mkdir -p "$nginx_prefix/logs"
@@ -332,6 +344,111 @@ APPLESCRIPT
       fi
 
       fail "E2E finished with failure. Review $run_dir/logs and release-gate.json."
+    fi
+
+    if [[ -f "$restart_request" ]]; then
+      printf '\nMS30-05: controlled backend restart requested.\n'
+
+      request_values="$("$PYTHON" - "$restart_request" <<'PY_RESTART_REQUEST'
+import json
+import sys
+from pathlib import Path
+
+request = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+model_id = request.get("model_id")
+job_id = request.get("job_id")
+
+if request.get("expected_status") != "RUNNING":
+    raise SystemExit("Restart request expected_status must be RUNNING.")
+
+for name, value in (("model_id", model_id), ("job_id", job_id)):
+    if not isinstance(value, str) or not value or "\t" in value or "\n" in value:
+        raise SystemExit(f"Invalid restart request {name}.")
+
+print(f"{model_id}\t{job_id}")
+PY_RESTART_REQUEST
+)" || fail "Invalid backend restart request."
+
+      IFS=$'\t' read -r restart_model_id restart_job_id <<< "$request_values"
+      [[ -n "$restart_model_id" && -n "$restart_job_id" ]] \
+        || fail "MS30-05 restart request is missing its model or job ID."
+
+      rm -f "$restart_request" "$restart_ack"
+
+      old_api_pid="$api_pid"
+      printf 'Stopping candidate API PID %s with SIGKILL...\n' "$old_api_pid"
+      kill -KILL "$old_api_pid" 2>/dev/null || true
+      wait "$old_api_pid" 2>/dev/null || true
+
+      printf 'Starting replacement candidate API...\n'
+      start_candidate_api
+      new_api_pid="$api_pid"
+
+      restart_ready=0
+      for attempt in $(seq 1 45); do
+        if curl --silent --fail http://127.0.0.1:18875/health \
+          >/dev/null 2>&1; then
+          restart_ready=1
+          break
+        fi
+
+        if ! kill -0 "$new_api_pid" 2>/dev/null; then
+          cat "$run_dir/logs/api.log" >&2 || true
+          fail "Replacement API exited during MS30-05 recovery."
+        fi
+
+        sleep 1
+      done
+
+      [[ "$restart_ready" -eq 1 ]] || {
+        cat "$run_dir/logs/api.log" >&2 || true
+        fail "Replacement API did not become healthy after MS30-05 restart."
+      }
+
+      "$PYTHON" "$ROOT/scripts/release/candidate.py" write-runtime-metadata \
+        --output "$run_dir/runtime-processes.json" \
+        --candidate-id "$candidate_id" \
+        --run-dir "$run_dir" \
+        --runtime "$runtime" \
+        --api-pid "$new_api_pid" \
+        --nginx-pid "$nginx_pid"
+
+      "$PYTHON" "$ROOT/scripts/release/candidate.py" write-active-metadata \
+        --output "$ACTIVE_RUN" \
+        --candidate-id "$candidate_id" \
+        --sha "$candidate_sha" \
+        --run-dir "$run_dir" \
+        --runtime "$runtime" \
+        --api-pid "$new_api_pid" \
+        --nginx-pid "$nginx_pid"
+
+      chmod 0600 "$ACTIVE_RUN"
+
+      "$PYTHON" - "$restart_ack" "$old_api_pid" "$new_api_pid" \
+        "$restart_model_id" "$restart_job_id" <<'PY_RESTART_ACK'
+import json
+import os
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+data = {
+    "status": "healthy",
+    "old_pid": int(sys.argv[2]),
+    "new_pid": int(sys.argv[3]),
+    "model_id": sys.argv[4],
+    "job_id": sys.argv[5],
+}
+
+tmp = path.with_suffix(".tmp")
+tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+os.chmod(tmp, 0o600)
+tmp.replace(path)
+PY_RESTART_ACK
+
+      printf 'PASS: Candidate API restarted. PID %s -> %s. Nginx remained running.\n' \
+        "$old_api_pid" "$new_api_pid"
+      continue
     fi
 
     if ! kill -0 "$api_pid" 2>/dev/null; then

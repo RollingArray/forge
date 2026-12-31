@@ -162,11 +162,26 @@ def write_active_metadata(
     api_pid,
     nginx_pid,
 ):
+    path = Path(active_path)
+    existing = {}
+
+    if path.is_file():
+        try:
+            existing = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            existing = {}
+
+    same_candidate = existing.get("candidate_id") == candidate_id
+
     data = {
         "candidate_id": candidate_id,
         "sha256": sha,
         "status": "PREPARED",
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": (
+            existing.get("created_at")
+            if same_candidate and existing.get("created_at")
+            else datetime.now(timezone.utc).isoformat()
+        ),
         "run_dir": str(run_dir),
         "runtime": str(runtime),
         "api_pid": int(api_pid),
