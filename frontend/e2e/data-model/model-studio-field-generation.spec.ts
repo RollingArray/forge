@@ -1347,6 +1347,78 @@ test.describe('MS08 - Field type and generation configuration', () => {
     ).toBe(false);
   });
 
+  test('MS08-22: weighted categorical distribution persists after reload', async ({
+    page,
+  }) => {
+    const current = await openScenarioModel(page);
+    const dialog = await openCategoricalFieldDialog(page);
+
+    await dialog.locator('#field-name').fill('WEIGHTED_ORDER_STATUS');
+    await dialog.getByText('Choice / Category', {
+      exact: true,
+    }).click();
+
+    await dialog.locator('#categorical-values').fill(
+      'PLANNED, RELEASED, IN_PROGRESS, COMPLETED',
+    );
+
+    await dialog.getByRole('button', {
+      name: 'Customize distribution',
+      exact: true,
+    }).click();
+
+    const expectedWeights: Record<string, number> = {
+      PLANNED: 60,
+      RELEASED: 20,
+      IN_PROGRESS: 10,
+      COMPLETED: 10,
+    };
+
+    for (const [category, weight] of Object.entries(expectedWeights)) {
+      await dialog.locator(
+        `[aria-label="Percentage value for ${category}"]`,
+      ).fill(String(weight));
+    }
+
+    const saveButton = dialog.locator('.save-button');
+    await expect(saveButton).toBeEnabled();
+    await saveButton.click();
+    await expect(dialog).not.toBeVisible();
+
+    const readWeightedField = async () => {
+      const fields = await getCanonicalFields(page, current.modelId);
+      return fields.find((field) => field.name === 'WEIGHTED_ORDER_STATUS');
+    };
+
+    expect(await readWeightedField()).toMatchObject({
+      type: 'CATEGORICAL',
+      generation: {
+        strategy: 'RANDOM',
+        distribution: 'CATEGORICAL',
+        parameters: {
+          values: ['PLANNED', 'RELEASED', 'IN_PROGRESS', 'COMPLETED'],
+          weights: [60, 20, 10, 10],
+        },
+      },
+    });
+
+    await page.reload();
+    await expect(
+      page.locator('app-model-studio-entity-node').filter({
+        hasText: ENTITY,
+      }),
+    ).toBeVisible();
+
+    expect(await readWeightedField()).toMatchObject({
+      generation: {
+        parameters: {
+          values: ['PLANNED', 'RELEASED', 'IN_PROGRESS', 'COMPLETED'],
+          weights: [60, 20, 10, 10],
+        },
+      },
+    });
+  });
+
   test('MS08-21: API rejects unsupported POISSON distributions', async ({
     page,
   }) => {
