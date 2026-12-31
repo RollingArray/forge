@@ -45,6 +45,8 @@ class SpecificationValidationService:
     def validate(
         self,
         specification: dict[str, Any],
+        *,
+        allow_unmapped_relationship_warnings: bool = False,
     ) -> dict[str, Any]:
         findings: list[dict[str, Any]] = []
         sequence = 0
@@ -107,6 +109,9 @@ class SpecificationValidationService:
             entity_names=entity_names,
             fields_by_entity=fields_by_entity,
             valid_foreign_key_names=valid_foreign_key_names,
+            allow_unmapped_relationship_warnings=(
+                allow_unmapped_relationship_warnings
+            ),
             add=add,
         )
 
@@ -234,6 +239,7 @@ class SpecificationValidationService:
         fields_by_entity: dict[str, set[str]],
         valid_foreign_key_names: set[str],
         add,
+        allow_unmapped_relationship_warnings: bool = False,
     ) -> None:
         """Validate canonical structured relationship endpoints."""
         validate_relationships(
@@ -241,6 +247,9 @@ class SpecificationValidationService:
             entity_names=entity_names,
             fields_by_entity=fields_by_entity,
             valid_foreign_key_names=valid_foreign_key_names,
+            allow_unmapped_relationship_warnings=(
+                allow_unmapped_relationship_warnings
+            ),
             add=add,
         )
 

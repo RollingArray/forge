@@ -99,7 +99,10 @@ async def specification_replacement_validate(
             candidate = converted["specification"]
 
             # Reuse the exact validation service used by Model Validation.
-            validation = specification_validation_service.validate(candidate)
+            validation = specification_validation_service.validate(
+                candidate,
+                allow_unmapped_relationship_warnings=True,
+            )
 
             return {
                 "base_revision": current_revision,

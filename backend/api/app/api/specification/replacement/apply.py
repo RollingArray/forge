@@ -105,7 +105,10 @@ async def specification_replacement_apply(
 
             # Enforce the same Model Validation rules again while holding
             # the repository transaction. Invalid candidates are never saved.
-            validation = specification_validation_service.validate(candidate)
+            validation = specification_validation_service.validate(
+                candidate,
+                allow_unmapped_relationship_warnings=True,
+            )
 
             if not validation.get("can_continue", False):
                 raise HTTPException(

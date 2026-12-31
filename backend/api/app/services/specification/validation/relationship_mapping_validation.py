@@ -77,6 +77,7 @@ def validate_relationship_mapping(
     valid_foreign_key_names: set[str],
     seen_resolution_errors: set[tuple],
     add,
+    allow_unmapped_relationship_warnings: bool = False,
 ) -> None:
     """Resolve and report relationship-to-FK mapping diagnostics."""
 
@@ -104,17 +105,31 @@ def validate_relationship_mapping(
         diagnostic_codes.DIAGNOSTIC_INVALID_RELATIONSHIP_MAPPING
     )
 
-    if (
+    # MANY_TO_MANY is classified by capability diagnostics as an
+    # unsupported relationship. Do not create a competing error.
+    if diagnostic_code == diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_MANY_TO_MANY:
+        return
+
+    is_missing_foreign_key = (
         diagnostic_code
         == diagnostic_codes.DIAGNOSTIC_RELATIONSHIP_FK_NOT_FOUND
-        and not (
-            source_participation
-            == RELATIONSHIP_PARTICIPATION_MANDATORY
-            and target_participation
-            == RELATIONSHIP_PARTICIPATION_MANDATORY
-        )
-    ):
+    )
+    is_mandatory_to_mandatory = (
+        source_participation == RELATIONSHIP_PARTICIPATION_MANDATORY
+        and target_participation == RELATIONSHIP_PARTICIPATION_MANDATORY
+    )
+
+    if is_missing_foreign_key and not is_mandatory_to_mandatory:
         return
+
+    finding_severity = (
+        "warning"
+        if (
+            is_missing_foreign_key
+            and allow_unmapped_relationship_warnings
+        )
+        else "error"
+    )
 
     error_key = (
         source_endpoint.entity,
@@ -129,7 +144,7 @@ def validate_relationship_mapping(
     seen_resolution_errors.add(error_key)
 
     add(
-        "error",
+        finding_severity,
         "Relationship",
         diagnostic_code.replace("_", " ").title(),
         resolution.reason or (

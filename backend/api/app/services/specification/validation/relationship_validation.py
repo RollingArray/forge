@@ -40,6 +40,7 @@ def validate_relationships(
     fields_by_entity: dict[str, set[str]],
     valid_foreign_key_names: set[str],
     add,
+    allow_unmapped_relationship_warnings: bool = False,
 ) -> None:
     """Validate canonical structured relationship endpoints."""
 
@@ -230,4 +231,7 @@ def validate_relationships(
                     valid_foreign_key_names,
                     seen_resolution_errors,
                     add,
+                    allow_unmapped_relationship_warnings=(
+                        allow_unmapped_relationship_warnings
+                    ),
                 )

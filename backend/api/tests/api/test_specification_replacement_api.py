@@ -124,7 +124,7 @@ def install_common_mocks(monkeypatch, repository, validation_result=None):
             specification_api,
             "specification_validation_service",
             SimpleNamespace(
-                validate=lambda specification: validation_result,
+                validate=lambda specification, **kwargs: validation_result,
             ),
         )
 
@@ -479,7 +479,7 @@ def test_apply_rejects_canonically_invalid_replacement(monkeypatch):
     original_snapshot = json.loads(json.dumps(original))
     validation_calls = []
 
-    def reject_candidate(candidate):
+    def reject_candidate(candidate, **kwargs):
         validation_calls.append(candidate)
         return {
             "can_continue": False,
