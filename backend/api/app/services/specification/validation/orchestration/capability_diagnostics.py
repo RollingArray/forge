@@ -48,6 +48,13 @@ def add_capability_diagnostics(analysis, valid_foreign_key_names, add):
                 diagnostic_codes.DIAGNOSTIC_UNSUPPORTED_RELATIONSHIP_TYPE,
                 diagnostic_codes.DIAGNOSTIC_UNKNOWN_RELATIONSHIP_ENTITY,
                 diagnostic_codes.DIAGNOSTIC_UNKNOWN_RELATIONSHIP_FIELD,
+                # Relationship-to-FK mapping is authoritatively checked by
+                # the deterministic relationship validator.
+                diagnostic_codes.DIAGNOSTIC_AMBIGUOUS_RELATIONSHIP_MAPPING,
+                diagnostic_codes.DIAGNOSTIC_PARTIAL_COMPOSITE_RELATIONSHIP_MAPPING,
+                diagnostic_codes.DIAGNOSTIC_RELATIONSHIP_DIRECTION_MISMATCH,
+                # FK_NOT_FOUND remains capability-owned so unresolved mappings
+                # retain their non-blocking warning behavior.
                 # Identity field structure is checked by _validate_entity.
                 diagnostic_codes.DIAGNOSTIC_INVALID_IDENTITY_FIELDS,
                 diagnostic_codes.DIAGNOSTIC_IDENTITY_FIELD_MISSING,

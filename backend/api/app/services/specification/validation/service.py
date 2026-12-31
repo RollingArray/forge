@@ -95,17 +95,18 @@ class SpecificationValidationService:
             validate_specification_metadata(specification, add)
         )
 
-        self._validate_relationships(
+        valid_foreign_key_names = self._validate_foreign_keys(
             specification=specification,
             entity_names=entity_names,
             fields_by_entity=fields_by_entity,
             add=add,
         )
 
-        valid_foreign_key_names = self._validate_foreign_keys(
+        self._validate_relationships(
             specification=specification,
             entity_names=entity_names,
             fields_by_entity=fields_by_entity,
+            valid_foreign_key_names=valid_foreign_key_names,
             add=add,
         )
 
@@ -231,6 +232,7 @@ class SpecificationValidationService:
         specification: dict[str, Any],
         entity_names: set[str],
         fields_by_entity: dict[str, set[str]],
+        valid_foreign_key_names: set[str],
         add,
     ) -> None:
         """Validate canonical structured relationship endpoints."""
@@ -238,6 +240,7 @@ class SpecificationValidationService:
             specification=specification,
             entity_names=entity_names,
             fields_by_entity=fields_by_entity,
+            valid_foreign_key_names=valid_foreign_key_names,
             add=add,
         )
 

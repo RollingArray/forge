@@ -192,19 +192,19 @@ def resolve_relationship_mapping(
     if len(compatible) != 1:
         if len(compatible) > 1:
             reason = "Multiple compatible foreign keys match this relationship."
-            code = "AMBIGUOUS_RELATIONSHIP_MAPPING"
+            code = diagnostic_codes.DIAGNOSTIC_AMBIGUOUS_RELATIONSHIP_MAPPING
         elif partial_composite:
             reason = (
                 "Relationship endpoints match only part of a composite "
                 "foreign key."
             )
-            code = "PARTIAL_COMPOSITE_RELATIONSHIP_MAPPING"
+            code = diagnostic_codes.DIAGNOSTIC_PARTIAL_COMPOSITE_RELATIONSHIP_MAPPING
         elif matching:
             reason = (
                 "Matching foreign keys exist, but their direction conflicts "
                 "with the declared cardinality."
             )
-            code = "RELATIONSHIP_DIRECTION_MISMATCH"
+            code = diagnostic_codes.DIAGNOSTIC_RELATIONSHIP_DIRECTION_MISMATCH
         else:
             reason = (
                 "A complete ordered foreign key mapping in the expected "

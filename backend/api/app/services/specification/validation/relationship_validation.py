@@ -19,18 +19,26 @@ Responsibilities:
 
 from typing import Any
 
+from app.constants import diagnostic_vocabulary as diagnostic_codes
 from app.constants.specification_vocabulary import (
     RELATIONSHIP_PARTICIPATION_MANDATORY,
     RELATIONSHIP_PARTICIPATION_VALUES,
     RELATIONSHIP_TYPES,
 )
-from app.services.shared.relationships.endpoint import parse_relationship_endpoint
+from app.services.shared.relationships.endpoint import (
+    parse_relationship_endpoint,
+)
+from app.services.specification.validation.relationship_mapping_validation import (
+    build_relationship_resolution_candidates,
+    validate_relationship_mapping,
+)
 
 
 def validate_relationships(
     specification: dict[str, Any],
     entity_names: set[str],
     fields_by_entity: dict[str, set[str]],
+    valid_foreign_key_names: set[str],
     add,
 ) -> None:
     """Validate canonical structured relationship endpoints."""
@@ -41,6 +49,10 @@ def validate_relationships(
     valid_participation = RELATIONSHIP_PARTICIPATION_VALUES
 
     seen_relationships: set[tuple] = set()
+
+    normalized_foreign_keys = build_relationship_resolution_candidates(specification)
+
+    seen_resolution_errors: set[tuple] = set()
 
     for index, relationship in enumerate(relationships, start=1):
                 if not isinstance(relationship, dict):
@@ -205,3 +217,17 @@ def validate_relationships(
                         source_entity,
                         source_field,
                     )
+
+                validate_relationship_mapping(
+                    relationship,
+                    source_endpoint,
+                    target_endpoint,
+                    source_entity,
+                    source_field,
+                    source_participation,
+                    target_participation,
+                    normalized_foreign_keys,
+                    valid_foreign_key_names,
+                    seen_resolution_errors,
+                    add,
+                )
