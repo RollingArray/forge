@@ -432,3 +432,58 @@ def test_decimal_bounds_preserve_trailing_zero_representation():
     assert validate_field_generation(field) == []
     assert field["generation"]["parameters"]["minimum"] == "12.3400"
     assert field["generation"]["parameters"]["maximum"] == "20.0000"
+
+
+@pytest.mark.parametrize(
+    "weights",
+    [
+        [80, 20],
+        [1, 2],
+        [0, 1],
+        [0.5, 0.5],
+    ],
+)
+def test_categorical_field_accepts_valid_weights(weights):
+    field = {
+        "type": "CATEGORICAL",
+        "generation": {
+            "strategy": "RANDOM",
+            "distribution": "CATEGORICAL",
+            "parameters": {
+                "values": ["A", "B"],
+                "weights": weights,
+            },
+        },
+    }
+
+    assert validate_field_generation(field) == []
+
+
+@pytest.mark.parametrize(
+    "weights",
+    [
+        None,
+        [],
+        [1],
+        [1, -1],
+        [0, 0],
+        [1, float("inf")],
+        [1, float("nan")],
+        [True, 1],
+        ["invalid", 1],
+    ],
+)
+def test_categorical_field_rejects_invalid_weights(weights):
+    field = {
+        "type": "CATEGORICAL",
+        "generation": {
+            "strategy": "RANDOM",
+            "distribution": "CATEGORICAL",
+            "parameters": {
+                "values": ["A", "B"],
+                "weights": weights,
+            },
+        },
+    }
+
+    assert validate_field_generation(field)

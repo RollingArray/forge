@@ -22,7 +22,7 @@ from __future__ import annotations
 from app.constants import specification_vocabulary as specification_codes
 
 import random
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from app.services.generation.engine.generation_error import GenerationError
@@ -224,7 +224,52 @@ class Generator:
                 f"{field.get('name')}"
             )
 
-        return str(self._random.choice(values))
+        if "weights" not in parameters:
+            # Preserve the legacy random sequence for existing specifications.
+            return str(self._random.choice(values))
+
+        weights = parameters["weights"]
+
+        if not isinstance(weights, list) or len(weights) != len(values):
+            raise GenerationError(
+                "Categorical weights must match the configured values list: "
+                f"{field.get('name')}"
+            )
+
+        try:
+            decimal_weights = [
+                Decimal(str(weight))
+                if not isinstance(weight, bool)
+                else Decimal("-1")
+                for weight in weights
+            ]
+        except (InvalidOperation, TypeError, ValueError):
+            raise GenerationError(
+                f"Invalid categorical weights for {field.get('name')}"
+            ) from None
+
+        if (
+            any(not weight.is_finite() or weight < 0 for weight in decimal_weights)
+            or not any(weight > 0 for weight in decimal_weights)
+        ):
+            raise GenerationError(
+                f"Categorical weights must be finite, non-negative, "
+                f"and have a positive total: {field.get('name')}"
+            )
+
+        maximum = max(decimal_weights)
+        normalized_weights = [
+            float(weight / maximum)
+            for weight in decimal_weights
+        ]
+
+        return str(
+            self._random.choices(
+                values,
+                weights=normalized_weights,
+                k=1,
+            )[0]
+        )
 
     @staticmethod
 

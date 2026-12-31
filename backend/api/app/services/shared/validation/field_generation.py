@@ -47,6 +47,37 @@ def _finite_number(value: Any) -> Decimal | None:
     return number if number.is_finite() else None
 
 
+def validate_categorical_weights(
+    values: Any,
+    weights: Any,
+) -> list[str]:
+    """Validate optional categorical weights against their configured values."""
+    if not isinstance(values, list) or not values:
+        return ["CATEGORICAL weights require a non-empty values list."]
+
+    if not isinstance(weights, list) or len(weights) != len(values):
+        return [
+            "CATEGORICAL weights must be a list matching the values list length."
+        ]
+
+    numeric_weights = [_finite_number(weight) for weight in weights]
+
+    if any(
+        weight is None or weight < 0
+        for weight in numeric_weights
+    ):
+        return [
+            "CATEGORICAL weights must contain finite non-negative numbers."
+        ]
+
+    if not any(weight > 0 for weight in numeric_weights):
+        return [
+            "CATEGORICAL weights must contain at least one positive value."
+        ]
+
+    return []
+
+
 def validate_field_generation(
     field: dict[str, Any],
     *,
@@ -221,6 +252,13 @@ def validate_field_generation(
                 "CATEGORICAL requires RANDOM, CATEGORICAL distribution, "
                 "and a non-empty values list."
             )
+            return errors
+
+        if "weights" in parameters:
+            errors.extend(
+                validate_categorical_weights(values, parameters["weights"])
+            )
+
         return errors
 
     if field_type in NUMERIC_FIELD_TYPES:
