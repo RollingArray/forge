@@ -26,7 +26,7 @@ from typing import Any
 from app.constants.specification_vocabulary import FieldType
 
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
-from app.services.shared.validation.field_generation import (
+from app.services.shared.validation.categorical_weights import (
     validate_categorical_weights,
 )
 from app.services.shared.relationships.endpoint import (

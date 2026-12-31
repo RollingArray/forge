@@ -20,7 +20,7 @@ from __future__ import annotations
 from app.constants import specification_vocabulary as specification_codes
 from typing import Any
 
-from app.services.shared.validation.field_generation import (
+from app.services.shared.validation.categorical_weights import (
     validate_categorical_weights,
 )
 

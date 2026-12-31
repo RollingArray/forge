@@ -19,8 +19,14 @@ Responsibilities:
 """
 from app.constants import specification_vocabulary as specification_codes
 
-from decimal import Decimal, InvalidOperation
 from typing import Any
+
+from app.services.shared.numeric.number_validation import (
+    finite_decimal as _finite_number,
+)
+from app.services.shared.validation.categorical_weights import (
+    validate_categorical_weights,
+)
 
 from app.constants.specification_vocabulary import (
     DECIMAL_DISTRIBUTIONS,
@@ -32,50 +38,6 @@ from app.constants.specification_vocabulary import (
 )
 from app.services.shared.numeric.decimal_precision import decimal_to_scaled_integer
 from app.services.shared.patterns.parser import validate_pattern
-
-
-def _finite_number(value: Any) -> Decimal | None:
-    """Return a finite decimal value, excluding booleans and invalid inputs."""
-    if isinstance(value, bool) or value is None:
-        return None
-
-    try:
-        number = Decimal(str(value))
-    except (InvalidOperation, TypeError, ValueError):
-        return None
-
-    return number if number.is_finite() else None
-
-
-def validate_categorical_weights(
-    values: Any,
-    weights: Any,
-) -> list[str]:
-    """Validate optional categorical weights against their configured values."""
-    if not isinstance(values, list) or not values:
-        return ["CATEGORICAL weights require a non-empty values list."]
-
-    if not isinstance(weights, list) or len(weights) != len(values):
-        return [
-            "CATEGORICAL weights must be a list matching the values list length."
-        ]
-
-    numeric_weights = [_finite_number(weight) for weight in weights]
-
-    if any(
-        weight is None or weight < 0
-        for weight in numeric_weights
-    ):
-        return [
-            "CATEGORICAL weights must contain finite non-negative numbers."
-        ]
-
-    if not any(weight > 0 for weight in numeric_weights):
-        return [
-            "CATEGORICAL weights must contain at least one positive value."
-        ]
-
-    return []
 
 
 def validate_field_generation(
