@@ -162,7 +162,7 @@ def test_rejects_non_scalar_constraint_values(
         service.export(specification)
 
 
-def test_exports_18_field_columns_including_identity_start(service):
+def test_exports_19_field_columns_including_identity_start(service):
     specification = {
         "entities": [{
             "name": "CUSTOMER",
@@ -185,13 +185,13 @@ def test_exports_18_field_columns_including_identity_start(service):
 
     exported = service.export(specification)
     reader = csv.DictReader(io.StringIO(exported["fields_and_keys"]))
-    assert len(reader.fieldnames) == 18
+    assert len(reader.fieldnames) == 19
     assert reader.fieldnames == [
         "entity", "field", "type", "identity_position",
         "identity_strategy", "identity_start", "generation_strategy",
         "distribution", "generator", "minimum", "maximum",
         "minimum_length", "maximum_length", "character_set",
-        "pattern", "semantic_description", "semantic_mode", "values",
+        "pattern", "semantic_description", "semantic_mode", "values", "weights",
     ]
 
     row = next(reader)
@@ -200,6 +200,35 @@ def test_exports_18_field_columns_including_identity_start(service):
     assert "precision" not in row
     assert "scale" not in row
     assert "generation_parameters" not in row
+
+
+def test_exports_categorical_values_and_weights_as_json(service):
+    specification = {
+        "entities": [{
+            "name": "ORDER",
+            "fields": [{
+                "name": "ORDER_STATUS",
+                "type": "CATEGORICAL",
+                "generation": {
+                    "strategy": "RANDOM",
+                    "distribution": "CATEGORICAL",
+                    "parameters": {
+                        "values": ["PLANNED", "RELEASED", "COMPLETED"],
+                        "weights": [60, 25, 15],
+                    },
+                },
+            }],
+        }],
+    }
+
+    exported = service.export(specification)
+    rows = read_rows(exported["fields_and_keys"])
+
+    assert len(rows) == 1
+    assert json.loads(rows[0]["values"]) == [
+        "PLANNED", "RELEASED", "COMPLETED"
+    ]
+    assert json.loads(rows[0]["weights"]) == [60, 25, 15]
 
 
 def test_empty_sections_still_export_headers(service):

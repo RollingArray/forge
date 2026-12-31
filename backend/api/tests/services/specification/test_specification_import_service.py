@@ -39,6 +39,51 @@ def test_optional_decimal_text_returns_none_for_blank_input():
     assert SpecificationImportService._optional_decimal_text("   ") is None
 
 
+def test_import_converts_categorical_weights():
+    service = SpecificationImportService()
+
+    generation = service._convert_generation(
+        field_type="CATEGORICAL",
+        values={
+            "generation_strategy": "RANDOM",
+            "distribution": "CATEGORICAL",
+            "values": '["PLANNED", "RELEASED", "COMPLETED"]',
+            "weights": "[60, 25, 15]",
+        },
+    )
+
+    assert generation["parameters"]["values"] == [
+        "PLANNED", "RELEASED", "COMPLETED"
+    ]
+    assert generation["parameters"]["weights"] == [60, 25, 15]
+
+
+@pytest.mark.parametrize(
+    "weights",
+    [
+        "[60, 40]",
+        "[60, -40, 80]",
+        "[0, 0, 0]",
+        "[60, NaN, 40]",
+        "[true, 40, 60]",
+        "not-json",
+    ],
+)
+def test_import_rejects_invalid_categorical_weights(weights):
+    service = SpecificationImportService()
+
+    with pytest.raises(ValueError):
+        service._convert_generation(
+            field_type="CATEGORICAL",
+            values={
+                "generation_strategy": "RANDOM",
+                "distribution": "CATEGORICAL",
+                "values": '["A", "B", "C"]',
+                "weights": weights,
+            },
+        )
+
+
 def test_import_rejects_unknown_identity_strategy():
     service = SpecificationImportService()
     issues = []

@@ -373,7 +373,7 @@ def test_unexposed_generation_parameters_survive_csv_replacement():
 
     csv_sections = SpecificationCsvExportService().export(existing)
     headers = csv_sections["fields_and_keys"].splitlines()[0].split(",")
-    assert len(headers) == 18
+    assert len(headers) == 19
     assert "precision" not in headers
     assert "scale" not in headers
     assert "generation_parameters" not in headers
@@ -391,6 +391,79 @@ def test_unexposed_generation_parameters_survive_csv_replacement():
     assert parameters["scale"] == 6
     assert parameters["custom_parameter"] == {"enabled": True}
 
+
+
+def test_categorical_weights_survive_csv_replacement_round_trip():
+    original = {
+        "entities": [{
+            "name": "ORDER",
+            "fields": [{
+                "name": "ORDER_STATUS",
+                "type": "CATEGORICAL",
+                "generation": {
+                    "strategy": "RANDOM",
+                    "distribution": "CATEGORICAL",
+                    "parameters": {
+                        "values": ["PLANNED", "RELEASED", "COMPLETED"],
+                        "weights": [60, 25, 15],
+                    },
+                },
+            }],
+        }],
+    }
+
+    csv_sections = SpecificationCsvExportService().export(original)
+    result = SpecificationCsvReplacementService().convert(
+        csv_sections, original
+    )
+
+    assert result["issues"] == []
+    field = result["specification"]["entities"][0]["fields"][0]
+    assert field["generation"]["parameters"]["values"] == [
+        "PLANNED", "RELEASED", "COMPLETED"
+    ]
+    assert field["generation"]["parameters"]["weights"] == [60, 25, 15]
+
+
+def test_blank_weights_remove_existing_custom_distribution_on_replacement():
+    original = {
+        "entities": [{
+            "name": "ORDER",
+            "fields": [{
+                "name": "ORDER_STATUS",
+                "type": "CATEGORICAL",
+                "generation": {
+                    "strategy": "RANDOM",
+                    "distribution": "CATEGORICAL",
+                    "parameters": {
+                        "values": ["PLANNED", "RELEASED"],
+                        "weights": [80, 20],
+                    },
+                },
+            }],
+        }],
+    }
+
+    csv_sections = SpecificationCsvExportService().export(original)
+    rows = list(csv.reader(io.StringIO(csv_sections["fields_and_keys"])))
+    headers = rows[0]
+    weights_column = headers.index("weights")
+    rows[1][weights_column] = ""
+
+    output = io.StringIO(newline="")
+    csv.writer(output, lineterminator="\n").writerows(rows)
+    csv_sections["fields_and_keys"] = output.getvalue()
+
+    result = SpecificationCsvReplacementService().convert(
+        csv_sections, original
+    )
+
+    assert result["issues"] == []
+    parameters = result["specification"]["entities"][0]["fields"][0][
+        "generation"
+    ]["parameters"]
+    assert parameters["values"] == ["PLANNED", "RELEASED"]
+    assert "weights" not in parameters
 
 
 def test_matching_foreign_key_relationship_and_constraint_keep_metadata():

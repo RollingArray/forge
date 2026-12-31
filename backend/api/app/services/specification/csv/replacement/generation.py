@@ -26,6 +26,9 @@ from typing import Any
 from app.constants.specification_vocabulary import FieldType
 
 from app.services.specification.csv.replacement.errors import _SpecificationCsvConversionError
+from app.services.shared.validation.field_generation import (
+    validate_categorical_weights,
+)
 from app.services.shared.relationships.endpoint import (
     normalize_foreign_key_mappings,
     resolve_relationship_mapping,
@@ -65,7 +68,7 @@ class ReplacementGenerationMixin:
                 parameters.pop(parameter, None)
                 continue
 
-            if column in {"values"}:
+            if column in {"values", "weights"}:
                 try:
                     value = json.loads(text)
                 except json.JSONDecodeError as exc:
@@ -112,6 +115,18 @@ class ReplacementGenerationMixin:
                 value = text
 
             parameters[parameter] = value
+
+            if column == "weights":
+                weight_errors = validate_categorical_weights(
+                    parameters.get("values"), value
+                )
+                if weight_errors:
+                    raise _SpecificationCsvConversionError(
+                        "fields_and_keys",
+                        row_number,
+                        "weights",
+                        weight_errors[0],
+                    )
 
         for column, key in (
             ("generation_strategy", "strategy"),

@@ -20,6 +20,10 @@ from __future__ import annotations
 from app.constants import specification_vocabulary as specification_codes
 from typing import Any
 
+from app.services.shared.validation.field_generation import (
+    validate_categorical_weights,
+)
+
 from app.constants.specification_vocabulary import (
     DECIMAL_DISTRIBUTIONS,
     FieldType,
@@ -164,6 +168,16 @@ class ImportGenerationConversionMixin:
                 if not parsed_values:
                     raise ValueError("values must not be an empty array.")
                 parameters["values"] = parsed_values
+
+            raw_weights = values.get("weights", "").strip()
+            if raw_weights:
+                parsed_weights = self._json_array(raw_weights, "weights")
+                weight_errors = validate_categorical_weights(
+                    parameters.get("values"), parsed_weights
+                )
+                if weight_errors:
+                    raise ValueError(weight_errors[0])
+                parameters["weights"] = parsed_weights
 
         has_configuration = any(
             (strategy, distribution, generator, parameters)

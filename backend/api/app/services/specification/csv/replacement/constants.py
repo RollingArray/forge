@@ -51,6 +51,7 @@ class SpecificationCsvReplacementConstants:
             "character_set": "character_set",
             "pattern": "pattern",
             "values": "values",
+            "weights": "weights",
             "semantic_description": "description",
             "semantic_mode": "mode",
         }

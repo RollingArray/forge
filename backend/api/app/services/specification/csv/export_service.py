@@ -64,6 +64,7 @@ class SpecificationCsvExportService:
             "semantic_description",
             "semantic_mode",
             "values",
+            "weights",
         ),
         "foreign_keys": (
             "source_entity",
@@ -93,6 +94,7 @@ class SpecificationCsvExportService:
         "character_set",
         "pattern",
         "values",
+        "weights",
     )
 
     def export(self, specification: Mapping[str, Any]) -> dict[str, str]:

@@ -114,7 +114,7 @@ class SpecificationCsvFieldExporter:
 
                     for column in self._generation_parameter_columns:
                         value = parameters.get(column)
-                        if column == "values" and value is not None:
+                        if column in {"values", "weights"} and value is not None:
                             row[column] = self._json(value)
                         else:
                             row[column] = self._text(value)

@@ -62,6 +62,7 @@ class SpecificationImportConstants:
             "semantic_description",
             "semantic_mode",
             "values",
+            "weights",
         ),
         "foreign_keys": (
             "source_entity",
