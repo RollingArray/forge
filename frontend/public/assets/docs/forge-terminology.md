@@ -8,7 +8,7 @@
 
 **Author:** Ranjoy Sen
 
-**Last updated:** 20 December 2026
+**Last updated:** 31 December 2026
 
 ---
 
@@ -216,6 +216,13 @@ Used when a field must take one value from a defined list.
 **Example from the sample:** CUSTOMER.CUSTOMER_TYPE allows `AIRLINE`, `AIRCRAFT_MANUFACTURER`, `DEFENCE` and `MRO`.
 
 The allowed values must be supplied as a non-empty list.
+
+Categorical fields support two distribution modes:
+
+- **Equal distribution:** Every configured value has the same probability of selection. This is the default when weights are omitted.
+- **Weighted distribution:** Each configured value is assigned a relative weight, allowing some values to occur more frequently than others.
+
+Weighted distribution is optional. Existing categorical specifications without weights continue to use equal distribution.
 
 ---
 
@@ -486,9 +493,54 @@ The current INTEGER generator implements this using integer selection. Its behav
 
 Selects values from a supplied list of permitted values.
 
-This is used for CATEGORICAL fields.
+This distribution is used for CATEGORICAL fields and supports equal and weighted selection.
 
-**Example:** `["NEW", "PROCESSING", "SHIPPED"]`.
+### Equal distribution
+
+When weights are omitted, all configured values have an equal probability of selection.
+
+For example:
+
+`["NEW", "PROCESSING", "SHIPPED"]`
+
+Each value has an equal probability of being selected.
+
+### Weighted distribution
+
+The optional `weights` parameter assigns a relative numeric weight to each configured value.
+
+Example:
+
+```json
+{
+  "values": ["PLANNED", "RELEASED", "COMPLETED"],
+  "weights": [60, 25, 15]
+}
+```
+
+The weights correspond positionally to the values:
+
+| Value | Weight | Selection probability |
+|---|---:|---:|
+| PLANNED | 60 | 60% |
+| RELEASED | 25 | 25% |
+| COMPLETED | 15 | 15% |
+
+Weights do not have to total 100. FORGE calculates each selection probability by dividing its weight by the sum of all configured weights.
+
+For example, `[6, 2.5, 1.5]` produces the same probabilities as `[60, 25, 15]`.
+
+### Weight validation
+
+- The weights must be a list with the same number of entries as the configured values.
+- Each weight must be a finite, non-negative number.
+- At least one weight must be greater than zero.
+- A zero weight means that the corresponding category will not be selected.
+- Weights are aligned with values by their array position.
+
+In Model Studio, the distribution editor presents custom weights as percentages and requires their total to equal 100%.
+
+When weights are omitted, FORGE retains the default equal distribution.
 
 ## NORMAL and POISSON
 
@@ -718,10 +770,13 @@ Defines the fields, their types, identities and generation configuration.
 | `semantic_description` | Meaning of semantic values |
 | `semantic_mode` | `UNIQUE` or `VOCABULARY` |
 | `values` | JSON array of permitted categorical values |
+| `weights` | Optional JSON array of non-negative categorical weights, positionally aligned with `values`. Leave blank for equal distribution. |
 
 The `identity_start` column applies only to fields using the `SEQUENTIAL_ID`
 identity strategy. Leave it blank for other identity strategies and
 non-identity fields. A blank value for `SEQUENTIAL_ID` defaults to `1`.
+
+For categorical fields, `weights` is optional. When supplied, it must be a valid JSON array with one non-negative finite number for each entry in `values`, and at least one weight must be greater than zero. Leave it blank to use equal distribution. During CSV replacement, a blank `weights` cell removes any previously configured custom weights for that field.
 
 
 Only the columns relevant to a field's configuration need values. Keep other optional columns blank.
@@ -918,6 +973,9 @@ When something fails, identify whether the issue belongs to:
 | Generation Strategy | The broad method used to generate field values |
 | Generator | The specific mechanism used to produce values |
 | Distribution | The rule governing how values are selected |
+| Equal Distribution | Selects each configured categorical value with equal probability |
+| Weighted Distribution | Selects categorical values according to their configured relative weights |
+| Weight | A non-negative numeric value that controls a category's relative selection probability |
 | Semantic Description | Natural-language meaning supplied for semantic generation |
 | Semantic Mode | The variation mode used for semantic values |
 | Foreign Key | A reference from source fields to a target identity |
@@ -954,7 +1012,8 @@ The following distinctions are important when authoring specifications.
 | INTEGER with DISCRETE_UNIFORM | Supported |
 | DECIMAL with UNIFORM | Supported |
 | BOOLEAN generation | Supported |
-| CATEGORICAL with permitted values | Supported |
+| CATEGORICAL with permitted values and equal distribution | Supported |
+| CATEGORICAL with custom weights | Supported |
 | NORMAL distribution | Defined in vocabulary; not currently executable |
 | POISSON distribution | Defined in vocabulary; not currently executable |
 
@@ -1155,6 +1214,8 @@ Before submitting a specification for import, confirm that the following informa
 - [ ] Each field that needs generated values has an intended generation configuration.
 - [ ] String patterns, character sets, length bounds or semantic descriptions are provided where applicable.
 - [ ] Categorical fields have a non-empty list of permitted values.
+- [ ] When custom categorical weights are configured, they match the number of permitted values and contain finite, non-negative numbers with a positive total.
+- [ ] When categorical weights are omitted, equal distribution is intended.
 - [ ] Numeric generation has valid minimum and maximum values.
 - [ ] Selected distributions and generators are supported by the current FORGE implementation, not merely present in a vocabulary or UI list.
 - [ ] Identity fields are configured as identities rather than treated as ordinary generated attributes.
